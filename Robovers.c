@@ -1,0 +1,1249 @@
+//   main code
+#include <math.h>
+#include <webots/robot.h>
+#include <webots/motor.h>
+#include <webots/distance_sensor.h>
+#include <webots/gps.h>
+#include <webots/gyro.h>
+#include <webots/position_sensor.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <stdbool.h>
+#include <webots/camera.h>
+#include <string.h>
+#include <webots/emitter.h>
+#include <webots/receiver.h>
+#include <time.h>
+#include <webots/utils/ansi_codes.h>
+#include <webots/lidar.h>
+#include <webots/inertial_unit.h>
+
+#define ANSI_COLOR_RED "\x1b[31m"
+#define ANSI_COLOR_GREEN "\x1b[32m"
+#define ANSI_COLOR_YELLOW "\x1b[33m"
+#define ANSI_COLOR_BLUE "\x1b[34m"
+#define ANSI_COLOR_MAGENTA "\x1b[35m"
+#define ANSI_COLOR_CYAN "\x1b[36m"
+#define ANSI_COLOR_GRAY "\x1b[37m"
+#define ANSI_COLOR_BLACK "\x1b[38m"
+#define ANSI_COLOR_RESET "\x1b[0m"
+
+WbDeviceTag left_motor, right_motor;
+WbDeviceTag left_enc, right_enc;
+WbDeviceTag lidar;
+WbDeviceTag gps;
+WbDeviceTag gyro;
+WbDeviceTag cameraL, cameraR, cameraF;
+WbDeviceTag data_receiver;
+WbDeviceTag imu;
+#define MIN(i, j) (((i) < (j)) ? (i) : (j))
+#define MAX(i, j) (((i) > (j)) ? (i) : (j))
+
+#define DB lidar_update(0)
+#define DL5 lidar_update(32) // back left
+#define DL4 lidar_update(96)
+#define DL3 lidar_update(128) // let side
+#define DL2 lidar_update(160)
+#define DL1 lidar_update(224) // front left
+#define DF lidar_update(256)
+
+#define DR1 lidar_update(288)
+#define DR2 lidar_update(352)
+#define DR3 lidar_update(384)
+#define DR4 lidar_update(416)
+#define DR5 lidar_update(480)
+
+#define degree get_degree()
+
+#define loop while (wb_robot_step(TIME_STEP) != -1)
+#define TIME_STEP 16
+#define LEFT 1
+#define RIGHT 2
+#define delay(a) wb_robot_step(a)
+#define xs 100
+#define ys 100
+void read_gps();
+
+int start_dis();
+void go(double speed_left, double speed_right);
+void way_finder();
+
+char fm[200][200];
+char mapS[200][200];
+
+int x = xs, y = ys;
+int gps_x_start, gps_y_start; // gps start
+int gpsx, gpsy;
+int A[200][200];
+int x_end = 0;
+int y_end = 0;
+int ix, iy;
+int minx = xs, miny = ys, maxx = xs, maxy = ys;
+int magh_x, magh_y, magh_n;
+int finish_interface;
+int dvr_f = 0;
+int timeh = 0;
+int int_blue = 0;
+int other_color = 0;
+int vicData[200][200];
+bool goingToStart = false;
+int Temp_i = 0;
+int no = 0;
+//
+void fastest_way(int ix, int iy);
+char dir_update();
+#define dir dir_update()
+unsigned int lidar_update(int deg);
+void turnto(int destination);
+int get_degree();
+
+#include <components/imageNew.h>
+#include <components/movementNew.h>
+
+char dir_update()
+{
+  char out = 0;
+  if (degree > -45 && degree <= 45)
+    out = 1;
+  else if (degree > 45 && degree <= 135)
+    out = 2;
+  else if (degree > 135 || degree <= -135)
+    out = 3;
+  else if (degree > -135 && degree <= -45)
+    out = 4;
+  return out;
+}
+
+unsigned int lidar_update(int deg)
+{
+  int output = 0;
+  int minimum = 4000;
+  const float *lidar_values = NULL;
+  lidar_values = wb_lidar_get_layer_range_image(lidar, 3);
+  for (int i = deg - 5; i < deg + 5; i++)
+  {
+    output = lidar_values[i] * 1000;
+    if (output < 0)
+    {
+      output = 4000;
+    }
+    else if (output < minimum)
+    {
+      minimum = output;
+    }
+  }
+  if (minimum > 4000)
+    minimum = 4000;
+  return minimum;
+}
+
+int wall_read(char desired_dir)
+{
+  int out = 1;
+  if (dir == 1)
+  {
+    if (desired_dir == 1)
+    {
+      if (fm[x - 1][y - 2] == 0 && fm[x + 1][y - 2] == 0 && fm[x][y - 3] == 0 && fm[x][y - 2] == 0)
+      {
+        out = 0; // baz
+      }
+      else
+        out = 1; // masdood
+    }
+    else if (desired_dir == 2)
+    {
+      if (fm[x - 1][y - 2] == 0 && fm[x - 2][y - 1] == 0 && fm[x - 3][y - 2] == 0 && fm[x - 2][y - 3] == 0 && fm[x - 2][y - 2] == 0)
+      {
+        out = 0;
+      }
+      else
+        out = 1;
+    }
+    else if (desired_dir == 3)
+    {
+      if (fm[x + 1][y - 2] == 0 && fm[x + 2][y - 1] == 0 && fm[x + 3][y - 2] == 0 && fm[x + 2][y - 3] == 0 && fm[x + 2][y - 2] == 0)
+      {
+        out = 0;
+      }
+      else
+        out = 1;
+    }
+    else if (desired_dir == 4)
+    {
+      if (fm[x - 2][y - 1] == 0 && fm[x - 2][y + 1] == 0 && fm[x - 3][y] == 0 && fm[x - 2][y] == 0)
+      {
+        out = 0;
+      }
+      else
+        out = 1;
+    }
+    else if (desired_dir == 5)
+    {
+      if (fm[x + 2][y - 1] == 0 && fm[x + 2][y + 1] == 0 && fm[x + 3][y] == 0 && fm[x + 2][y] == 0)
+      {
+        out = 0;
+      }
+      else
+        out = 1;
+    }
+    else if (desired_dir == 6)
+    {
+      if (fm[x - 2][y + 1] == 0 && fm[x - 1][y + 2] == 0 && fm[x - 2][y + 3] == 0 && fm[x - 3][y + 2] == 0 && fm[x - 2][y + 2] == 0)
+      {
+        out = 0;
+      }
+      else
+        out = 1;
+    }
+    else if (desired_dir == 7)
+    {
+      if (fm[x + 2][y + 1] == 0 && fm[x + 1][y + 2] == 0 && fm[x + 2][y + 3] == 0 && fm[x + 3][y + 2] == 0 && fm[x + 2][y + 2] == 0)
+      {
+        out = 0;
+      }
+      else
+        out = 1;
+    }
+    else if (desired_dir == 8)
+    {
+      if (fm[x - 1][y + 2] == 0 && fm[x + 1][y + 2] == 0 && fm[x][y + 3] == 0 && fm[x][y + 2] == 0)
+      {
+        out = 0; // baz
+      }
+      else
+        out = 1; // masdood
+    }
+  }
+
+  if (dir == 2)
+  {
+    if (desired_dir == 1)
+    {
+      if (fm[x + 2][y - 1] == 0 && fm[x + 2][y + 1] == 0 && fm[x + 3][y] == 0 && fm[x + 2][y] == 0)
+      {
+        out = 0;
+      }
+      else
+        out = 1;
+    }
+    else if (desired_dir == 2)
+    {
+
+      if (fm[x + 1][y - 2] == 0 && fm[x + 2][y - 1] == 0 && fm[x + 3][y - 2] == 0 && fm[x + 2][y - 3] == 0 && fm[x + 2][y - 2] == 0)
+      {
+        out = 0;
+      }
+      else
+        out = 1;
+    }
+    else if (desired_dir == 3)
+    {
+      if (fm[x + 2][y + 1] == 0 && fm[x + 1][y + 2] == 0 && fm[x + 2][y + 3] == 0 && fm[x + 3][y + 2] == 0 && fm[x + 2][y + 2] == 0)
+      {
+        out = 0;
+      }
+      else
+        out = 1;
+    }
+    else if (desired_dir == 4)
+    {
+      if (fm[x - 1][y - 2] == 0 && fm[x + 1][y - 2] == 0 && fm[x][y - 3] == 0 && fm[x][y - 1] == 0 && fm[x][y - 2] == 0)
+      {
+        out = 0;
+      }
+      else
+        out = 1;
+    }
+    else if (desired_dir == 5)
+    {
+      if (fm[x - 1][y + 2] == 0 && fm[x + 1][y + 2] == 0 && fm[x][y + 3] == 0 && fm[x][y + 2] == 0)
+      {
+        out = 0;
+      }
+      else
+        out = 1;
+    }
+    else if (desired_dir == 6)
+    {
+      if (fm[x - 1][y - 2] == 0 && fm[x - 2][y - 1] == 0 && fm[x - 3][y - 2] == 0 && fm[x - 2][y - 3] == 0 && fm[x - 2][y - 2] == 0)
+      {
+        out = 0;
+      }
+      else
+        out = 1;
+    }
+    else if (desired_dir == 7)
+    {
+      if (fm[x - 2][y + 1] == 0 && fm[x - 1][y + 2] == 0 && fm[x - 2][y + 3] == 0 && fm[x - 3][y + 2] == 0 && fm[x - 2][y + 2] == 0)
+      {
+        out = 0;
+      }
+      else
+        out = 1;
+    }
+    else if (desired_dir == 8)
+    {
+      if (fm[x - 2][y - 1] == 0 && fm[x - 2][y + 1] == 0 && fm[x - 3][y] == 0 && fm[x - 1][y] == 0 && fm[x - 2][y] == 0)
+      {
+        out = 0; // baz
+      }
+      else
+        out = 1; // masdood
+    }
+  }
+
+  if (dir == 3)
+  {
+    if (desired_dir == 1)
+    {
+      if (fm[x + 1][y + 2] == 0 && fm[x - 1][y + 2] == 0 && fm[x][y + 2] == 0 && fm[x][y + 3] == 0)
+      {
+        out = 0;
+      }
+      else
+        out = 1;
+    }
+    else if (desired_dir == 2)
+    {
+      if (fm[x + 2][y + 1] == 0 && fm[x + 1][y + 2] == 0 && fm[x + 2][y + 2] == 0 && fm[x + 3][y + 2] == 0 && fm[x + 2][y + 3] == 0)
+      {
+        out = 0;
+      }
+      else
+        out = 1;
+    }
+    else if (desired_dir == 3)
+    {
+      if (fm[x - 2][y + 1] == 0 && fm[x - 1][y + 2] == 0 && fm[x - 2][y + 2] == 0 && fm[x - 3][y + 2] == 0 && fm[x - 2][y + 3] == 0)
+      {
+        out = 0;
+      }
+      else
+        out = 1;
+    }
+    else if (desired_dir == 4)
+    {
+      if (fm[x + 2][y - 1] == 0 && fm[x + 2][y + 1] == 0 && fm[x + 2][y] == 0 && fm[x + 3][y] == 0)
+      {
+        out = 0;
+      }
+      else
+        out = 1;
+    }
+    else if (desired_dir == 5)
+    {
+      if (fm[x - 2][y - 1] == 0 && fm[x - 2][y + 1] == 0 && fm[x - 2][y] == 0 && fm[x - 3][y] == 0)
+      {
+        out = 0;
+      }
+      else
+        out = 1;
+    }
+    else if (desired_dir == 6)
+    {
+      if (fm[x + 1][y - 2] == 0 && fm[x + 2][y - 1] == 0 && fm[x + 2][y - 2] == 0 && fm[x + 2][y - 3] == 0 && fm[x + 3][y - 2] == 0)
+      {
+        out = 0;
+      }
+      else
+        out = 1;
+    }
+    else if (desired_dir == 7)
+    {
+      if (fm[x - 1][y - 2] == 0 && fm[x - 2][y - 1] == 0 && fm[x - 2][y - 2] == 0 && fm[x - 2][y - 3] == 0 && fm[x - 3][y - 2] == 0)
+      {
+        out = 0;
+      }
+      else
+        out = 1;
+    }
+    else if (desired_dir == 8)
+    {
+      if (fm[x - 1][y - 2] == 0 && fm[x + 1][y - 2] == 0 && fm[x][y - 2] == 0 && fm[x][y - 3] == 0)
+      {
+        out = 0;
+      }
+      else
+        out = 1;
+    }
+  }
+
+  if (dir == 4)
+  {
+    if (desired_dir == 1)
+    {
+      if (fm[x - 2][y - 1] == 0 && fm[x - 2][y + 1] == 0 && fm[x - 2][y] == 0 && fm[x - 3][y] == 0)
+      {
+        out = 0;
+      }
+      else
+        out = 1;
+    }
+    else if (desired_dir == 2)
+    {
+      if (fm[x - 2][y + 1] == 0 && fm[x - 1][y + 2] == 0 && fm[x - 2][y + 2] == 0 && fm[x - 3][y + 2] == 0 && fm[x - 2][y + 3] == 0)
+      {
+        out = 0;
+      }
+      else
+        out = 1;
+    }
+    else if (desired_dir == 3)
+    {
+      if (fm[x - 1][y - 2] == 0 && fm[x - 2][y - 1] == 0 && fm[x - 2][y - 2] == 0 && fm[x - 2][y - 3] == 0 && fm[x - 3][y - 2] == 0)
+      {
+        out = 0;
+      }
+      else
+        out = 1;
+    }
+    else if (desired_dir == 4)
+    {
+      if (fm[x + 1][y + 2] == 0 && fm[x - 1][y + 2] == 0 && fm[x][y + 2] == 0 && fm[x][y + 3] == 0)
+      {
+        out = 0;
+      }
+      else
+        out = 1;
+    }
+    else if (desired_dir == 5)
+    {
+      if (fm[x - 1][y - 2] == 0 && fm[x + 1][y - 2] == 0 && fm[x][y - 2] == 0 && fm[x][y - 3] == 0)
+      {
+        out = 0;
+      }
+      else
+        out = 1;
+    }
+    else if (desired_dir == 6)
+    {
+      if (fm[x + 2][y + 1] == 0 && fm[x + 1][y + 2] == 0 && fm[x + 2][y + 2] == 0 && fm[x + 3][y + 2] == 0 && fm[x + 2][y + 3] == 0)
+      {
+        out = 0;
+      }
+      else
+        out = 1;
+    }
+    else if (desired_dir == 7)
+    {
+      if (fm[x + 1][y - 2] == 0 && fm[x + 2][y - 1] == 0 && fm[x + 2][y - 2] == 0 && fm[x + 2][y - 3] == 0 && fm[x + 3][y - 2] == 0)
+      {
+        out = 0;
+      }
+      else
+        out = 1;
+    }
+    else if (desired_dir == 8)
+    {
+      if (fm[x + 2][y - 1] == 0 && fm[x + 2][y + 1] == 0 && fm[x + 2][y] == 0 && fm[x + 3][y] == 0)
+      {
+        out = 0;
+      }
+      else
+        out = 1;
+    }
+  }
+  printf("dir=%d  desired dir=%d  out=%d  \n", dir, desired_dir, out);
+
+  if (dir == 1)
+    printf("fm[x - 1][y - 2] == %d  && fm[x + 1][y -2] == %d  && fm[x ][y-2] == %d  \n", fm[x - 1][y - 2], fm[x + 1][y - 2], fm[x][y - 2]);
+  if (dir == 2)
+    printf("fm[x + 2][y - 1] == %d  && fm[x + 2][y + 1] == %d  && fm[x + 2][y] == %d  \n", fm[x + 2][y - 1], fm[x + 2][y + 1], fm[x + 2][y]);
+  return out;
+}
+
+void wall_set()
+{
+  if (dir == 1)
+  {
+    if (DF < 81 && DL1 > 81 && DR1 > 81)
+    {
+      fm[x][y - 2] = 1;
+    }
+
+    if (DL1 < 81)
+    {
+      fm[x - 1][y - 2] = 1;
+    }
+    if (DL2 < 81)
+    {
+      fm[x - 2][y - 1] = 1;
+    }
+    if (DL3 < 81 && DL2 > 81 && DL4 > 81) // age samte chap bala va chap paeen divar nabashe vali chap bashe
+    {
+      fm[x - 2][y] = 1;
+    }
+    if (DL4 < 81)
+    {
+      fm[x - 2][y + 1] = 1;
+    }
+    if (DL5 < 81)
+    {
+      fm[x - 1][y + 2] = 1;
+    }
+
+    if (DR1 < 81)
+    {
+      fm[x + 1][y - 2] = 1;
+    }
+
+    if (DR2 < 81)
+    {
+      fm[x + 2][y - 1] = 1;
+    }
+    if (DR3 < 81 && DR2 > 81 && DR4 > 81)
+    {
+      fm[x + 2][y] = 1;
+    }
+    if (DR4 < 81)
+    {
+      fm[x + 2][y + 1] = 1;
+    }
+    if (DR5 < 81)
+    {
+      fm[x + 1][y + 2] = 1;
+    }
+  }
+
+  if (dir == 2)
+  {
+    if (DF < 81 && DL1 > 81 && DR1 > 81)
+    {
+      fm[x + 2][y] = 1;
+    }
+
+    if (DL1 < 81)
+    {
+      fm[x + 2][y - 1] = 1;
+    }
+    if (DL2 < 81)
+    {
+      fm[x + 1][y - 2] = 1;
+    }
+    if (DL3 < 81 && DL2 > 81 && DL4 > 81) // age samte chap bala va chap paeen divar nabashe vali chap bashe
+    {
+      fm[x][y - 2] = 1;
+    }
+    if (DL4 < 81)
+    {
+      fm[x - 1][y - 2] = 1;
+    }
+    if (DL5 < 81)
+    {
+      fm[x - 2][y - 1] = 1;
+    }
+
+    if (DR1 < 81)
+    {
+      fm[x + 2][y + 1] = 1;
+    }
+
+    if (DR2 < 81)
+    {
+      fm[x + 1][y + 2] = 1;
+    }
+    if (DR3 < 81 && DR2 > 81 && DR4 > 81)
+    {
+      fm[x][y + 2] = 1;
+    }
+    if (DR4 < 81)
+    {
+      fm[x - 1][y + 2] = 1;
+    }
+    if (DR5 < 81)
+    {
+      fm[x - 2][y + 1] = 1;
+    }
+  }
+
+  if (dir == 3)
+  {
+    if (DF < 81 && DL1 > 81 && DR1 > 81)
+    {
+      fm[x][y + 2] = 1;
+    }
+
+    if (DL1 < 81)
+    {
+      fm[x + 1][y + 2] = 1;
+    }
+    if (DL2 < 81)
+    {
+      fm[x + 2][y + 1] = 1;
+    }
+    if (DL3 < 81 && DL2 > 81 && DL4 > 81) // age samte chap bala va chap paeen divar nabashe vali chap bashe
+    {
+      fm[x + 2][y] = 1;
+    }
+    if (DL4 < 81)
+    {
+      fm[x + 2][y - 1] = 1;
+    }
+    if (DL5 < 81)
+    {
+      fm[x + 1][y - 2] = 1;
+    }
+
+    if (DR1 < 81)
+    {
+      fm[x - 1][y + 2] = 1;
+    }
+
+    if (DR2 < 81)
+    {
+      fm[x - 2][y + 1] = 1;
+    }
+    if (DR3 < 81 && DR2 > 81 && DR4 > 81)
+    {
+      fm[x - 2][y] = 1;
+    }
+    if (DR4 < 81)
+    {
+      fm[x - 2][y - 1] = 1;
+    }
+    if (DR5 < 81)
+    {
+      fm[x - 1][y - 2] = 1;
+    }
+  }
+
+  if (dir == 4)
+  {
+    if (DF < 81 && DL1 > 81 && DR1 > 81)
+    {
+      fm[x - 2][y] = 1;
+    }
+
+    if (DL1 < 81)
+    {
+      fm[x - 2][y + 1] = 1;
+    }
+    if (DL2 < 81)
+    {
+      fm[x - 1][y + 2] = 1;
+    }
+    if (DL3 < 81 && DL2 > 81 && DL4 > 81) // age samte chap bala va chap paeen divar nabashe vali chap bashe
+    {
+      fm[x][y + 2] = 1;
+    }
+    if (DL4 < 81)
+    {
+      fm[x + 1][y + 2] = 1;
+    }
+    if (DL5 < 81)
+    {
+      fm[x + 2][y + 1] = 1;
+    }
+
+    if (DR1 < 81)
+    {
+      fm[x - 2][y - 1] = 1;
+    }
+
+    if (DR2 < 81)
+    {
+      fm[x - 1][y - 2] = 1;
+    }
+    if (DR3 < 81 && DR2 > 81 && DR4 > 81)
+    {
+      fm[x][y - 2] = 1;
+    }
+    if (DR4 < 81)
+    {
+      fm[x + 1][y - 2] = 1;
+    }
+    if (DR5 < 81)
+    {
+      fm[x + 2][y - 1] = 1;
+    }
+  }
+
+  fm[x][y + 1] = 0;
+  fm[x][y - 1] = 0;
+  fm[x + 1][y] = 0;
+  fm[x - 1][y] = 0;
+
+  fm[x][y] = 9;
+}
+
+void read_gps()
+{
+  const double *gps_values = wb_gps_get_values(gps);
+  gpsx = gps_values[0] * 1000;
+  gpsy = gps_values[2] * 1000;
+}
+
+void cnt_max_maps()
+{
+  if (x < minx)
+    minx = x;
+  if (x > maxx)
+    maxx = x;
+  if (y < miny)
+    miny = y;
+  if (y > maxy)
+    maxy = y;
+
+  // if (dir == 1)
+  // {
+  //   if (DL2 < 60)
+  //   {
+  //     fm[x - 2][y - 1] = 1;
+  //   }
+  //   if (DR2 < 60)
+  //   {
+  //     fm[x + 2][y - 1] = 1;
+  //   }
+  //   if (DL1 < 60 && DR1 < 60)
+  //   {
+  //     fm[x - 1][y - 2] = 1;
+  //     fm[x + 1][y - 2] = 1;
+  //   }
+  // }
+  // else if (dir == 2)
+  // {
+  //   if (DL2 < 60)
+  //   {
+  //     fm[x + 1][y - 2] = 1;
+  //   }
+  //   if (DR2 < 60)
+  //   {
+  //     fm[x + 1][y + 2] = 1;
+  //   }
+  //   if (DL1 < 60 && DR1 < 60)
+  //   {
+  //     fm[x + 2][y - 1] = 1;
+  //     fm[x + 2][y + 1] = 1;
+  //   }
+  // }
+  // else if (dir == 3)
+  // {
+  //   if (DL2 < 60)
+  //   {
+  //     fm[x + 2][y + 1] = 1;
+  //   }
+  //   if (DR2 < 60)
+  //   {
+  //     fm[x - 2][y + 1] = 1;
+  //   }
+  //   if (DL1 < 60 && DR1 < 60)
+  //   {
+  //     fm[x + 1][y + 2] = 1;
+  //     fm[x - 1][y + 2] = 1;
+  //   }
+  // }
+  // else if (dir == 4)
+  // {
+  //   if (DL2 < 60)
+  //   {
+  //     fm[x - 1][y + 2] = 1;
+  //   }
+  //   if (DR2 < 60)
+  //   {
+  //     fm[x - 1][y - 2] = 1;
+  //   }
+  //   if (DL1 < 60 && DR1 < 60)
+  //   {
+  //     fm[x - 2][y - 1] = 1;
+  //     fm[x - 2][y + 1] = 1;
+  //   }
+  // }
+}
+
+int start_dis()
+{
+  return 0;
+}
+
+void way_finder()
+{
+  for (int ix = 0; ix < 200; ix++) // 200 kardan A
+  {
+    for (int iy = 0; iy < 200; iy++)
+    {
+      A[ix][iy] = 200;
+    }
+  }
+  int n = 0;
+  int break_enable = 0;
+  x_end = x;
+  y_end = y;
+  A[x_end][y_end] = 0;
+
+  for (n = 0; n < 200; n++)
+  {
+    for (int ix = 0; ix < 200; ix += 2)
+    {
+      for (int iy = 0; iy < 200; iy += 2)
+      {
+        if (A[ix][iy] == n && break_enable != 1)
+        {
+          if (fm[ix - 2][iy - 1] == 0 && fm[ix - 2][iy + 1] == 0 && fm[ix - 3][iy] == 0 && A[ix - 2][iy] == 200) // left
+          {
+            A[ix - 2][iy] = n + 1;
+          }
+          // else if (fm[ix + 1][iy - 2] == 0 && fm[ix + 2][iy - 1] == 0 && fm[ix + 2][iy - 3] == 0 && fm[ix + 3][iy - 2] == 0 && A[ix + 2][iy - 2] == 200) // up-right
+          // {
+          //   A[ix + 2][iy - 2] = n + 1;
+          // }
+          if (fm[ix + 2][iy - 1] == 0 && fm[ix + 2][iy + 1] == 0 && fm[ix + 3][iy] == 0 && A[ix + 2][iy] == 200) // right
+          {
+            A[ix + 2][iy] = n + 1;
+          }
+          // else if (fm[ix + 2][iy + 1] == 0 && fm[ix + 1][iy + 2] == 0 && fm[ix + 3][iy + 2] == 0 && fm[ix + 2][iy + 3] == 0 && A[ix + 2][iy + 2] == n - 1) // down-right
+          // {
+          //   A[ix + 2][iy + 2] = n + 1;
+          // }
+          if (fm[ix + 1][iy - 2] == 0 && fm[ix - 1][iy - 2] == 0 && fm[ix][iy - 3] == 0 && A[ix][iy - 2] == 200) // up
+          {
+            A[ix][iy - 2] = n + 1;
+          }
+          // else if (fm[ix - 2][iy + 1] == 0 && fm[ix - 1][iy + 1] == 0 && fm[ix - 3][iy + 2] == 0 && fm[ix - 2][iy + 3] == 0 && A[ix - 2][iy + 2] == n - 1) // down-left
+          // {
+          //   A[ix - 2][iy + 2] = n + 1;
+          // }
+          if (fm[ix - 1][iy + 2] == 0 && fm[ix + 1][iy + 2] == 0 && fm[ix][iy + 3] == 0 && A[ix][iy + 2] == 200) // down
+          {
+            A[ix][iy + 2] = n + 1;
+          }
+          // else if (fm[ix - 2][iy - 1] == 0 && fm[ix - 1][iy - 2] == 0 && fm[ix - 2][iy - 3] == 0 && fm[ix - 3][iy - 2] == 0 && A[ix - 2][iy - 2] == n - 1) // up-left
+          // {
+          //   A[ix - 2][iy - 2] = n + 1;
+          // }
+          if (fm[ix][iy] == 0) // yani yek khaneye jadid peyda kardim.
+          {
+            magh_x = ix;
+            magh_y = iy;
+            magh_n = n;
+
+            printf("=========fastest_way(%3d,%3d) - Robot doesn't even know =========   \n", magh_x, magh_y);
+            // delay(300);
+            break_enable = 1;
+            break;
+          }
+        }
+      }
+      if (break_enable == 1)
+      {
+        break;
+      }
+    }
+
+    if (break_enable == 1)
+    {
+      // w[cx][cy] = a[cx][cy];
+      break;
+    }
+  }
+
+  if (n == 200)
+  {
+    magh_x = xs;
+    magh_y = ys;
+    printf("==================== going back to start tile ==================\n");
+  }
+  fastest_way(magh_x, magh_y);
+}
+
+void fastest_way(int ix, int iy) // faghat hesab kardan kotah tarin masir{{{fast ilia}}}
+{
+  printf("Im entering the fastest way    going fast to (%3d , %3d) \n", ix, iy);
+
+  for (int n = magh_n; n > 0; n--)
+  {
+
+    //? Make sure that 45 degree algorithm, for fastest way works nicely
+    if (fm[ix - 2][iy - 1] == 0 && fm[ix - 2][iy + 1] == 0 && fm[ix - 3][iy] == 0 && A[ix - 2][iy] == n - 1) // left
+    {
+      fm[ix - 2][iy] = 0;
+      ix = ix - 2;
+    }
+    // else if (fm[ix + 1][iy - 2] == 0 && fm[ix + 2][iy - 1] == 0 && fm[ix + 2][iy - 3] == 0 && fm[ix + 3][iy - 2] == 0 && A[ix + 2][iy - 2] == n - 1) // up-right
+    // {
+    //   fm[ix + 2][iy - 2] = 0;
+    //   ix = ix + 2;
+    //   iy = iy - 2;
+    // }
+    else if (fm[ix + 2][iy - 1] == 0 && fm[ix + 2][iy + 1] == 0 && fm[ix + 3][iy] == 0 && A[ix + 2][iy] == n - 1) // right
+    {
+      fm[ix + 2][iy] = 0;
+      ix = ix + 2;
+    }
+    // else if (fm[ix + 2][iy + 1] == 0 && fm[ix + 1][iy + 2] == 0 && fm[ix + 3][iy + 2] == 0 && fm[ix + 2][iy + 3] == 0 && A[ix + 2][iy + 2] == n - 1) // down-right
+    // {
+    //   fm[ix + 2][iy + 2] = 0;
+    //   ix = ix + 2;
+    //   iy = iy + 2;
+    // }
+    else if (fm[ix + 1][iy - 2] == 0 && fm[ix - 1][iy - 2] == 0 && fm[ix][iy - 3] == 0 && A[ix][iy - 2] == n - 1) // up
+    {
+      fm[ix][iy - 2] = 0;
+      iy = iy - 2;
+    }
+    // else if (fm[ix - 2][iy + 1] == 0 && fm[ix - 1][iy + 1] == 0 && fm[ix - 3][iy + 2] == 0 && fm[ix - 2][iy + 3] == 0 && A[ix - 2][iy + 2] == n - 1) // down-left
+    // {
+    //   fm[ix - 2][iy + 2] = 0;
+    //   ix = ix - 2;
+    //   iy = iy + 2;
+    // }
+    else if (fm[ix - 1][iy + 2] == 0 && fm[ix + 1][iy + 2] == 0 && fm[ix][iy + 3] == 0 && A[ix][iy + 2] == n - 1) // down
+    {
+      fm[ix][iy + 2] = 0;
+      iy = iy + 2;
+    }
+    // else if (fm[ix - 2][iy - 1] == 0 && fm[ix - 1][iy - 2] == 0 && fm[ix - 2][iy - 3] == 0 && fm[ix - 3][iy - 2] == 0 && A[ix - 2][iy - 2] == n - 1) // up-left
+    // {
+    //   fm[ix - 2][iy - 2] = 0;
+    //   ix = ix - 2;
+    //   iy = iy - 2;
+    // }
+  }
+  int A_minx = 200, A_miny = 200, A_maxx = 0, A_maxy = 0;
+  for (int ix = 0; ix < 200; ix += 2)
+  {
+    for (int iy = 0; iy < 200; iy += 2)
+    {
+      if (A[ix][iy] != 200)
+      {
+        if (ix < A_minx)
+          A_minx = ix;
+        if (ix > A_maxx)
+          A_maxx = ix;
+        if (iy < A_miny)
+          A_miny = iy;
+        if (iy > A_maxy)
+          A_maxy = iy;
+      }
+    }
+  }
+  printf("Printing the cell numbers (routes)...\n");
+  for (int my = A_miny - 1; my <= A_maxy + 1; my++)
+  {
+    for (int mx = A_minx - 1; mx <= A_maxx + 1; mx++)
+    {
+      if (mx == x && my == y)
+        printf("%s %4d%s", ANSI_COLOR_GREEN, A[mx][my], ANSI_COLOR_YELLOW);
+      else if (A[mx][my] == 200)
+        printf("%s   .%s", ANSI_COLOR_GRAY, ANSI_COLOR_YELLOW);
+      else
+        printf(" %4d", A[mx][my]);
+    }
+    printf(" \n");
+  }
+
+  printf("I've left the fastest way \n");
+}
+
+void time_g()
+{
+  WbDeviceTag data_emitter, data_receiver;
+
+  data_emitter = wb_robot_get_device("emitter");
+  data_receiver = wb_robot_get_device("receiver");
+
+  wb_receiver_enable(data_receiver, TIME_STEP);
+
+  char message[1] = {'G'}; // message = 'G' for game information
+  // data_emitter.send(message, sizeof(message)); // Send out the message array. Note that the 2nd parameter must be the size of the message
+  wb_emitter_send(data_emitter, message, sizeof(message));
+
+  if (wb_receiver_get_queue_length(data_receiver) > 0)
+  {                                                                 // If receiver queue is not empty
+    const char *receivedData = wb_receiver_get_data(data_receiver); // Grab data as a string
+
+    float score = 0.0;
+    if (receivedData[0] == 'G')
+    {
+      memcpy(&score, receivedData + 4, 4); // Score stored in bytes 4 to 7
+      memcpy(&timeh, receivedData + 8, 4); // Remaining time stored in bytes 8 to 11
+      // cout << "Game Score: " << score << " Remaining time: " << time << endl;
+      // data_receiver->nextPacket(); // Discard the current data packet
+      wb_receiver_next_packet(data_receiver);
+    }
+
+    if (timeh <= start_dis())
+    {
+      x_end = x;
+      y_end = y;
+      magh_x = 100;
+      magh_y = 100;
+      fastest_way(xs, ys);
+    }
+  }
+}
+
+char lack_of_progress()
+{
+  if (wb_receiver_get_queue_length(data_receiver) > 0)
+  {
+    const char *receivedData1 = wb_receiver_get_data(data_receiver); // Grab data as a string
+    printf("I got 1  \n");
+
+    if (receivedData1[0] == 'L')
+    {
+      Temp_i++;
+      printf("I got a lack of progress  \n");
+      return 1;
+    }
+    wb_receiver_next_packet(data_receiver);
+  }
+  return 0;
+}
+
+void robot_setup()
+{
+
+  gps = wb_robot_get_device("gps");
+  wb_gps_enable(gps, TIME_STEP);
+
+  gyro = wb_robot_get_device("gyro");
+  wb_gyro_enable(gyro, TIME_STEP);
+
+  imu = wb_robot_get_device("inertial_unit");
+  wb_inertial_unit_enable(imu, TIME_STEP);
+
+  left_motor = wb_robot_get_device("l_ motor");
+  right_motor = wb_robot_get_device("r_ motor");
+
+  left_enc = wb_robot_get_device("l_ sensor");
+  right_enc = wb_robot_get_device("r_ sensor");
+
+  cameraL = wb_robot_get_device("CL");
+  cameraF = wb_robot_get_device("CF");
+  cameraR = wb_robot_get_device("CR");
+
+  wb_camera_enable(cameraL, TIME_STEP);
+  wb_camera_enable(cameraF, TIME_STEP);
+  wb_camera_enable(cameraR, TIME_STEP);
+
+  lidar = wb_robot_get_device("lidar");
+  wb_lidar_enable(lidar, TIME_STEP);
+  wb_lidar_enable_point_cloud(lidar);
+
+  data_receiver = wb_robot_get_device("receiver");
+  wb_receiver_enable(data_receiver, TIME_STEP);
+
+  wb_robot_step(TIME_STEP);
+
+  go(0, 0);
+  read_gps();
+  gps_x_start = gpsx;
+  gps_y_start = gpsy;
+  printf("start tile GPS values=(%4d , %4d)  dir = %d   \n", gps_x_start, gps_y_start, dir);
+}
+
+int get_degree()
+{
+  int out = 0;
+  const double *rpy = wb_inertial_unit_get_roll_pitch_yaw(imu);
+  out = rpy[2] * -57.296;
+  return out;
+  // printf("roll=%1.2f  pitch=%1.2f   yaw=%1.2f   \n", rpy[0], rpy[1], rpy[2] * 57.296);
+}
+
+void Map_send()
+{
+  // TODO: this must be changed, take mapS into the if of finish interface
+  for (int ix = 0; ix < 200; ix++)
+  {
+    for (int iy = 0; iy < 200; iy++)
+    {
+      mapS[ix][iy] = fm[ix][iy];
+    }
+  }
+
+  for (int ix = 0; ix < 200; ix++)
+  {
+    for (int iy = 0; iy < 200; iy++)
+    {
+      if (mapS[ix][iy] == 0)
+      {
+        if (mapS[ix + 1][iy] == 1 && mapS[ix - 1][iy] == 1)
+          mapS[ix][iy] = 1;
+        if (mapS[ix][iy + 1] == 1 && mapS[ix][iy - 1] == 1)
+          mapS[ix][iy] = 1;
+        if (mapS[ix - 1][iy] == 1 && mapS[ix][iy + 1] == 1 && ix % 2 == 0)
+          mapS[ix][iy] = 1;
+        if (mapS[ix + 1][iy] == 1 && mapS[ix][iy - 1] == 1 && ix % 2 == 0)
+          mapS[ix][iy] = 1;
+        if (mapS[ix - 1][iy] == 1 && mapS[ix][iy - 1] == 1 && ix % 2 == 0)
+          mapS[ix][iy] = 1;
+        if (mapS[ix + 1][iy] == 1 && mapS[ix][iy + 1] == 1 && ix % 2 == 0)
+          mapS[ix][iy] = 1;
+      }
+      if (mapS[ix][iy] == 9)
+        mapS[ix][iy] = 0;
+    }
+  }
+
+  mapS[xs - 1][ys - 1] = 5;
+  mapS[xs - 1][ys + 1] = 5;
+  mapS[xs + 1][ys + 1] = 5;
+  mapS[xs + 1][ys - 1] = 5;
+}
+
+int main(int argc, char **argv)
+{
+  int way_finder_cnt = 0;
+  wb_robot_init();
+  robot_setup();
+
+  printf("   DL2 = %3d      DL4 = %3d     \n", DL2, DL4);
+  wall_set();
+
+  printf("start tile GPS values=(%4d , %4d)  dir = %d   \n", gps_x_start, gps_y_start, dir);
+  time_g();
+
+  fm[x][y] = 9;
+  cnt_max_maps();
+  wb_robot_step(TIME_STEP * 2);
+  vari_updater();
+  printf(" x = %3d   y = %3d  gpsx = %5d    gpsy = %5d    gpsxs  =  %5d     gpsys = %5d    \n", x, y, gpsx, gpsy, gps_x_start, gps_y_start);
+
+  loop
+  {
+    if (wall_read(1) == 0) // front
+    {
+      stright();
+      way_finder_cnt = 0;
+    }
+    // else if (wall_read(2) == 0) // front left
+    // {
+    //   // turn(3); 45 left
+    //  way_finder_cnt = 0;
+    // }
+    // else if (wall_read(3) == 0) // front right
+    // {
+    //   // turn(4); 45 right
+    //   way_finder_cnt = 0;
+    // }
+    else if (wall_read(4) == 0) // left
+    {
+      turn(-90);
+      stright();
+      way_finder_cnt = 0;
+    }
+    else if (wall_read(5) == 0) // right
+    {
+      printf("wall_read= right  \n");
+      turn(90);
+      stright();
+      way_finder_cnt = 0;
+    }
+    // else if (wall_read(6) == 0) // back left
+    // {
+    //  way_finder_cnt = 0;
+    // }
+    // else if (wall_read(7) == 0) // back right
+    // {
+    //  way_finder_cnt = 0;
+    // }
+    else if (wall_read(8) == 0) // back
+    {
+      turn(90);
+      turn(90);
+      stright();
+    }
+    else
+    {
+      printf("way finder started   \n");
+      way_finder();
+      if (way_finder_cnt++ > 5)
+      {
+        printf("somethine went wrong  \n");
+        delay(1000);
+      }
+    }
+
+    wall_set();
+    cnt_max_maps();
+
+    if (timeh <= 5)
+    {
+      finish_interface = 1;
+    }
+
+    if (x == xs && y == ys && magh_x == xs && magh_y == ys)
+    {
+      go(0, 0);
+      printf("finished \n");
+      finish_interface = 1;
+    }
+
+    if (finish_interface == 1)
+    {
+      Map_send();
+
+      // maxx = maxx * 25;
+      // maxy = maxy * 25;
+      // miin
+
+      printf("printting Map send(mapS) \n");
+      for (int iy = y - 20; iy <= y + 20; iy++)
+      {
+        for (int ix = x - 20; ix <= x + 20; ix++)
+        {
+          if (mapS[ix][iy] == 0)
+            printf("%s .%s", ANSI_COLOR_GRAY, ANSI_COLOR_RESET);
+          else if (mapS[ix][iy] == 5)
+            printf("%s %d%s", ANSI_COLOR_GREEN, mapS[ix][iy],ANSI_COLOR_RESET);
+          else
+            printf("%s %d%s", ANSI_COLOR_BLUE, mapS[ix][iy], ANSI_COLOR_RESET);
+        }
+        printf("\n");
+      }
+
+      break;
+    }
+
+    fm[x][y] = 9;
+
+    // Prints
+    {
+      printf("%s                                              \n", ANSI_COLOR_GREEN);
+      printf("        DL1=%3d     DF=%3d     DR1=%3d          \n", DL1, DF, DR1);
+      printf(" DL2=%3d                                DR2=%3d \n", DL2, DR2);
+      printf(" DL3=%3d                                DR3=%3d \n", DL3, DR3);
+      printf(" DL4=%3d                                DR4=%3d \n", DL4, DR4);
+      printf("        DL5=%3d     DB=%3d     DR5=%3d          \n", DL5, DB, DR5);
+
+      printf("   \n");
+      printf("   \n");
+      printf("(%3d,%3d)=%3d   dir=%d     magh_x=(%3d,%2d)   \n", x, y, fm[x][y], dir, magh_x, magh_y);
+      printf(" maxx=%4d     minx=%4d     maxy=%4d      miny=%4d      \n", maxx, minx, maxy, miny);
+      printf("                                                                 %s\n", ANSI_COLOR_RESET);
+      printf("printting FM memory from (%3d,%3d) \n", x, y);
+      for (int iy = y - 10; iy <= y + 10; iy++)
+      {
+        for (int ix = x - 10; ix <= x + 10; ix++)
+        {
+          if (ix == x && iy == y)
+            printf("%s %d%s", ANSI_COLOR_GREEN, fm[ix][iy], ANSI_COLOR_RESET);
+          else if (fm[ix][iy] == 0)
+            printf("%s .%s", ANSI_COLOR_GRAY, ANSI_COLOR_RESET);
+          else
+            printf(" %d", fm[ix][iy]);
+        }
+        printf("\n");
+      }
+
+      printf("Printing the cell numbers (A[x][y] -> routes)...\n");
+      for (int my = miny - 1; my <= maxy + 1; my++)
+      {
+        for (int mx = minx - 1; mx <= maxx + 1; mx++)
+        {
+          if (mx == x && my == y)
+            printf("%s %4d%s", ANSI_COLOR_GREEN, A[mx][my], ANSI_COLOR_YELLOW);
+          else
+            printf(" %4d", A[mx][my]);
+        }
+        printf(" \n");
+      }
+    }
+    // p_modes();
+    printf("start dst %d", start_dis());
+  }
+  wb_robot_cleanup();
+  return 0;
+}
