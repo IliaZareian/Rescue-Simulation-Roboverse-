@@ -77,7 +77,7 @@ void turnto(int destination)
   loop
   {
     err = degree - destination;
-   // printf("degree=%d  err=%d \n", degree, err);
+    // printf("degree=%d  err=%d \n", degree, err);
     if (abs(err) > 10)
       speed = 100;
     else
@@ -135,7 +135,7 @@ void stright()
   // int time = 0;
   int speed = 100;
   // printf("hmmmmmm DR1 = %4d   DL1 = %4d  \n", DR1, DL1);
-  c_hole();
+  // c_hole();
   if (DR1 >= 50 && DL1 >= 50) // use &&
   {
     // time = 0;
@@ -153,15 +153,15 @@ void stright()
         picture(cameraR);
 
       read_gps();
-      //printf(" DL3=%4d  DL2=%4d  DL1=%4d DF=%4d  DR1=%4d   DR2=%4d   DR3=%4d   \n", DL3, DL2, DL1, DF, DR1, DR2, DR3);
+      // printf(" DL3=%4d  DL2=%4d  DL1=%4d DF=%4d  DR1=%4d   DR2=%4d   DR3=%4d   \n", DL3, DL2, DL1, DF, DR1, DR2, DR3);
 
       if (abs(gpsx - gpsx0) >= 59 || abs(gpsy - gpsy0) >= 59)
       {
-       // printf("str breaked \n");
-       go(0,0);
+        // printf("str breaked \n");
+        go(0, 0);
         break;
       }
-      if (DR1 <= 45 || DL1 <= 45 || DF<45)
+      if (DR1 <= 45 || DL1 <= 45 || DF < 45)
       {
         go(0, 0);
         printf("str breaked DR1<34 \n");
@@ -197,8 +197,8 @@ void stright()
         err = -30;
         speed = 80;
       }
-      else 
-      speed=95;
+      else
+        speed = 95;
 
       if (err < 1 && err > -1)
       {
@@ -208,8 +208,8 @@ void stright()
       {
         go(speed - err, speed + err);
       }
-     // printf("speed=%d  err=%d  dir=%d  go(%d,%d)  gps(%4d,%4d) gps0(%4d,%4d) abs(gpsx - gpsx0)=%4d   abs(gpsy - gpsy0)=%4d    \n",
-     //        speed, err, dir, speed - err, speed + err, gpsx, gpsy,  gpsx0, gpsy0, abs(gpsx - gpsx0), abs(gpsy - gpsy0));
+      // printf("speed=%d  err=%d  dir=%d  go(%d,%d)  gps(%4d,%4d) gps0(%4d,%4d) abs(gpsx - gpsx0)=%4d   abs(gpsy - gpsy0)=%4d    \n",
+      //        speed, err, dir, speed - err, speed + err, gpsx, gpsy,  gpsx0, gpsy0, abs(gpsx - gpsx0), abs(gpsy - gpsy0));
     }
     vari_updater();
   }

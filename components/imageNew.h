@@ -545,8 +545,9 @@ void picture(int camera)
   }
 }
 
-void c_hole()
+int c_hole()
 {
+  int answer = 0;
   // printf("==========im entering c_hole==========   \n");
   b_recL = 0;
   b_recR = 0;
@@ -572,18 +573,202 @@ void c_hole()
   }
   // printf("DR1=%3d DL1=%3d \n", DR1, DL1);
 
-//TODO: exit from fastest way
+  // TODO: exit from fastest way
 
-  if (b_recL > 0 && b_recM > 0 && b_recR > 0)
+  if (b_recL > 0 && b_recM > 0 && b_recR > 0) // check
   {
     printf("there is a black hole in front\n");
+    if (dir == 1)
+    {
+      for (int iy = y - 6; iy <= y - 2; iy++)
+      {
+        for (int ix = x - 2; ix <= x + 2; ix++)
+        {
+          if ((ix == x - 1 || ix == x + 1) && (iy == y - 3 || iy == y - 5))
+          {
+            fm[ix][iy] = 2;
+          }
+          else
+            fm[ix][iy] = 4;
+        }
+      }
+    }
+    else if (dir == 2)
+    {
+      for (int iy = y - 2; iy <= y + 2; iy++)
+      {
+        for (int ix = x + 2; ix <= x + 6; ix++)
+        {
+          if ((ix == x + 3 || ix == x + 5) && (iy == y - 1 || iy == y + 1))
+          {
+            fm[ix][iy] = 2;
+          }
+          else
+            fm[ix][iy] = 4;
+        }
+      }
+    }
+    else if (dir == 3)
+    {
+      for (int iy = y + 2; iy <= y + 6; iy++)
+      {
+        for (int ix = x - 2; ix <= x + 2; ix++)
+        {
+          if ((ix == x + 1 || ix == x - 1) && (iy == y + 3 || iy == y + 5))
+          {
+            fm[ix][iy] = 2;
+          }
+          else
+            fm[ix][iy] = 4;
+        }
+      }
+    }
+    else if (dir == 4)
+    {
+      for (int iy = y - 2; iy <= y + 2; iy++)
+      {
+        for (int ix = x - 6; ix <= x - 2; ix++)
+        {
+          if ((ix == x - 3 || ix == x - 5) && (iy == y - 1 || iy == y + 1))
+          {
+            fm[ix][iy] = 2;
+          }
+          else
+            fm[ix][iy] = 4;
+        }
+      }
+    }
+    answer = 1;
   }
-  else if (b_recL > 0 && b_recM >= 0 && b_recR == 0)
+  else if (b_recL > 0 && b_recM >= 0 && b_recR == 0) // check
   {
     printf("there is a black hole in left side\n");
+    if (dir == 1)
+    {
+      for (int iy = y - 6; iy <= y - 2; iy++)
+      {
+        for (int ix = x - 4; ix <= x; ix++)
+        {
+          if ((ix == x - 1 || ix == x - 3) && (iy == y - 3 || iy == y - 5))
+          {
+            fm[ix][iy] = 2;
+          }
+          else
+            fm[ix][iy] = 4;
+        }
+      }
+    }
+    else if (dir == 2)
+    {
+      for (int iy = y - 4; iy <= y; iy++)
+      {
+        for (int ix = x + 2; ix <= x + 6; ix++)
+        {
+          if ((ix == x + 3 || ix == x + 5) && (iy == y - 1 && iy == y - 3))
+          {
+            fm[ix][iy] = 2;
+          }
+          else
+            fm[ix][iy] = 4;
+        }
+      }
+    }
+    else if (dir == 3)
+    {
+      for (int iy = y + 2; iy <= y + 6; iy++)
+      {
+        for (int ix = x; ix <= x + 4; ix++)
+        {
+          if ((ix == x + 1 || ix == x + 3) && (iy == y + 3 || iy == y + 5))
+          {
+            fm[ix][iy] = 2;
+          }
+          else
+            fm[ix][iy] = 4;
+        }
+      }
+    }
+    else if (dir == 4)
+    {
+      for (int iy = y - 4; iy <= y; iy++)
+      {
+        for (int ix = x - 6; ix <= x - 2; ix++)
+        {
+          if ((ix == x - 3 || ix == x - 5) && (iy == y + 1 || iy == y + 3))
+          {
+            fm[ix][iy] = 2;
+          }
+          else
+            fm[ix][iy] = 4;
+        }
+      }
+    }
+    answer = 1;
   }
-  else if (b_recL == 0 && b_recM >= 0 && b_recR > 0) // check
+  else if (b_recL == 0 && b_recM >= 0 && b_recR > 0)
   {
     printf("there is a black hole in right side\n");
+    if (dir == 1)
+    {
+      for (int iy = y - 6; iy <= y - 2; iy++)
+      {
+        for (int ix = x; ix <= x + 4; ix++)
+        {
+          if ((ix == x + 1 || ix == x + 3) && (iy == y - 3 || iy == y - 5))
+          {
+            fm[ix][iy] = 2;
+          }
+          else
+            fm[ix][iy] = 4;
+        }
+      }
+    }
+    else if (dir == 2)
+    {
+      for (int iy = y; iy <= y + 4; iy++)
+      {
+        for (int ix = x + 2; ix <= x + 6; ix++)
+        {
+          if ((ix == x - 3 || ix == x - 5) && (iy == y - 1 || iy == y - 3))
+          {
+            fm[ix][iy] = 2;
+          }
+          else
+            fm[ix][iy] = 4;
+        }
+      }
+    }
+    else if (dir == 3)
+    {
+      for (int iy = y + 2; iy <= y + 6; iy++)
+      {
+        for (int ix = x - 4; ix <= x; ix++)
+        {
+          if ((ix == x - 3 || ix == x - 1) && (iy == y + 3 || iy == y + 5))
+          {
+            fm[ix][iy] = 2;
+          }
+          else
+            fm[ix][iy] = 4;
+        }
+      }
+    }
+    else if (dir == 4)
+    {
+      for (int iy = y; iy <= y - 4; iy++)
+      {
+        for (int ix = x - 6; ix <= x - 2; ix++)
+        {
+          if ((ix == x - 3 || ix == x - 5) && (iy == y - 1 || iy == y - 3))
+          {
+            fm[ix][iy] = 2;
+          }
+          else
+            fm[ix][iy] = 4;
+        }
+      }
+    }
+    answer = 1;
   }
+  return answer;
 }

@@ -457,50 +457,53 @@ void wall_set()
 {
   if (dir == 1)
   {
-    if (DF < 81 && DL1 > 81 && DR1 > 81)
+    if (DF < 91 && DL1 > 91 && DR1 > 91)
     {
       fm[x][y - 2] = 1;
+      fm[x][y - 3] = 1;
     }
 
-    if (DL1 < 81)
+    if (DL1 < 91)
     {
       fm[x - 1][y - 2] = 1;
     }
-    if (DL2 < 81)
+    if (DL2 < 91)
     {
       fm[x - 2][y - 1] = 1;
     }
-    if (DL3 < 81 && DL2 > 81 && DL4 > 81) // age samte chap bala va chap paeen divar nabashe vali chap bashe
+    if (DL3 < 91 && DL2 > 91 && DL4 > 91) // age samte chap bala va chap paeen divar nabashe vali chap bashe
     {
       fm[x - 2][y] = 1;
+      fm[x - 3][y] = 1;
     }
-    if (DL4 < 81)
+    if (DL4 < 91)
     {
       fm[x - 2][y + 1] = 1;
     }
-    if (DL5 < 81)
+    if (DL5 < 91)
     {
       fm[x - 1][y + 2] = 1;
     }
 
-    if (DR1 < 81)
+    if (DR1 < 91)
     {
       fm[x + 1][y - 2] = 1;
     }
 
-    if (DR2 < 81)
+    if (DR2 < 91)
     {
       fm[x + 2][y - 1] = 1;
     }
-    if (DR3 < 81 && DR2 > 81 && DR4 > 81)
+    if (DR3 < 91 && DR2 > 91 && DR4 > 91)
     {
       fm[x + 2][y] = 1;
+      fm[x + 3][y] = 1;
     }
-    if (DR4 < 81)
+    if (DR4 < 91)
     {
       fm[x + 2][y + 1] = 1;
     }
-    if (DR5 < 81)
+    if (DR5 < 91)
     {
       fm[x + 1][y + 2] = 1;
     }
@@ -508,50 +511,53 @@ void wall_set()
 
   if (dir == 2)
   {
-    if (DF < 81 && DL1 > 81 && DR1 > 81)
+    if (DF < 91 && DL1 > 91 && DR1 > 91)
     {
       fm[x + 2][y] = 1;
+      fm[x + 3][y] = 1;
     }
 
-    if (DL1 < 81)
+    if (DL1 < 91)
     {
       fm[x + 2][y - 1] = 1;
     }
-    if (DL2 < 81)
+    if (DL2 < 91)
     {
       fm[x + 1][y - 2] = 1;
     }
-    if (DL3 < 81 && DL2 > 81 && DL4 > 81) // age samte chap bala va chap paeen divar nabashe vali chap bashe
+    if (DL3 < 91 && DL2 > 91 && DL4 > 91) // age samte chap bala va chap paeen divar nabashe vali chap bashe
     {
       fm[x][y - 2] = 1;
+      fm[x][y - 3] = 1;
     }
-    if (DL4 < 81)
+    if (DL4 < 91)
     {
       fm[x - 1][y - 2] = 1;
     }
-    if (DL5 < 81)
+    if (DL5 < 91)
     {
       fm[x - 2][y - 1] = 1;
     }
 
-    if (DR1 < 81)
+    if (DR1 < 91)
     {
       fm[x + 2][y + 1] = 1;
     }
 
-    if (DR2 < 81)
+    if (DR2 < 91)
     {
       fm[x + 1][y + 2] = 1;
     }
-    if (DR3 < 81 && DR2 > 81 && DR4 > 81)
+    if (DR3 < 91 && DR2 > 91 && DR4 > 91)
     {
       fm[x][y + 2] = 1;
+      fm[x][y + 3] = 1;
     }
-    if (DR4 < 81)
+    if (DR4 < 91)
     {
       fm[x - 1][y + 2] = 1;
     }
-    if (DR5 < 81)
+    if (DR5 < 91)
     {
       fm[x - 2][y + 1] = 1;
     }
@@ -559,50 +565,53 @@ void wall_set()
 
   if (dir == 3)
   {
-    if (DF < 81 && DL1 > 81 && DR1 > 81)
+    if (DF < 91 && DL1 > 91 && DR1 > 91)
     {
       fm[x][y + 2] = 1;
+      fm[x][y + 3] = 1;
     }
 
-    if (DL1 < 81)
+    if (DL1 < 91)
     {
       fm[x + 1][y + 2] = 1;
     }
-    if (DL2 < 81)
+    if (DL2 < 91)
     {
       fm[x + 2][y + 1] = 1;
     }
-    if (DL3 < 81 && DL2 > 81 && DL4 > 81) // age samte chap bala va chap paeen divar nabashe vali chap bashe
+    if (DL3 < 91 && DL2 > 91 && DL4 > 91) // age samte chap bala va chap paeen divar nabashe vali chap bashe
     {
       fm[x + 2][y] = 1;
+      fm[x + 3][y] = 1;
     }
-    if (DL4 < 81)
+    if (DL4 < 91)
     {
       fm[x + 2][y - 1] = 1;
     }
-    if (DL5 < 81)
+    if (DL5 < 91)
     {
       fm[x + 1][y - 2] = 1;
     }
 
-    if (DR1 < 81)
+    if (DR1 < 91)
     {
       fm[x - 1][y + 2] = 1;
     }
 
-    if (DR2 < 81)
+    if (DR2 < 91)
     {
       fm[x - 2][y + 1] = 1;
     }
-    if (DR3 < 81 && DR2 > 81 && DR4 > 81)
+    if (DR3 < 91 && DR2 > 91 && DR4 > 91)
     {
       fm[x - 2][y] = 1;
+      fm[x - 3][y] = 1;
     }
-    if (DR4 < 81)
+    if (DR4 < 91)
     {
       fm[x - 2][y - 1] = 1;
     }
-    if (DR5 < 81)
+    if (DR5 < 91)
     {
       fm[x - 1][y - 2] = 1;
     }
@@ -610,50 +619,53 @@ void wall_set()
 
   if (dir == 4)
   {
-    if (DF < 81 && DL1 > 81 && DR1 > 81)
+    if (DF < 91 && DL1 > 91 && DR1 > 91)
     {
       fm[x - 2][y] = 1;
+      fm[x - 3][y] = 1;
     }
 
-    if (DL1 < 81)
+    if (DL1 < 91)
     {
       fm[x - 2][y + 1] = 1;
     }
-    if (DL2 < 81)
+    if (DL2 < 91)
     {
       fm[x - 1][y + 2] = 1;
     }
-    if (DL3 < 81 && DL2 > 81 && DL4 > 81) // age samte chap bala va chap paeen divar nabashe vali chap bashe
+    if (DL3 < 91 && DL2 > 91 && DL4 > 91) // age samte chap bala va chap paeen divar nabashe vali chap bashe
     {
       fm[x][y + 2] = 1;
+      fm[x][y + 3] = 1;
     }
-    if (DL4 < 81)
+    if (DL4 < 91)
     {
       fm[x + 1][y + 2] = 1;
     }
-    if (DL5 < 81)
+    if (DL5 < 91)
     {
       fm[x + 2][y + 1] = 1;
     }
 
-    if (DR1 < 81)
+    if (DR1 < 91)
     {
       fm[x - 2][y - 1] = 1;
     }
 
-    if (DR2 < 81)
+    if (DR2 < 91)
     {
       fm[x - 1][y - 2] = 1;
     }
-    if (DR3 < 81 && DR2 > 81 && DR4 > 81)
+    if (DR3 < 91 && DR2 > 91 && DR4 > 91)
     {
       fm[x][y - 2] = 1;
+      fm[x][y - 3] = 1;
     }
-    if (DR4 < 81)
+    if (DR4 < 91)
     {
       fm[x + 1][y - 2] = 1;
     }
-    if (DR5 < 81)
+    if (DR5 < 91)
     {
       fm[x + 2][y - 1] = 1;
     }
@@ -779,35 +791,35 @@ void way_finder()
       {
         if (A[ix][iy] == n && break_enable != 1)
         {
-          if (fm[ix - 2][iy - 1] == 0 && fm[ix - 2][iy + 1] == 0 && fm[ix - 3][iy] == 0 && A[ix - 2][iy] == 200) // left
+          if (fm[ix - 2][iy - 1] == 0 && fm[ix - 2][iy + 1] == 0 && fm[ix - 3][iy] == 0 && fm[ix - 2][iy] != 1 && A[ix - 2][iy] == 200) // left
           {
             A[ix - 2][iy] = n + 1;
           }
-          // else if (fm[ix + 1][iy - 2] == 0 && fm[ix + 2][iy - 1] == 0 && fm[ix + 2][iy - 3] == 0 && fm[ix + 3][iy - 2] == 0 && A[ix + 2][iy - 2] == 200) // up-right
+          // else if (fm[ix + 1][iy - 2] == 0 && fm[ix + 2][iy - 1] == 0 && fm[ix + 2][iy - 3] == 0 && fm[ix + 3][iy - 2] == 0 && fm[ix + 2][iy - 2] != 1 && A[ix + 2][iy - 2] == 200) // up-right
           // {
           //   A[ix + 2][iy - 2] = n + 1;
           // }
-          if (fm[ix + 2][iy - 1] == 0 && fm[ix + 2][iy + 1] == 0 && fm[ix + 3][iy] == 0 && A[ix + 2][iy] == 200) // right
+          if (fm[ix + 2][iy - 1] == 0 && fm[ix + 2][iy + 1] == 0 && fm[ix + 3][iy] == 0 && fm[ix + 2][iy] != 1 && A[ix + 2][iy] == 200) // right
           {
             A[ix + 2][iy] = n + 1;
           }
-          // else if (fm[ix + 2][iy + 1] == 0 && fm[ix + 1][iy + 2] == 0 && fm[ix + 3][iy + 2] == 0 && fm[ix + 2][iy + 3] == 0 && A[ix + 2][iy + 2] == n - 1) // down-right
+          // else if (fm[ix + 2][iy + 1] == 0 && fm[ix + 1][iy + 2] == 0 && fm[ix + 3][iy + 2] == 0 && fm[ix + 2][iy + 3] == 0 && fm[ix + 2][iy + 2] !=1 && A[ix + 2][iy + 2] == n - 1) // down-right
           // {
           //   A[ix + 2][iy + 2] = n + 1;
           // }
-          if (fm[ix + 1][iy - 2] == 0 && fm[ix - 1][iy - 2] == 0 && fm[ix][iy - 3] == 0 && A[ix][iy - 2] == 200) // up
+          if (fm[ix + 1][iy - 2] == 0 && fm[ix - 1][iy - 2] == 0 && fm[ix][iy - 3] == 0 && fm[ix][iy - 2] != 1 && A[ix][iy - 2] == 200) // up
           {
             A[ix][iy - 2] = n + 1;
           }
-          // else if (fm[ix - 2][iy + 1] == 0 && fm[ix - 1][iy + 1] == 0 && fm[ix - 3][iy + 2] == 0 && fm[ix - 2][iy + 3] == 0 && A[ix - 2][iy + 2] == n - 1) // down-left
+          // else if (fm[ix - 2][iy + 1] == 0 && fm[ix - 1][iy + 1] == 0 && fm[ix - 3][iy + 2] == 0 && fm[ix - 2][iy + 3] == 0 && fm[ix - 2][iy + 2] != 1 && A[ix - 2][iy + 2] == n - 1) // down-left
           // {
           //   A[ix - 2][iy + 2] = n + 1;
           // }
-          if (fm[ix - 1][iy + 2] == 0 && fm[ix + 1][iy + 2] == 0 && fm[ix][iy + 3] == 0 && A[ix][iy + 2] == 200) // down
+          if (fm[ix - 1][iy + 2] == 0 && fm[ix + 1][iy + 2] == 0 && fm[ix][iy + 3] == 0 && fm[ix][iy + 2] != 1 && A[ix][iy + 2] == 200) // down
           {
             A[ix][iy + 2] = n + 1;
           }
-          // else if (fm[ix - 2][iy - 1] == 0 && fm[ix - 1][iy - 2] == 0 && fm[ix - 2][iy - 3] == 0 && fm[ix - 3][iy - 2] == 0 && A[ix - 2][iy - 2] == n - 1) // up-left
+          // else if (fm[ix - 2][iy - 1] == 0 && fm[ix - 1][iy - 2] == 0 && fm[ix - 2][iy - 3] == 0 && fm[ix - 3][iy - 2] == 0 && fm[ix - 2][iy - 2] != 1 && A[ix - 2][iy - 2] == n - 1) // up-left
           // {
           //   A[ix - 2][iy - 2] = n + 1;
           // }
@@ -1072,15 +1084,62 @@ void Map_send()
         if (mapS[ix + 1][iy] == 1 && mapS[ix][iy + 1] == 1 && ix % 2 == 0)
           mapS[ix][iy] = 1;
       }
-      if (mapS[ix][iy] == 9)
+      if (mapS[ix][iy] == 9 || mapS[ix][iy] == 4)
         mapS[ix][iy] = 0;
     }
   }
 
-  mapS[xs - 1][ys - 1] = 5;
-  mapS[xs - 1][ys + 1] = 5;
-  mapS[xs + 1][ys + 1] = 5;
-  mapS[xs + 1][ys - 1] = 5;
+  { // Start title
+    mapS[xs - 1][ys - 1] = 5;
+    mapS[xs - 1][ys + 1] = 5;
+    mapS[xs + 1][ys + 1] = 5;
+    mapS[xs + 1][ys - 1] = 5;
+  }
+
+  int minxMap = 200, maxxMap = 0, minyMap = 200, maxyMap = 0;
+
+  for (int ix = 0; ix < 200; ix++)
+  {
+    for (int iy = 0; iy < 200; iy++)
+    {
+      if (mapS[ix][iy] == 1)
+      {
+        if (minxMap > ix)
+        {
+          minxMap = ix;
+        }
+        if (minyMap > iy)
+        {
+          minyMap = iy;
+        }
+        if (maxxMap < ix)
+        {
+          maxxMap = ix;
+        }
+        if (maxyMap < iy)
+        {
+          maxyMap = iy;
+        }
+      }
+    }
+  }
+
+  printf("printting Map send(mapS) \n");
+  for (int iy = minyMap; iy <= maxyMap; iy++)
+  {
+    for (int ix = minxMap; ix <= maxxMap; ix++)
+    {
+      if (mapS[ix][iy] == 0)
+        printf("%s .%s", ANSI_COLOR_GRAY, ANSI_COLOR_RESET);
+      else if (mapS[ix][iy] == 5)
+        printf("%s %d%s", ANSI_COLOR_GREEN, mapS[ix][iy], ANSI_COLOR_RESET);
+      else if (mapS[ix][iy] == 2)
+        printf("%s %d%s", ANSI_COLOR_BLACK, mapS[ix][iy], ANSI_COLOR_RESET);
+      else
+        printf("%s %d%s", ANSI_COLOR_BLUE, mapS[ix][iy], ANSI_COLOR_RESET);
+    }
+    printf("\n");
+  }
 }
 
 int main(int argc, char **argv)
@@ -1096,6 +1155,7 @@ int main(int argc, char **argv)
   time_g();
 
   fm[x][y] = 9;
+  c_hole();
   cnt_max_maps();
   wb_robot_step(TIME_STEP * 2);
   vari_updater();
@@ -1103,6 +1163,7 @@ int main(int argc, char **argv)
 
   loop
   {
+  first:
     if (wall_read(1) == 0) // front
     {
       stright();
@@ -1121,7 +1182,10 @@ int main(int argc, char **argv)
     else if (wall_read(4) == 0) // left
     {
       turn(-90);
-      stright();
+      if (c_hole())
+        goto first;
+      else
+        stright();
       way_finder_cnt = 0;
     }
     else if (wall_read(5) == 0) // right
@@ -1156,6 +1220,7 @@ int main(int argc, char **argv)
       }
     }
 
+    c_hole();
     wall_set();
     cnt_max_maps();
 
@@ -1174,26 +1239,6 @@ int main(int argc, char **argv)
     if (finish_interface == 1)
     {
       Map_send();
-
-      // maxx = maxx * 25;
-      // maxy = maxy * 25;
-      // miin
-
-      printf("printting Map send(mapS) \n");
-      for (int iy = y - 20; iy <= y + 20; iy++)
-      {
-        for (int ix = x - 20; ix <= x + 20; ix++)
-        {
-          if (mapS[ix][iy] == 0)
-            printf("%s .%s", ANSI_COLOR_GRAY, ANSI_COLOR_RESET);
-          else if (mapS[ix][iy] == 5)
-            printf("%s %d%s", ANSI_COLOR_GREEN, mapS[ix][iy],ANSI_COLOR_RESET);
-          else
-            printf("%s %d%s", ANSI_COLOR_BLUE, mapS[ix][iy], ANSI_COLOR_RESET);
-        }
-        printf("\n");
-      }
-
       break;
     }
 
@@ -1240,6 +1285,8 @@ int main(int argc, char **argv)
         }
         printf(" \n");
       }
+
+      Map_send();
     }
     // p_modes();
     printf("start dst %d", start_dis());
