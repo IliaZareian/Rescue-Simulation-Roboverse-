@@ -1,4 +1,5 @@
 void time_g();
+int c_hole();
 void wall_7();
 void color_b_sensor();
 void go(double speed_left, double speed_right)
@@ -16,11 +17,11 @@ void go(double speed_left, double speed_right)
   }
   if (speed_right < (-100))
   {
-    speed_right = (-100);
+    speed_right = (-99);
   }
   if (speed_left < (-100))
   {
-    speed_left = (-100);
+    speed_left = (-99);
   }
   // if (color_map() == YELLOW)
   // {
@@ -38,9 +39,9 @@ void go(double speed_left, double speed_right)
   wb_motor_set_velocity(left_motor, speed_left);
   wb_motor_set_velocity(right_motor, speed_right);
 }
-
 void turn(int direction)
 {
+  printf("void turn started !!! \n");
   if (dir == 1)
   {
     turnto(direction);
@@ -56,6 +57,22 @@ void turn(int direction)
   else if (dir == 4)
   {
     turnto(direction + 270);
+  }
+  else if (dir == 5)
+  {
+    turnto(direction + 45);
+  }
+  else if (dir == 6)
+  {
+    turnto(direction + 135);
+  }
+  else if (dir == 7)
+  {
+    turnto(direction + 225);
+  }
+  else if (dir == 8)
+  {
+    turnto(direction - 45);
   }
 }
 
@@ -77,7 +94,7 @@ void turnto(int destination)
   loop
   {
     err = degree - destination;
-    // printf("degree=%d  err=%d \n", degree, err);
+   // printf("degree=%d  err=%d \n", degree, err);
     if (abs(err) > 10)
       speed = 100;
     else
@@ -117,50 +134,85 @@ void turnto(int destination)
   }
 }
 
-void vari_updater()
-{
-  read_gps();
-  x = ((gpsx - gps_x_start + 15) / 30.001) + xs;
-  y = ((gpsy - gps_y_start + 15) / 30.001) + ys;
-  read_gps();
-}
-
 void stright()
 {
   int err = 0;
-  int gpsx0 = gps_x_start + (x - xs) * 30;
-  int gpsy0 = gps_y_start + (y - ys) * 30;
+  int gpsx_next=0, gpsy_next=0;
+  if (dir == 1)
+  {
+    gpsx_next = gps_x_start + (x - xs) * 30;
+    gpsy_next = gps_y_start + (y - 2 - ys) * 30;
+  }
+  else if (dir == 2)
+  {
+    gpsx_next = gps_x_start + (x + 2 - xs) * 30;
+    gpsy_next = gps_y_start + (y - ys) * 30;
+  }
+  else if (dir == 3)
+  {
+    gpsx_next = gps_x_start + (x - xs) * 30;
+    gpsy_next = gps_y_start + (y + 2 - ys) * 30;
+  }
+  else if (dir == 4)
+  {
+    gpsx_next = gps_x_start + (x - 2 - xs) * 30;
+    gpsy_next = gps_y_start + (y - ys) * 30;
+  }
+  else if (dir == 5) // up right
+  {
+    gpsx_next = gps_x_start + (x + 2 - xs) * 30;
+    gpsy_next = gps_y_start + (y - 2 - ys) * 30;
+  }
+  else if (dir == 6) // down right
+  {
+    gpsx_next = gps_x_start + (x + 2 - xs) * 30;
+    gpsy_next = gps_y_start + (y + 2 - ys) * 30;
+  }
+  else if (dir == 7) // down left
+  {
+    gpsx_next = gps_x_start + (x - 2 - xs) * 30;
+    gpsy_next = gps_y_start + (y + 2 - ys) * 30;
+  }
+  else if (dir == 8) // up left
+  {
+    gpsx_next = gps_x_start + (x - 2 - xs) * 30;
+    gpsy_next = gps_y_start + (y - 2 - ys) * 30;
+  }
   // int gpsx_t1 = 0;
   // int gpsy_t1 = 0;
   // int time = 0;
   int speed = 100;
-  // printf("hmmmmmm DR1 = %4d   DL1 = %4d  \n", DR1, DL1);
-  // c_hole();
-  if (DR1 >= 50 && DL1 >= 50) // use &&
-  {
-    // time = 0;
-    //  printf("*********========== this is start of stright        start_dis=%4d             ===========************ \n", start_dis());
-    //  printf("MB = %3d      ML=%3d      MF=%3d      MR=%3d  \n", MB, ML, MF, MR);
-    //  printf("temp_i=%4d  \n", Temp_i);
+    printf("going forward: DR1 = %4d   DL1 = %4d  dir=%d \n", DR1, DL1, dir);
 
+  if (DR1 >= 50 && DL1 >= 50 && c_hole() == 0) // use &&
+  {
     loop
     {
       time_g();
-      // printf("DR2 = %3d ------  DR1 = %3d    \n", DR2, DR1);
-      if (DL3 < 60) //|| DL4 < 60)
-        picture(cameraL);
-      if (DR3 < 60) // || DR4 < 60)
-        picture(cameraR);
+      // printf("speed=%4d  err=%4d  dir=%d degree=%4d  go(%d,%d)  gps(%4d,%4d) gps_next(%4d,%4d) abs(gpsx - gpsx_next)=%4d   abs(gpsy - gpsy_next)=%4d    \n",
+      //        speed, err, dir, degree, speed - err, speed + err, gpsx, gpsy, gpsx_next, gpsy_next, abs(gpsx - gpsx_next), abs(gpsy - gpsy_next));
+
+      // if (DL3 < 60) //|| DL4 < 60)
+      //   picture(cameraL);
+      // if (DR3 < 60) // || DR4 < 60)
+      //   picture(cameraR);
 
       read_gps();
-      // printf(" DL3=%4d  DL2=%4d  DL1=%4d DF=%4d  DR1=%4d   DR2=%4d   DR3=%4d   \n", DL3, DL2, DL1, DF, DR1, DR2, DR3);
 
-      if (abs(gpsx - gpsx0) >= 59 || abs(gpsy - gpsy0) >= 59)
+      // if (abs(gpsx - gpsx0) >= 59 || abs(gpsy - gpsy0) >= 59)
+      if (((dir == 2 || dir == 4) && abs(gpsx - gpsx_next) < 2) || ((dir == 1 || dir == 3) && abs(gpsy - gpsy_next) < 2))
       {
-        // printf("str breaked \n");
+        printf("str breaked gps \n");
         go(0, 0);
         break;
       }
+      else if (dir > 4 && (abs(gpsx - gpsx_next) < 2 || abs(gpsy - gpsy_next) < 2))
+      {
+        printf("str breaked gps \n");
+        go(0, 0);
+        break;
+      }
+
       if (DR1 <= 45 || DL1 <= 45 || DF < 45)
       {
         go(0, 0);
@@ -170,19 +222,46 @@ void stright()
 
       if (dir == 1) // toward -y
       {
-        err = gpsx - gpsx0 + degree;
+        err = gpsx - gpsx_next;
+        if (err == 0 && degree != 0)
+          turnto(0);
+        err += degree;
       }
       else if (dir == 2) // toward +x
       {
-        err = gpsy - gpsy0 + degree - 90;
+        err = gpsy - gpsy_next;
+        if (err == 0 && degree != 90)
+          turnto(90);
+        err += degree - 90;
       }
       else if (dir == 3) // toward +y
       {
-        err = gpsx0 - gpsx;
+        err = gpsx_next - gpsx;
+        if (err == 0 && abs(degree) <= 178)
+          turnto(180);
       }
       else if (dir == 4) // toward -x
       {
-        err = gpsy0 - gpsy + degree + 90;
+        err = gpsy_next - gpsy;
+        if (err == 0 && degree != -90)
+          turnto(-90);
+        err += degree + 90;
+      }
+      else if (dir == 5) // toward +45
+      {
+        err = degree - 45;
+      }
+      else if (dir == 6) // toward +135
+      {
+        err = degree - 135;
+      }
+      else if (dir == 7) // toward -135
+      {
+        err = degree + 135;
+      }
+      else if (dir == 8) // toward -45
+      {
+        err = degree + 45;
       }
 
       // err = err * 0.9;
@@ -190,27 +269,33 @@ void stright()
       if (err >= 30)
       {
         err = 30;
-        speed = 80;
+        speed = 70;
       }
       else if (err <= -30)
       {
         err = -30;
-        speed = 80;
+        speed = 70;
       }
-      else
-        speed = 95;
+      else 
+      speed = 95;
 
-      if (err < 1 && err > -1)
+      if (err == 0)
       {
         go(100, 100);
+      }
+      else if (abs(err) < 10)
+      {
+        go(speed - err / 2, speed + err / 2);
       }
       else
       {
         go(speed - err, speed + err);
       }
-      // printf("speed=%d  err=%d  dir=%d  go(%d,%d)  gps(%4d,%4d) gps0(%4d,%4d) abs(gpsx - gpsx0)=%4d   abs(gpsy - gpsy0)=%4d    \n",
-      //        speed, err, dir, speed - err, speed + err, gpsx, gpsy,  gpsx0, gpsy0, abs(gpsx - gpsx0), abs(gpsy - gpsy0));
     }
-    vari_updater();
+    read_gps();
+    x = ((gpsx - gps_x_start + 15) / 30.001) + xs;
+    y = ((gpsy - gps_y_start + 15) / 30.001) + ys;
+    read_gps();
+
   }
 }

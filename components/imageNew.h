@@ -18,9 +18,6 @@ WbDeviceTag cameraL, cameraR, cameraF;
 #define redc (red == 0xC5 && green == 0 && blue == 0x4f)
 #define khukastary (red == 0xA8 && green == 0xA8 && blue == 0xA8)
 #define whitenew (red == green && red == blue && red > 180)
-#define b_hole_shadow (red == 0x0A && green == 0x0A && blue == 0x0A)
-#define b_hole_org (red == 0x18 && green == 0x18 && blue == 0x18)
-#define b_hole_new (red == green && blue == red && red == 0x1E)
 #define blacknew (red == green && red == blue && red < 0x5A)
 #define b_hole_shadow (red == 0x0A && green == 0x0A && blue == 0x0A)
 #define b_hole_org (red == 0x18 && green == 0x18 && blue == 0x18)
@@ -54,7 +51,6 @@ int break_45;
 
 void turn(int direction);
 void turn45();
-void vari_updater();
 void checking_for_victim(int camera)
 {
   const unsigned char *image = wb_camera_get_image(camera);
@@ -547,7 +543,7 @@ void picture(int camera)
 
 int c_hole()
 {
-  int answer = 0;
+    int answer = 0;
   // printf("==========im entering c_hole==========   \n");
   b_recL = 0;
   b_recR = 0;
@@ -573,12 +569,12 @@ int c_hole()
   }
   // printf("DR1=%3d DL1=%3d \n", DR1, DL1);
 
-  // TODO: exit from fastest way
+// TODO: exit from fastest way
 
   if (b_recL > 0 && b_recM > 0 && b_recR > 0) // check
   {
     printf("there is a black hole in front\n");
-    if (dir == 1)
+        if (dir == 1)
     {
       for (int iy = y - 6; iy <= y - 2; iy++)
       {
@@ -637,13 +633,13 @@ int c_hole()
             fm[ix][iy] = 4;
         }
       }
-    }
-    answer = 1;
+  }
+      answer = 1;
   }
   else if (b_recL > 0 && b_recM >= 0 && b_recR == 0) // check
   {
     printf("there is a black hole in left side\n");
-    if (dir == 1)
+        if (dir == 1)
     {
       for (int iy = y - 6; iy <= y - 2; iy++)
       {
@@ -705,9 +701,9 @@ int c_hole()
     }
     answer = 1;
   }
-  else if (b_recL == 0 && b_recM >= 0 && b_recR > 0)
+  else if (b_recL == 0 && b_recM >= 0 && b_recR > 0) // check
   {
-    printf("there is a black hole in right side\n");
+        printf("there is a black hole in right side\n");
     if (dir == 1)
     {
       for (int iy = y - 6; iy <= y - 2; iy++)
@@ -771,4 +767,132 @@ int c_hole()
     answer = 1;
   }
   return answer;
+}
+
+int colors()
+{
+  int color = 0;
+  const unsigned char *image = wb_camera_get_image(cameraF);
+  int width = wb_camera_get_width(cameraF);
+  for (xh = 0; xh < 64; xh++)
+  {
+    red = wb_camera_image_get_red(image, width, xh, 0);
+    green = wb_camera_image_get_green(image, width, xh, 0);
+    blue = wb_camera_image_get_blue(image, width, xh, 0);
+    if ((red >= 41 && red <= 51) && (green >= 41 && green <= 51) && (blue >= 227 && blue <= 237)) // BLUE
+    {
+      // BlueCount = 1;
+      color = 6;
+    }
+    else if ((red >= 102 && red < 112) && (green >= 41 && green <= 51) && (blue >= 180 && blue <= 190)) // PURPLE
+    {
+      // PurpleCount = 1;
+      color = 7;
+    }
+    else if ((red >= 228 && red <= 238) && (green >= 41 && green < 51) && (blue >= 41 && blue < 51)) // RED
+    {
+      // RedCount = 1;
+      color = 8;
+    }
+    else if ((red >= 19 && red <= 29) && (green >= 220 && green <= 230) && (blue >= 19 && blue <= 29)) // GREEN
+    {
+      // GreenCount = 1;
+      color = 9;
+    }
+    else if ((red >= 161 && red <= 171) && (green >= 127 && green <= 137) && (blue >= 69 && blue <= 79)) // SWAMP
+      color = 3;
+    // else if (red == 166 && green ==)
+  }
+
+  if (dir == 1)
+  {
+    for (int iy = y - 6; iy <= y - 2; iy++)
+    {
+      for (int ix = x - 2; ix <= x + 2; ix++)
+      {
+        if ((ix == x - 1 || ix == x + 1) && iy == y - 3)
+        {
+          if (color == 6)
+            fm[ix][iy] = 6;
+          if (color == 7)
+            fm[ix][iy] = 7;
+          if (color == 8)
+            fm[ix][iy] = 8;
+          if (color == 9)
+            fm[ix][iy] = 9;
+          if (color == 3)
+            fm[ix][iy] = 3;
+        }
+      }
+    }
+  }
+  else if (dir == 2)
+  {
+    for (int iy = y - 2; iy <= y + 2; iy++)
+    {
+      for (int ix = x + 2; ix <= x + 6; ix++)
+      {
+        if (ix == x + 3 && (iy == y - 1 || iy == y + 1))
+        {
+          if (color == 6)
+            fm[ix][iy] = 6;
+          if (color == 7)
+            fm[ix][iy] = 7;
+          if (color == 8)
+            fm[ix][iy] = 8;
+          if (color == 9)
+            fm[ix][iy] = 9;
+          if (color == 3)
+            fm[ix][iy] = 3;
+        }
+      }
+    }
+  }
+  else if (dir == 3)
+  {
+    for (int iy = y + 2; iy <= y + 6; iy++)
+    {
+      for (int ix = x - 2; ix <= x + 2; ix++)
+      {
+        if ((ix == x + 1 || ix == x - 1) && iy == y + 3)
+        {
+          if (color == 6)
+            fm[ix][iy] = 6;
+          if (color == 7)
+            fm[ix][iy] = 7;
+          if (color == 8)
+            fm[ix][iy] = 8;
+          if (color == 9)
+            fm[ix][iy] = 9;
+          if (color == 3)
+            fm[ix][iy] = 3;
+        }
+      }
+    }
+  }
+  else if (dir == 4)
+  {
+    for (int iy = y - 2; iy <= y + 2; iy++)
+    {
+      for (int ix = x - 6; ix <= x - 2; ix++)
+      {
+        if (ix == x - 3 && (iy == y - 1 || iy == y + 1))
+        {
+          if (color == 6)
+            fm[ix][iy] = 6;
+          if (color == 7)
+            fm[ix][iy] = 7;
+          if (color == 8)
+            fm[ix][iy] = 8;
+          if (color == 9)
+            fm[ix][iy] = 9;
+          if (color == 3)
+            fm[ix][iy] = 3;
+        }
+      }
+    }
+  }
+
+  printf(" cooooooooolooooooooooooor == %d   \n", color);
+  return color;
 }
