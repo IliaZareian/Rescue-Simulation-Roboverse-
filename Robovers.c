@@ -802,36 +802,44 @@ void way_finder()
         {
           if (fm[ix - 2][iy - 1] == 0 && fm[ix - 2][iy + 1] == 0 && fm[ix - 3][iy] == 0 && (fm[ix - 2][iy] == 0 || fm[ix - 2][iy] == 10) && A[ix - 2][iy] == 200) // left
           {
+            printf("entering wayfinder if1   \n");
             A[ix - 2][iy] = n + 1;
           }
-          // else if (fm[ix + 1][iy - 2] == 0 && fm[ix + 2][iy - 1] == 0 && fm[ix + 2][iy - 3] == 0 && fm[ix + 3][iy - 2] == 0 && (fm[ix + 2][iy - 2] == 0 || fm[ix + 2][iy - 2] == 10) && A[ix + 2][iy - 2] == 200) // up-right
-          // {
-          //   A[ix + 2][iy - 2] = n + 1;
-          // }
+          if (fm[ix + 1][iy - 2] == 0 && fm[ix + 2][iy - 1] == 0 && fm[ix + 2][iy - 3] == 0 && fm[ix + 3][iy - 2] == 0 && (fm[ix + 2][iy - 2] == 0 || fm[ix + 2][iy - 2] == 10) && A[ix + 2][iy - 2] == 200) // up-right
+          {
+            printf("entering wayfinder if2   \n");
+            A[ix + 2][iy - 2] = n + 1;
+          }
           if (fm[ix + 2][iy - 1] == 0 && fm[ix + 2][iy + 1] == 0 && fm[ix + 3][iy] == 0 && (fm[ix + 2][iy] == 0 || fm[ix + 2][iy] == 10) && A[ix + 2][iy] == 200) // right
           {
+            printf("entering wayfinder if3   \n");
             A[ix + 2][iy] = n + 1;
           }
-          // else if (fm[ix + 2][iy + 1] == 0 && fm[ix + 1][iy + 2] == 0 && fm[ix + 3][iy + 2] == 0 && fm[ix + 2][iy + 3] == 0 && (fm[ix + 2][iy + 2] ==0 || fm[ix + 2][iy + 2] ==10) && A[ix + 2][iy + 2] == n - 1) // down-right
-          // {
-          //   A[ix + 2][iy + 2] = n + 1;
-          // }
+          if (fm[ix + 2][iy + 1] == 0 && fm[ix + 1][iy + 2] == 0 && fm[ix + 3][iy + 2] == 0 && fm[ix + 2][iy + 3] == 0 && (fm[ix + 2][iy + 2] == 0 || fm[ix + 2][iy + 2] == 10) && A[ix + 2][iy + 2] == 200) // down-right
+          {
+            printf("entering wayfinder if4   \n");
+            A[ix + 2][iy + 2] = n + 1;
+          }
           if (fm[ix + 1][iy - 2] == 0 && fm[ix - 1][iy - 2] == 0 && fm[ix][iy - 3] == 0 && (fm[ix][iy - 2] == 0 || fm[ix][iy - 2] == 10) && A[ix][iy - 2] == 200) // up
           {
+            printf("entering wayfinder if5   \n");
             A[ix][iy - 2] = n + 1;
           }
-          // else if (fm[ix - 2][iy + 1] == 0 && fm[ix - 1][iy + 1] == 0 && fm[ix - 3][iy + 2] == 0 && fm[ix - 2][iy + 3] == 0 && (fm[ix - 2][iy + 2] == 0 || fm[ix - 2][iy + 2] == 10) && A[ix - 2][iy + 2] == n - 1) // down-left
-          // {
-          //   A[ix - 2][iy + 2] = n + 1;
-          // }
+          if (fm[ix - 2][iy + 1] == 0 && fm[ix - 1][iy + 2] == 0 && fm[ix - 3][iy + 2] == 0 && fm[ix - 2][iy + 3] == 0 && (fm[ix - 2][iy + 2] == 0 || fm[ix - 2][iy + 2] == 10) && A[ix - 2][iy + 2] == 200) // down-left
+          {
+            printf("entering wayfinder if6   \n");
+            A[ix - 2][iy + 2] = n + 1;
+          }
           if (fm[ix - 1][iy + 2] == 0 && fm[ix + 1][iy + 2] == 0 && fm[ix][iy + 3] == 0 && (fm[ix][iy + 2] == 0 || fm[ix][iy + 2] == 10) && A[ix][iy + 2] == 200) // down
           {
+            printf("entering wayfinder if7   \n");
             A[ix][iy + 2] = n + 1;
           }
-          // else if (fm[ix - 2][iy - 1] == 0 && fm[ix - 1][iy - 2] == 0 && fm[ix - 2][iy - 3] == 0 && fm[ix - 3][iy - 2] == 0 && (fm[ix - 2][iy - 2] == 0 || fm[ix - 2][iy - 2] == 10)&& A[ix - 2][iy - 2] == n - 1) // up-left
-          // {
-          //   A[ix - 2][iy - 2] = n + 1;
-          // }
+          if (fm[ix - 2][iy - 1] == 0 && fm[ix - 1][iy - 2] == 0 && fm[ix - 2][iy - 3] == 0 && fm[ix - 3][iy - 2] == 0 && (fm[ix - 2][iy - 2] == 0 || fm[ix - 2][iy - 2] == 10) && A[ix - 2][iy - 2] == 200) // up-left
+          {
+            printf("entering wayfinder if8   \n");
+            A[ix - 2][iy - 2] = n + 1;
+          }
           if (fm[ix][iy] == 0) // yani yek khaneye jadid peyda kardim.
           {
             magh_x = ix;
@@ -871,13 +879,12 @@ void way_finder()
 
 void fastest_way(int ix, int iy) // faghat hesab kardan kotah tarin masir{{{fast ilia}}}
 {
-  printf("Im entering the fastest way    going fast to (%3d , %3d) \n", ix, iy);
+  printf("Im entering the fastest way[%3d][%3d]    going fast to (%3d , %3d) \n", x, y, ix, iy);
 
   for (int n = magh_n; n > 0; n--)
   {
     printf("Im entering the FOR of fastest way   \n");
 
-    //? Make sure that 45 degree algorithm, for fastest way works nicely
     if (fm[ix - 2][iy - 1] == 0 && fm[ix - 2][iy + 1] == 0 && fm[ix - 3][iy] == 0 && (fm[ix - 2][iy] == 0 || fm[ix - 2][iy] == 10) && A[ix - 2][iy] == n - 1) // left
     {
       printf("Im entering the if1 of fastest way   \n");
@@ -885,12 +892,6 @@ void fastest_way(int ix, int iy) // faghat hesab kardan kotah tarin masir{{{fast
       fm[ix - 2][iy] = 0;
       ix = ix - 2;
     }
-    // else if (fm[ix + 1][iy - 2] == 0 && fm[ix + 2][iy - 1] == 0 && fm[ix + 2][iy - 3] == 0 && fm[ix + 3][iy - 2] == 0 && A[ix + 2][iy - 2] == n - 1) // up-right
-    // {
-    //   fm[ix + 2][iy - 2] = 0;
-    //   ix = ix + 2;
-    //   iy = iy - 2;
-    // }
     else if (fm[ix + 2][iy - 1] == 0 && fm[ix + 2][iy + 1] == 0 && fm[ix + 3][iy] == 0 && (fm[ix + 2][iy] == 0 || fm[ix + 2][iy] == 10) && A[ix + 2][iy] == n - 1) // right
     {
       printf("Im entering the if2 of fastest way   \n");
@@ -898,12 +899,6 @@ void fastest_way(int ix, int iy) // faghat hesab kardan kotah tarin masir{{{fast
       fm[ix + 2][iy] = 0;
       ix = ix + 2;
     }
-    // else if (fm[ix + 2][iy + 1] == 0 && fm[ix + 1][iy + 2] == 0 && fm[ix + 3][iy + 2] == 0 && fm[ix + 2][iy + 3] == 0 && A[ix + 2][iy + 2] == n - 1) // down-right
-    // {
-    //   fm[ix + 2][iy + 2] = 0;
-    //   ix = ix + 2;
-    //   iy = iy + 2;
-    // }
     else if (fm[ix + 1][iy - 2] == 0 && fm[ix - 1][iy - 2] == 0 && fm[ix][iy - 3] == 0 && (fm[ix][iy - 2] == 0 || fm[ix][iy - 2] == 10) && A[ix][iy - 2] == n - 1) // up
     {
       printf("Im entering the if3 of fastest way   \n");
@@ -911,12 +906,6 @@ void fastest_way(int ix, int iy) // faghat hesab kardan kotah tarin masir{{{fast
       fm[ix][iy - 2] = 0;
       iy = iy - 2;
     }
-    // else if (fm[ix - 2][iy + 1] == 0 && fm[ix - 1][iy + 1] == 0 && fm[ix - 3][iy + 2] == 0 && fm[ix - 2][iy + 3] == 0 && A[ix - 2][iy + 2] == n - 1) // down-left
-    // {
-    //   fm[ix - 2][iy + 2] = 0;
-    //   ix = ix - 2;
-    //   iy = iy + 2;
-    // }
     else if (fm[ix - 1][iy + 2] == 0 && fm[ix + 1][iy + 2] == 0 && fm[ix][iy + 3] == 0 && (fm[ix][iy + 2] == 0 || fm[ix][iy + 2] == 10) && A[ix][iy + 2] == n - 1) // down
     {
       printf("Im entering the if1 of fastest way   \n");
@@ -924,12 +913,30 @@ void fastest_way(int ix, int iy) // faghat hesab kardan kotah tarin masir{{{fast
       fm[ix][iy + 2] = 0;
       iy = iy + 2;
     }
-    // else if (fm[ix - 2][iy - 1] == 0 && fm[ix - 1][iy - 2] == 0 && fm[ix - 2][iy - 3] == 0 && fm[ix - 3][iy - 2] == 0 && A[ix - 2][iy - 2] == n - 1) // up-left
-    // {
-    //   fm[ix - 2][iy - 2] = 0;
-    //   ix = ix - 2;
-    //   iy = iy - 2;
-    // }
+    else if (fm[ix - 2][iy - 1] == 0 && fm[ix - 1][iy - 2] == 0 && fm[ix - 2][iy - 3] == 0 && fm[ix - 3][iy - 2] == 0 && A[ix - 2][iy - 2] == n - 1) // up-left
+    {
+      fm[ix - 2][iy - 2] = 0;
+      ix = ix - 2;
+      iy = iy - 2;
+    }
+    else if (fm[ix + 1][iy - 2] == 0 && fm[ix + 2][iy - 1] == 0 && fm[ix + 2][iy - 3] == 0 && fm[ix + 3][iy - 2] == 0 && A[ix + 2][iy - 2] == n - 1) // up-right
+    {
+      fm[ix + 2][iy - 2] = 0;
+      ix = ix + 2;
+      iy = iy - 2;
+    }
+    else if (fm[ix + 2][iy + 1] == 0 && fm[ix + 1][iy + 2] == 0 && fm[ix + 3][iy + 2] == 0 && fm[ix + 2][iy + 3] == 0 && A[ix + 2][iy + 2] == n - 1) // down-right
+    {
+      fm[ix + 2][iy + 2] = 0;
+      ix = ix + 2;
+      iy = iy + 2;
+    }
+    else if (fm[ix - 2][iy + 1] == 0 && fm[ix - 1][iy + 2] == 0 && fm[ix - 3][iy + 2] == 0 && fm[ix - 2][iy + 3] == 0 && A[ix - 2][iy + 2] == n - 1) // down-left
+    {
+      fm[ix - 2][iy + 2] = 0;
+      ix = ix - 2;
+      iy = iy + 2;
+    }
   }
   int A_minx = 200, A_miny = 200, A_maxx = 0, A_maxy = 0;
   for (int ix = 0; ix < 200; ix += 2)
@@ -1091,17 +1098,17 @@ void Map_make()
     {
       if (mapS[ix][iy] == 0)
       {
-        if (mapS[ix + 1][iy] == 1 && mapS[ix - 1][iy] == 1)
+        if ((mapS[ix + 1][iy] == 1 || mapS[ix + 1][iy] == 4) && (mapS[ix - 1][iy] == 1 || mapS[ix - 1][iy] == 4))
           mapS[ix][iy] = 1;
-        if (mapS[ix][iy + 1] == 1 && mapS[ix][iy - 1] == 1)
+        if ((mapS[ix][iy + 1] == 1 || mapS[ix][iy + 1] == 4) && (mapS[ix][iy - 1] == 1 || mapS[ix][iy - 1] == 4))
           mapS[ix][iy] = 1;
-        if (mapS[ix - 1][iy] == 1 && mapS[ix][iy + 1] == 1 && ix % 2 == 0)
+        if ((mapS[ix - 1][iy] == 1 || mapS[ix - 1][iy] == 4) && (mapS[ix][iy + 1] == 1 ||mapS[ix][iy + 1] == 4) && ix % 2 == 0)
           mapS[ix][iy] = 1;
-        if (mapS[ix + 1][iy] == 1 && mapS[ix][iy - 1] == 1 && ix % 2 == 0)
+        if ((mapS[ix + 1][iy] == 1 || mapS[ix + 1][iy] == 4) && (mapS[ix][iy - 1] == 1 || mapS[ix][iy - 1] == 4) && ix % 2 == 0)
           mapS[ix][iy] = 1;
-        if (mapS[ix - 1][iy] == 1 && mapS[ix][iy - 1] == 1 && ix % 2 == 0)
+        if ((mapS[ix - 1][iy] == 1 || mapS[ix - 1][iy] == 4) && (mapS[ix][iy - 1] == 1 || mapS[ix][iy - 1] == 4) && ix % 2 == 0)
           mapS[ix][iy] = 1;
-        if (mapS[ix + 1][iy] == 1 && mapS[ix][iy + 1] == 1 && ix % 2 == 0)
+        if ((mapS[ix + 1][iy] == 1 || mapS[ix + 1][iy] == 4) && (mapS[ix][iy + 1] == 1 || mapS[ix][iy + 1] == 4) && ix % 2 == 0)
           mapS[ix][iy] = 1;
       }
       if (mapS[ix][iy] == 10 || mapS[ix][iy] == 4)
@@ -1120,7 +1127,7 @@ void Map_make()
   {
     for (int iy = 0; iy < 200; iy++)
     {
-      if (mapS[ix][iy] == 1)
+      if (mapS[ix][iy] != 0)
       {
         if (minxMap > ix)
         {
@@ -1204,7 +1211,6 @@ int Map_send()
 
   memcpy(message, &height, sizeof(width));
 
-
   memcpy(&message[4], &width, sizeof(height));
   memcpy(&message[8], flattened, length);
 
@@ -1249,18 +1255,6 @@ int main(int argc, char **argv)
       stright();
       way_finder_cnt = 0;
     }
-    // else if (wall_read(2) == 0) // front left
-    // {
-    //   // turn(-45); 45 left
-    // stright();
-    //   // turn(45); 45 left
-    //  way_finder_cnt = 0;
-    // }
-    // else if (wall_read(3) == 0) // front right
-    // {
-    //   // turn(45); 45 right
-    //   way_finder_cnt = 0;
-    // }
     else if (wall_read(4) == 0) // left
     {
       turn(-90);
@@ -1276,14 +1270,37 @@ int main(int argc, char **argv)
       stright();
       way_finder_cnt = 0;
     }
-    // else if (wall_read(6) == 0) // back left
-    // {
-    //  way_finder_cnt = 0;
-    // }
-    // else if (wall_read(7) == 0) // back right
-    // {
-    //  way_finder_cnt = 0;
-    // }
+    else if (wall_read(3) == 0) // front right
+    {
+      turn(45);
+      stright();
+      turn(-45);
+      way_finder_cnt = 0;
+    }
+    else if (wall_read(2) == 0) // front left
+    {
+      turn(-45);
+      stright();
+      turn(45);
+      way_finder_cnt = 0;
+    }
+    else if (wall_read(6) == 0) // back left
+    {
+      turn(-90);
+      turn(-45);
+
+      stright();
+      turn(-45);
+      way_finder_cnt = 0;
+    }
+    else if (wall_read(7) == 0) // back right
+    {
+      turn(90);
+      turn(45);
+      stright();
+      turn(45);
+      way_finder_cnt = 0;
+    }
     else if (wall_read(8) == 0) // back
     {
       turn(90);
