@@ -2,6 +2,7 @@ void time_g();
 int c_hole();
 void wall_7();
 void color_b_sensor();
+
 void go(double speed_left, double speed_right)
 {
   // speed_left=-speed_left;
@@ -39,6 +40,7 @@ void go(double speed_left, double speed_right)
   wb_motor_set_velocity(left_motor, speed_left);
   wb_motor_set_velocity(right_motor, speed_right);
 }
+
 void turn(int direction)
 {
   printf("void turn started !!! \n");
@@ -189,11 +191,11 @@ void stright()
     loop
     {
       time_g();
-
-      // if (DL3 < 60) //|| DL4 < 60)
-      //   picture(cameraL);
-      // if (DR3 < 60) // || DR4 < 60)
-      //   picture(cameraR);
+            
+      if (DL4 < 91) //|| DL4 < 60)
+        picture(cameraL);
+      if (DR4 < 91) // || DR4 < 60)
+        picture(cameraR);
 
       read_gps();
 

@@ -49,6 +49,7 @@ char searching_for_victim;
 char founded = 0;
 int position_of_hole = 0;
 int break_45;
+char cameraA;
 
 void turn(int direction);
 void turn45();
@@ -71,6 +72,7 @@ void checking_for_victim(int camera)
     }
   }
 }
+
 void send_supervisor(char type_of_victim)
 {
   go(0, 0);
@@ -84,6 +86,51 @@ void send_supervisor(char type_of_victim)
   memcpy(&message[0], &gx, 4);
   memcpy(&message[4], &gy, 4);
   message[8] = type_of_victim;
+  // info: 11 = right | 14 = left
+  if (dir == 1)
+  {
+    if (cameraA == 'R')
+    {
+      fm[x + 2][y] = type_of_victim;
+    }
+    if (cameraA == 'L')
+    {
+      fm[x - 2][y] = type_of_victim;
+    }
+  }
+  if (dir == 2)
+  {
+    if (cameraA == 'R')
+    {
+      fm[x][y + 2] = type_of_victim;
+    }
+    if (cameraA == 'L')
+    {
+      fm[x][y - 2] = type_of_victim;
+    }
+  }
+  if (dir == 3)
+  {
+    if (cameraA == 'R')
+    {
+      fm[x - 2][y] = type_of_victim;
+    }
+    if (cameraA == 'L')
+    {
+      fm[x + 2][y] = type_of_victim;
+    }
+  }
+  if (dir == 4)
+  {
+    if (cameraA == 'R')
+    {
+      fm[x][y - 2] = type_of_victim;
+    }
+    if (cameraA == 'L')
+    {
+      fm[x][y + 2] = type_of_victim;
+    }
+  }
   printf("%s\n", message);
   wb_emitter_send(data_emitter, message, 9);
   delay(2000);
@@ -134,6 +181,7 @@ void min_max_xy(int camera)
   center_x_b = (minx_b + maxx_b) / 2;
   center_y_b = (miny_b + maxy_b) / 2;
 }
+
 char fopc_type(int camera)
 {
   if (camera == 17)
@@ -264,6 +312,7 @@ char fopc_type(int camera)
   }
   return output;
 }
+
 char word_victim(int camera)
 {
   int p_minx = 200;
@@ -477,6 +526,7 @@ char word_victim(int camera)
   printf("break_loop=%3d \n", break_loop);
   return output;
 }
+
 void picture(int camera)
 { //  in this void we specified which kind of victim we have
   const unsigned char *image = wb_camera_get_image(camera);
@@ -486,6 +536,10 @@ void picture(int camera)
   int whited = 0, int_blue = 0, other_color = 0;
   int int_yellow = 0;
   char_hsu = false;
+  if (camera == 11)
+    cameraA = 'R';
+  else if (camera == 14)
+    cameraA = 'L';
 
   for (pixely = 0; pixely <= 10; pixely += 2) // if robot speed become low we can increase 3
   {
@@ -585,10 +639,27 @@ int c_hole()
           {
             fm[ix][iy] = 2;
           }
-          else if(fm[ix][iy] == 0)
-            fm[ix][iy] = 4;
+          else if (fm[ix][iy] == 0 && fm[ix][iy] != 1)
+            fm[ix][iy] = 11;
         }
       }
+
+      // if (DF < 190 && DL1 < 190 && DR1 < 190)
+      // {
+      //   fm[ix][iy - 6] = 1;
+      //   fm[ix - 1][iy - 6] = 1;
+      //   fm[ix + 1][iy - 6] = 1;
+      // }
+      // if (DL1 < 190 && DR1 > 190)
+      // {
+      //   fm[ix][iy - 6] = 1;
+      //   fm[ix - 1][iy - 6] = 1;
+      // }
+      // if (DR1 < 190 && DL1 > 190)
+      // {
+      //   fm[ix][iy - 6] = 1;
+      //   fm[ix + 1][iy - 6] = 1;
+      // }
     }
     else if (dir == 2)
     {
@@ -600,10 +671,27 @@ int c_hole()
           {
             fm[ix][iy] = 2;
           }
-          else if(fm[ix][iy] == 0)
-            fm[ix][iy] = 4;
+          else if (fm[ix][iy] == 0 && fm[ix][iy] != 1)
+            fm[ix][iy] = 11;
         }
       }
+
+      // if (DF < 190 && DL1 < 190 && DR1 < 190)
+      // {
+      //   fm[ix + 6][iy] = 1;
+      //   fm[ix + 6][iy - 1] = 1;
+      //   fm[ix + 6][iy + 1] = 1;
+      // }
+      // if (DL1 < 190 && DR1 > 190)
+      // {
+      //   fm[ix + 6][iy] = 1;
+      //   fm[ix + 6][iy - 1] = 1;
+      // }
+      // if (DR1 < 190 && DL1 > 190)
+      // {
+      //   fm[ix + 6][iy] = 1;
+      //   fm[ix + 6][iy + 1] = 1;
+      // }
     }
     else if (dir == 3)
     {
@@ -615,10 +703,27 @@ int c_hole()
           {
             fm[ix][iy] = 2;
           }
-          else if(fm[ix][iy] == 0)
-            fm[ix][iy] = 4;
+          else if (fm[ix][iy] == 0 && fm[ix][iy] != 1)
+            fm[ix][iy] = 11;
         }
       }
+
+      // if (DF < 190 && DL1 < 190 && DR1 < 190)
+      // {
+      //   fm[ix][iy + 6] = 1;
+      //   fm[ix - 1][iy + 6] = 1;
+      //   fm[ix + 1][iy + 6] = 1;
+      // }
+      // if (DL1 < 190 && DR1 > 190)
+      // {
+      //   fm[ix][iy + 6] = 1;
+      //   fm[ix + 1][iy + 6] = 1;
+      // }
+      // if (DR1 < 190 && DL1 > 190)
+      // {
+      //   fm[ix][iy + 6] = 1;
+      //   fm[ix - 1][iy + 6] = 1;
+      // }
     }
     else if (dir == 4)
     {
@@ -630,10 +735,27 @@ int c_hole()
           {
             fm[ix][iy] = 2;
           }
-          else if(fm[ix][iy] == 0)
-            fm[ix][iy] = 4;
+          else if (fm[ix][iy] == 0 && fm[ix][iy] != 1)
+            fm[ix][iy] = 11;
         }
       }
+
+      // if (DF < 190 && DL1 < 190 && DR1 < 190)
+      // {
+      //   fm[ix - 6][iy] = 1;
+      //   fm[ix - 6][iy - 1] = 1;
+      //   fm[ix - 6][iy + 1] = 1;
+      // }
+      // if (DL1 < 190 && DR1 > 190)
+      // {
+      //   fm[ix - 6][iy] = 1;
+      //   fm[ix - 6][iy + 1] = 1;
+      // }
+      // if (DR1 < 190 && DL1 > 190)
+      // {
+      //   fm[ix - 6][iy] = 1;
+      //   fm[ix - 6][iy - 1] = 1;
+      // }
     }
     answer = 1;
   }
@@ -650,8 +772,8 @@ int c_hole()
           {
             fm[ix][iy] = 2;
           }
-          else if (fm[ix][iy] == 0)
-            fm[ix][iy] = 4;
+          else if (fm[ix][iy] == 0 && fm[ix][iy] != 1)
+            fm[ix][iy] = 11;
         }
       }
     }
@@ -661,12 +783,12 @@ int c_hole()
       {
         for (int ix = x + 2; ix <= x + 6; ix++)
         {
-          if ((ix == x + 3 || ix == x + 5) && (iy == y - 1 && iy == y - 3))
+          if ((ix == x + 3 || ix == x + 5) && (iy == y - 1 || iy == y - 3))
           {
             fm[ix][iy] = 2;
           }
-          else if (fm[ix][iy] == 0)
-            fm[ix][iy] = 4;
+          else if (fm[ix][iy] == 0 && fm[ix][iy] != 1)
+            fm[ix][iy] = 11;
         }
       }
     }
@@ -680,14 +802,14 @@ int c_hole()
           {
             fm[ix][iy] = 2;
           }
-          else if (fm[ix][iy] == 0)
-            fm[ix][iy] = 4;
+          else if (fm[ix][iy] == 0 && fm[ix][iy] != 1)
+            fm[ix][iy] = 11;
         }
       }
     }
     else if (dir == 4)
     {
-      for (int iy = y - 4; iy <= y; iy++)
+      for (int iy = y; iy <= y + 4; iy++)
       {
         for (int ix = x - 6; ix <= x - 2; ix++)
         {
@@ -695,8 +817,8 @@ int c_hole()
           {
             fm[ix][iy] = 2;
           }
-          else if (fm[ix][iy] == 0)
-            fm[ix][iy] = 4;
+          else if (fm[ix][iy] == 0 && fm[ix][iy] != 1)
+            fm[ix][iy] = 11;
         }
       }
     }
@@ -715,8 +837,8 @@ int c_hole()
           {
             fm[ix][iy] = 2;
           }
-          else if(fm[ix][iy] == 0)
-            fm[ix][iy] = 4;
+          else if (fm[ix][iy] == 0 && fm[ix][iy] != 1)
+            fm[ix][iy] = 11;
         }
       }
     }
@@ -730,8 +852,8 @@ int c_hole()
           {
             fm[ix][iy] = 2;
           }
-          else if(fm[ix][iy] == 0)
-            fm[ix][iy] = 4;
+          else if (fm[ix][iy] == 0 && fm[ix][iy] != 1)
+            fm[ix][iy] = 11;
         }
       }
     }
@@ -745,8 +867,8 @@ int c_hole()
           {
             fm[ix][iy] = 2;
           }
-          else if(fm[ix][iy] == 0)
-            fm[ix][iy] = 4;
+          else if (fm[ix][iy] == 0 && fm[ix][iy] != 1)
+            fm[ix][iy] = 11;
         }
       }
     }
@@ -760,8 +882,8 @@ int c_hole()
           {
             fm[ix][iy] = 2;
           }
-          else if (fm[ix][iy] == 0)
-            fm[ix][iy] = 4;
+          else if (fm[ix][iy] == 0 && fm[ix][iy] != 1)
+            fm[ix][iy] = 11;
         }
       }
     }
@@ -780,6 +902,7 @@ int colors()
     red = wb_camera_image_get_red(image, width, xh, 22);
     green = wb_camera_image_get_green(image, width, xh, 22);
     blue = wb_camera_image_get_blue(image, width, xh, 22);
+    printf("  red = %3d     green = %3d     blue = %3d     \n", red, green, blue);
     if ((red >= 41 && red <= 51) && (green >= 41 && green <= 51) && (blue >= 227 && blue <= 237)) // BLUE
     {
       // BlueCount = 1;
@@ -804,36 +927,42 @@ int colors()
     {
       color = 3;
     }
-    else if ((red > 243 && red < 255) && (green > 243 && green < 255) && (blue > 243 && blue < 255)) // GRAY
-    {
-      color = 4;
-    }
+    // else if ((red > 30 && red < 60) && (green > 30 && green < 60) && (blue > 50 && blue < 60)) // GRAY
+    // {
+    //   color = 4;
+    // }
   }
-  for (xh2 = 25; xh2 <= 35; xh2++)
+
+  for (xh2 = 24; xh2 <= 44; xh2++)
   {
-    red = wb_camera_image_get_red(image, width, xh, 10);
-    green = wb_camera_image_get_green(image, width, xh, 10);
-    blue = wb_camera_image_get_blue(image, width, xh, 10);
+    red = wb_camera_image_get_red(image, width, xh, 7);
+    green = wb_camera_image_get_green(image, width, xh, 7);
+    blue = wb_camera_image_get_blue(image, width, xh, 7);
+    printf("___________________________________________ \n");
+    printf("  red = %3d     green = %3d     blue = %3d     \n", red, green, blue);
 
     if (color == 3)
     {
       if ((red >= 161 && red <= 171) && (green >= 127 && green <= 137) && (blue >= 69 && blue <= 79)) // SWAMP
       {
         color = 0;
+        break;
       }
     }
-    else if (color == 4)
-    {
-      if ((red > 243 && red < 255) && (green > 243 && green < 255) && (blue > 243 && blue < 255)) // GRAY
-      {
-        color = 0;
-      }
-    }
+    // else if (color == 4)
+    // {
+    //   if ((red > 30 && red < 60) && (green > 30 && green < 60) && (blue > 50 && blue < 60)) // GRAY
+    //   {
+    //     color = 0;
+    //     break;
+    //   }
+    // }
     else if (color == 6)
     {
       if ((red >= 41 && red <= 51) && (green >= 41 && green <= 51) && (blue >= 227 && blue <= 237)) // BLUE
       {
         color = 0;
+        break;
       }
     }
     else if (color == 7)
@@ -841,6 +970,7 @@ int colors()
       if ((red >= 102 && red < 112) && (green >= 41 && green <= 51) && (blue >= 180 && blue <= 190))
       {
         color = 0;
+        break;
       }
     }
     else if (color == 8)
@@ -848,6 +978,7 @@ int colors()
       if ((red >= 228 && red <= 238) && (green >= 41 && green < 51) && (blue >= 41 && blue < 51)) // RED
       {
         color = 0;
+        break;
       }
     }
     else if (color == 9)
@@ -855,6 +986,7 @@ int colors()
       if ((red >= 19 && red <= 29) && (green >= 220 && green <= 230) && (blue >= 19 && blue <= 29)) // GREEN
       {
         color = 0;
+        break;
       }
     }
   }
