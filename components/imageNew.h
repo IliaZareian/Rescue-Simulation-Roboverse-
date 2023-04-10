@@ -644,22 +644,26 @@ int c_hole()
         }
       }
 
-      // if (DF < 190 && DL1 < 190 && DR1 < 190)
-      // {
-      //   fm[ix][iy - 6] = 1;
-      //   fm[ix - 1][iy - 6] = 1;
-      //   fm[ix + 1][iy - 6] = 1;
-      // }
-      // if (DL1 < 190 && DR1 > 190)
-      // {
-      //   fm[ix][iy - 6] = 1;
-      //   fm[ix - 1][iy - 6] = 1;
-      // }
-      // if (DR1 < 190 && DL1 > 190)
-      // {
-      //   fm[ix][iy - 6] = 1;
-      //   fm[ix + 1][iy - 6] = 1;
-      // }
+      if (DF < 182 && DL0 < 182 && DR0 < 182)
+      {
+        fm[x][y - 6] = 1;
+        fm[x - 1][y - 6] = 1;
+        fm[x - 2][y - 6] = 1;
+        fm[x + 1][y - 6] = 1;
+        fm[x + 2][y - 6] = 1;
+      }
+      if (DL0 < 182 && DR0 > 182)
+      {
+        fm[x][y - 6] = 1;
+        fm[x - 1][y - 6] = 1;
+        fm[x - 2][y - 6] = 1;
+      }
+      if (DR0 < 182 && DL0 > 182)
+      {
+        fm[x][y - 6] = 1;
+        fm[x + 1][y - 6] = 1;
+        fm[x + 2][y - 6] = 1;
+      }
     }
     else if (dir == 2)
     {
@@ -676,22 +680,26 @@ int c_hole()
         }
       }
 
-      // if (DF < 190 && DL1 < 190 && DR1 < 190)
-      // {
-      //   fm[ix + 6][iy] = 1;
-      //   fm[ix + 6][iy - 1] = 1;
-      //   fm[ix + 6][iy + 1] = 1;
-      // }
-      // if (DL1 < 190 && DR1 > 190)
-      // {
-      //   fm[ix + 6][iy] = 1;
-      //   fm[ix + 6][iy - 1] = 1;
-      // }
-      // if (DR1 < 190 && DL1 > 190)
-      // {
-      //   fm[ix + 6][iy] = 1;
-      //   fm[ix + 6][iy + 1] = 1;
-      // }
+      if (DF < 182 && DL0 < 182 && DR0 < 182)
+      {
+        fm[x + 6][y] = 1;
+        fm[x + 6][y - 1] = 1;
+        fm[x + 6][y - 2] = 1;
+        fm[x + 6][y + 1] = 1;
+        fm[x + 6][y + 2] = 1;
+      }
+      if (DL0 < 182 && DR0 > 182)
+      {
+        fm[ix + 6][iy] = 1;
+        fm[ix + 6][iy - 1] = 1;
+        fm[ix + 6][iy - 2] = 1;
+      }
+      if (DR0 < 182 && DL0 > 182)
+      {
+        fm[ix + 6][iy] = 1;
+        fm[ix + 6][iy + 1] = 1;
+        fm[ix + 6][iy + 2] = 1;
+      }
     }
     else if (dir == 3)
     {
@@ -708,22 +716,26 @@ int c_hole()
         }
       }
 
-      // if (DF < 190 && DL1 < 190 && DR1 < 190)
-      // {
-      //   fm[ix][iy + 6] = 1;
-      //   fm[ix - 1][iy + 6] = 1;
-      //   fm[ix + 1][iy + 6] = 1;
-      // }
-      // if (DL1 < 190 && DR1 > 190)
-      // {
-      //   fm[ix][iy + 6] = 1;
-      //   fm[ix + 1][iy + 6] = 1;
-      // }
-      // if (DR1 < 190 && DL1 > 190)
-      // {
-      //   fm[ix][iy + 6] = 1;
-      //   fm[ix - 1][iy + 6] = 1;
-      // }
+      if (DF < 182 && DL0 < 182 && DR0 < 182)
+      {
+        fm[x][y + 6] = 1;
+        fm[x - 1][y + 6] = 1;
+        fm[x - 2][y + 6] = 1;
+        fm[x + 1][y + 6] = 1;
+        fm[x + 2][y + 6] = 1;
+      }
+      if (DL0 < 182 && DR0 > 182)
+      {
+        fm[x][y + 6] = 1;
+        fm[x + 1][y + 6] = 1;
+        fm[x + 2][y + 6] = 1;
+      }
+      if (DR0 < 182 && DL0 > 182)
+      {
+        fm[x][y + 6] = 1;
+        fm[x - 1][y + 6] = 1;
+        fm[x - 2][y + 6] = 1;
+      }
     }
     else if (dir == 4)
     {
@@ -740,22 +752,26 @@ int c_hole()
         }
       }
 
-      // if (DF < 190 && DL1 < 190 && DR1 < 190)
-      // {
-      //   fm[ix - 6][iy] = 1;
-      //   fm[ix - 6][iy - 1] = 1;
-      //   fm[ix - 6][iy + 1] = 1;
-      // }
-      // if (DL1 < 190 && DR1 > 190)
-      // {
-      //   fm[ix - 6][iy] = 1;
-      //   fm[ix - 6][iy + 1] = 1;
-      // }
-      // if (DR1 < 190 && DL1 > 190)
-      // {
-      //   fm[ix - 6][iy] = 1;
-      //   fm[ix - 6][iy - 1] = 1;
-      // }
+      if (DF < 182 && DL0 < 182 && DR0 < 182)
+      {
+        fm[x - 6][y] = 1;
+        fm[x - 6][y - 1] = 1;
+        fm[x - 6][y - 2] = 1;
+        fm[x - 6][y + 1] = 1;
+        fm[x - 6][y + 2] = 1;
+      }
+      if (DL0 < 182 && DR0 > 182)
+      {
+        fm[x - 6][y] = 1;
+        fm[x - 6][y + 1] = 1;
+        fm[x - 6][y + 2] = 1;
+      }
+      if (DR0 < 182 && DL0 > 182)
+      {
+        fm[x - 6][y] = 1;
+        fm[x - 6][y - 1] = 1;
+        fm[x - 6][y - 2] = 1;
+      }
     }
     answer = 1;
   }
@@ -902,7 +918,7 @@ int colors()
     red = wb_camera_image_get_red(image, width, xh, 22);
     green = wb_camera_image_get_green(image, width, xh, 22);
     blue = wb_camera_image_get_blue(image, width, xh, 22);
-    printf("  red = %3d     green = %3d     blue = %3d     \n", red, green, blue);
+    // printf("  red = %3d     green = %3d     blue = %3d     \n", red, green, blue);
     if ((red >= 41 && red <= 51) && (green >= 41 && green <= 51) && (blue >= 227 && blue <= 237)) // BLUE
     {
       // BlueCount = 1;
@@ -938,8 +954,8 @@ int colors()
     red = wb_camera_image_get_red(image, width, xh, 7);
     green = wb_camera_image_get_green(image, width, xh, 7);
     blue = wb_camera_image_get_blue(image, width, xh, 7);
-    printf("___________________________________________ \n");
-    printf("  red = %3d     green = %3d     blue = %3d     \n", red, green, blue);
+    // printf("___________________________________________ \n");
+    // printf("  red = %3d     green = %3d     blue = %3d     \n", red, green, blue);
 
     if (color == 3)
     {
