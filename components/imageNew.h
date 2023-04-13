@@ -173,8 +173,8 @@ void min_max_xy(int camera)
           maxy_b = yh;
         }
       }
-      if (miny > 60 && minx > 70)
-        break;
+      // if (miny > 60 && minx > 70)
+      // break;
     }
   }
   // printf("maxy_b=%3d  miny_b=%3d  maxx_b=%3d  minx_b=%3d \n", maxy_b, miny_b, maxx_b, minx_b);
@@ -249,11 +249,10 @@ char fopc_type(int camera)
     }
   }
 
-  printf("blacknew=%3d   white=%3d \n", black_pixel, white_pixel);
-  printf("centerx=%3d center_y=%3d  miny=%3d maxy=%3d _minx=%3d maxx=%3d whites=%3d blacks=%3d \n", center_x_b, center_y_b, miny_b, maxy_b, minx_b, maxx_b, white_pixel, black_pixel);
-
   printf("fopc is complete \n");
   min_max_xy(camera);
+  printf("blacknew=%3d   white=%3d \n", black_pixel, white_pixel);
+  printf("xh=%d  yh=%d  centerx=%3d center_y=%3d  miny=%3d maxy=%3d _minx=%3d maxx=%3d whites=%3d blacks=%3d \n", xh, yh, center_x_b, center_y_b, miny_b, maxy_b, minx_b, maxx_b, white_pixel, black_pixel);
   for (yh = center_y_b + 4; yh < maxy_b; yh++)
   {
     red = wb_camera_image_get_red(image, width, center_x_b, yh);
@@ -541,7 +540,7 @@ void picture(int camera)
   else if (camera == 14)
     cameraA = 'L';
 
-  for (pixely = 0; pixely <= 10; pixely += 2) // if robot speed become low we can increase 3
+  for (pixely = 0; pixely <= 20; pixely += 2) // if robot speed become low we can increase 3
   {
     whited = 0;
     black_pixel = 0;
@@ -792,6 +791,26 @@ int c_hole()
             fm[ix][iy] = 11;
         }
       }
+      if (DF < 190 && DL0 < 190 && DL1 < 190)
+      {
+        fm[x][y - 6] = 1;
+        fm[x - 1][y - 6] = 1;
+        fm[x - 2][y - 6] = 1;
+        fm[x - 3][y - 6] = 1;
+        fm[x - 4][y - 6] = 1;
+      }
+      if (DL0 < 190 && DL1 > 190)
+      {
+        fm[x][y - 6] = 1;
+        fm[x - 1][y - 6] = 1;
+        fm[x - 2][y - 6] = 1;
+      }
+      if (DL1 < 190 && DL0 > 190)
+      {
+        fm[x - 2][y - 6] = 1;
+        fm[x - 3][y - 6] = 1;
+        fm[x - 4][y - 6] = 1;
+      }
     }
     else if (dir == 2)
     {
@@ -806,6 +825,26 @@ int c_hole()
           else if (fm[ix][iy] == 0 && fm[ix][iy] != 1)
             fm[ix][iy] = 11;
         }
+      }
+      if (DF < 190 && DL0 < 190 && DL1 < 190)
+      {
+        fm[x + 6][y] = 1;
+        fm[x + 6][y - 1] = 1;
+        fm[x + 6][y - 2] = 1;
+        fm[x + 6][y - 3] = 1;
+        fm[x + 6][y - 4] = 1;
+      }
+      if (DL0 < 190 && DL1 > 190)
+      {
+        fm[x + 6][y] = 1;
+        fm[x + 6][y - 1] = 1;
+        fm[x + 6][y - 2] = 1;
+      }
+      if (DL1 < 190 && DL0 > 190)
+      {
+        fm[x + 6][y - 2] = 1;
+        fm[x + 6][y - 3] = 1;
+        fm[x + 6][y - 4] = 1;
       }
     }
     else if (dir == 3)
@@ -822,6 +861,26 @@ int c_hole()
             fm[ix][iy] = 11;
         }
       }
+      if (DF < 190 && DL0 < 190 && DL1 < 190)
+      {
+        fm[x][y + 6] = 1;
+        fm[x + 1][y + 6] = 1;
+        fm[x + 2][y + 6] = 1;
+        fm[x + 3][y + 6] = 1;
+        fm[x + 4][y + 6] = 1;
+      }
+      if (DL0 < 190 && DL1 > 190)
+      {
+        fm[x][y + 6] = 1;
+        fm[x + 1][y + 6] = 1;
+        fm[x + 2][y + 6] = 1;
+      }
+      if (DL1 < 190 && DL0 > 190)
+      {
+        fm[x + 2][y + 6] = 1;
+        fm[x + 3][y + 6] = 1;
+        fm[x + 4][y + 6] = 1;
+      }
     }
     else if (dir == 4)
     {
@@ -836,6 +895,26 @@ int c_hole()
           else if (fm[ix][iy] == 0 && fm[ix][iy] != 1)
             fm[ix][iy] = 11;
         }
+      }
+      if (DF < 190 && DL0 < 190 && DL1 < 190)
+      {
+        fm[x - 6][y] = 1;
+        fm[x - 6][y + 1] = 1;
+        fm[x - 6][y + 2] = 1;
+        fm[x - 6][y + 3] = 1;
+        fm[x - 6][y + 4] = 1;
+      }
+      if (DL0 < 190 && DL1 > 190)
+      {
+        fm[x - 6][y] = 1;
+        fm[x - 6][y + 1] = 1;
+        fm[x - 6][y + 2] = 1;
+      }
+      if (DL1 < 190 && DL0 > 190)
+      {
+        fm[x - 6][y + 2] = 1;
+        fm[x - 6][y + 3] = 1;
+        fm[x - 6][y + 4] = 1;
       }
     }
     answer = 1;
@@ -857,6 +936,26 @@ int c_hole()
             fm[ix][iy] = 11;
         }
       }
+      if (DF < 190 && DR0 < 190 && DR1 < 190)
+      {
+        fm[x][y - 6] = 1;
+        fm[x + 1][y - 6] = 1;
+        fm[x + 2][y - 6] = 1;
+        fm[x + 3][y - 6] = 1;
+        fm[x + 4][y - 6] = 1;
+      }
+      if (DR0 < 190 && DR1 > 190)
+      {
+        fm[x][y - 6] = 1;
+        fm[x + 1][y - 6] = 1;
+        fm[x + 2][y - 6] = 1;
+      }
+      if (DR1 < 190 && DR0 > 190)
+      {
+        fm[x + 2][y - 6] = 1;
+        fm[x + 3][y - 6] = 1;
+        fm[x + 4][y - 6] = 1;
+      }
     }
     else if (dir == 2)
     {
@@ -871,6 +970,27 @@ int c_hole()
           else if (fm[ix][iy] == 0 && fm[ix][iy] != 1)
             fm[ix][iy] = 11;
         }
+      }
+
+      if (DF < 190 && DR0 < 190 && DR1 < 190)
+      {
+        fm[x + 6][y] = 1;
+        fm[x + 6][y + 1] = 1;
+        fm[x + 6][y + 2] = 1;
+        fm[x + 6][y + 3] = 1;
+        fm[x + 6][y + 4] = 1;
+      }
+      if (DR0 < 190 && DR1 > 190)
+      {
+        fm[x + 6][y] = 1;
+        fm[x + 6][y + 1] = 1;
+        fm[x + 6][y + 2] = 1;
+      }
+      if (DR1 < 190 && DR0 > 190)
+      {
+        fm[x + 6][y + 2] = 1;
+        fm[x + 6][y + 3] = 1;
+        fm[x + 6][y + 4] = 1;
       }
     }
     else if (dir == 3)
@@ -887,6 +1007,27 @@ int c_hole()
             fm[ix][iy] = 11;
         }
       }
+
+      if (DF < 190 && DR0 < 190 && DR1 < 190)
+      {
+        fm[x][y + 6] = 1;
+        fm[x - 1][y + 6] = 1;
+        fm[x - 2][y + 6] = 1;
+        fm[x - 3][y + 6] = 1;
+        fm[x - 4][y + 6] = 1;
+      }
+      if (DR0 < 190 && DR1 > 190)
+      {
+        fm[x][y + 6] = 1;
+        fm[x - 1][y + 6] = 1;
+        fm[x - 2][y + 6] = 1;
+      }
+      if (DR1 < 190 && DR0 > 190)
+      {
+        fm[x - 2][y + 6] = 1;
+        fm[x - 3][y + 6] = 1;
+        fm[x - 4][y + 6] = 1;
+      }
     }
     else if (dir == 4)
     {
@@ -901,6 +1042,26 @@ int c_hole()
           else if (fm[ix][iy] == 0 && fm[ix][iy] != 1)
             fm[ix][iy] = 11;
         }
+      }
+      if (DF < 190 && DR0 < 190 && DR1 < 190)
+      {
+        fm[x - 6][y] = 1;
+        fm[x - 6][y - 1] = 1;
+        fm[x - 6][y - 2] = 1;
+        fm[x - 6][y - 3] = 1;
+        fm[x - 6][y - 4] = 1;
+      }
+      if (DR0 < 190 && DR1 > 190)
+      {
+        fm[x - 6][y] = 1;
+        fm[x - 6][y - 1] = 1;
+        fm[x - 6][y - 2] = 1;
+      }
+      if (DR1 < 190 && DR0 > 190)
+      {
+        fm[x - 6][y - 2] = 1;
+        fm[x - 6][y - 3] = 1;
+        fm[x - 6][y - 4] = 1;
       }
     }
     answer = 1;
