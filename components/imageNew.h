@@ -17,8 +17,8 @@ WbDeviceTag cameraL, cameraR, cameraF;
 #define yellow (red == 0xCF && green == 0xC1 && blue == 0x00)
 #define redc (red == 0xC5 && green == 0 && blue == 0x4f)
 #define khukastary (red == 0xA8 && green == 0xA8 && blue == 0xA8)
-#define whitenew (red == green && red == blue && red > 180)
-#define blacknew (red == green && red == blue && red < 0x5A)
+#define whitenew (red == green && red == blue && red > 100)
+#define blacknew (red == green && red == blue && red < 90)
 #define b_hole_shadow (red == 0x0A && green == 0x0A && blue == 0x0A)
 #define b_hole_org (red == 0x18 && green == 0x18 && blue == 0x18)
 #define b_hole_new (red == green && blue == red && red == 0x1E)
@@ -133,7 +133,7 @@ void send_supervisor(char type_of_victim)
   }
   printf("%s\n", message);
   wb_emitter_send(data_emitter, message, 9);
-  delay(2000);
+  // delay(2000);
 }
 
 void min_max_xy(int camera)
@@ -184,9 +184,9 @@ void min_max_xy(int camera)
 
 char fopc_type(int camera)
 {
-  if (camera == 17)
+  if (camera == 11)
     printf("***   fops detected  on Right camera *** \n");
-  else if (camera == 20)
+  else if (camera == 14)
     printf("***   fops detected  on Left camera ***** \n");
 
   const unsigned char *image = wb_camera_get_image(camera);
@@ -332,7 +332,7 @@ char word_victim(int camera)
   p_center_x = 0;
   p_center_y = 0;
   break_loop = 0;
-  if (camera == 17)
+  if (camera == 11)
     printf(">>>>>>>>>>>>>   HSU detected  on Right camera  *****\n");
   else // if (camera == 20)
     printf(">>>>>>>>>>>>>    HSU detected  on Left camera  \n****");
@@ -463,7 +463,7 @@ char word_victim(int camera)
     //
 
     //* s detection ////
-    if (vr_black_blocks == 3 && vr_white_blocks == 2 && hor_black_blocks == 1 && vicData[x][y] == 0)
+    if (vr_black_blocks == 3 && vr_white_blocks == 2 && hor_black_blocks == 1 && vicData[x][y] == 0 && blue != 0x99)
     {
       // printf("S is victim \n");
       send_supervisor('S');
@@ -481,7 +481,7 @@ char word_victim(int camera)
     //
     //
     //* u detection ////
-    else if (hor_white_blocks == 1 && hor_black_blocks == 2 && vr_black_blocks == 1 && vr_white_blocks == 1 && vicData[x][y] == 0)
+    else if (hor_white_blocks == 1 && hor_black_blocks == 2 && vr_black_blocks == 1 && vr_white_blocks == 1 && vicData[x][y] == 0 && blue != 0x99)
     {
       // go(0, 0);
 
@@ -500,7 +500,7 @@ char word_victim(int camera)
     //
     //
     //* h detection ////
-    else if (vr_black_blocks == 1 && vr_white_blocks == 2 && vicData[x][y] == 0)
+    else if (vr_black_blocks == 1 && vr_white_blocks == 2 && vicData[x][y] == 0 && blue != 0x99)
     {
       printf("H is victim \n");
       send_supervisor('H');
@@ -572,7 +572,6 @@ void picture(int camera)
         other_color++;
       }
     }
-
     if (red == green && red == blue && red == 0x99) // gray
     {
       printf("this is a saved victim \n");
@@ -663,6 +662,48 @@ int c_hole()
         fm[x + 1][y - 6] = 1;
         fm[x + 2][y - 6] = 1;
       }
+
+      if (DR001 < 160 && DR102 < 160)
+      {
+        fm[x + 2][y - 2] = 1;
+        fm[x + 2][y - 3] = 1;
+        fm[x + 2][y - 4] = 1;
+        fm[x + 2][y - 5] = 1;
+        fm[x + 2][y - 6] = 1;
+      }
+      if (DR001 < 160 && DR102 > 160)
+      {
+        fm[x + 2][y - 4] = 1;
+        fm[x + 2][y - 5] = 1;
+        fm[x + 2][y - 6] = 1;
+      }
+      if (DR001 > 160 && DR102 < 160)
+      {
+        fm[x + 2][y - 2] = 1;
+        fm[x + 2][y - 3] = 1;
+        fm[x + 2][y - 4] = 1;
+      }
+
+      if (DL001 < 160 && DL102 < 160)
+      {
+        fm[x - 2][y - 2] = 1;
+        fm[x - 2][y - 3] = 1;
+        fm[x - 2][y - 4] = 1;
+        fm[x - 2][y - 5] = 1;
+        fm[x - 2][y - 6] = 1;
+      }
+      if (DL001 < 160 && DL102 > 160)
+      {
+        fm[x - 2][y - 4] = 1;
+        fm[x - 2][y - 5] = 1;
+        fm[x - 2][y - 6] = 1;
+      }
+      if (DL001 > 160 && DL102 < 160)
+      {
+        fm[x - 2][y - 2] = 1;
+        fm[x - 2][y - 3] = 1;
+        fm[x - 2][y - 4] = 1;
+      }
     }
     else if (dir == 2)
     {
@@ -689,15 +730,57 @@ int c_hole()
       }
       if (DL0 < 182 && DR0 > 182)
       {
-        fm[ix + 6][iy] = 1;
-        fm[ix + 6][iy - 1] = 1;
-        fm[ix + 6][iy - 2] = 1;
+        fm[x + 6][y] = 1;
+        fm[x + 6][y - 1] = 1;
+        fm[x + 6][y - 2] = 1;
       }
       if (DR0 < 182 && DL0 > 182)
       {
-        fm[ix + 6][iy] = 1;
-        fm[ix + 6][iy + 1] = 1;
-        fm[ix + 6][iy + 2] = 1;
+        fm[x + 6][y] = 1;
+        fm[x + 6][y + 1] = 1;
+        fm[x + 6][y + 2] = 1;
+      }
+
+      if (DR001 < 160 && DR102 < 160)
+      {
+        fm[x + 2][y + 2] = 1;
+        fm[x + 3][y + 2] = 1;
+        fm[x + 4][y + 2] = 1;
+        fm[x + 5][y + 2] = 1;
+        fm[x + 6][y + 2] = 1;
+      }
+      if (DR001 < 160 && DR102 > 160)
+      {
+        fm[x + 4][y + 2] = 1;
+        fm[x + 5][y + 2] = 1;
+        fm[x + 6][y + 2] = 1;
+      }
+      if (DR001 > 160 && DR102 < 160)
+      {
+        fm[x + 2][y + 2] = 1;
+        fm[x + 3][y + 2] = 1;
+        fm[x + 4][y + 2] = 1;
+      }
+
+      if (DL001 < 160 && DL102 < 160)
+      {
+        fm[x + 2][y - 2] = 1;
+        fm[x + 3][y - 2] = 1;
+        fm[x + 4][y - 2] = 1;
+        fm[x + 5][y - 2] = 1;
+        fm[x + 6][y - 2] = 1;
+      }
+      if (DL001 < 160 && DL102 > 160)
+      {
+        fm[x + 4][y - 2] = 1;
+        fm[x + 5][y - 2] = 1;
+        fm[x + 6][y - 2] = 1;
+      }
+      if (DL001 > 160 && DL102 < 160)
+      {
+        fm[x + 2][y - 2] = 1;
+        fm[x + 3][y - 2] = 1;
+        fm[x + 4][y - 2] = 1;
       }
     }
     else if (dir == 3)
@@ -735,6 +818,48 @@ int c_hole()
         fm[x - 1][y + 6] = 1;
         fm[x - 2][y + 6] = 1;
       }
+
+      if (DR001 < 160 && DR102 < 160)
+      {
+        fm[x - 2][y + 2] = 1;
+        fm[x - 2][y + 3] = 1;
+        fm[x - 2][y + 4] = 1;
+        fm[x - 2][y + 5] = 1;
+        fm[x - 2][y + 6] = 1;
+      }
+      if (DR001 < 160 && DR102 > 160)
+      {
+        fm[x - 2][y + 4] = 1;
+        fm[x - 2][y + 5] = 1;
+        fm[x - 2][y + 6] = 1;
+      }
+      if (DR001 > 160 && DR102 < 160)
+      {
+        fm[x - 2][y + 2] = 1;
+        fm[x - 2][y + 3] = 1;
+        fm[x - 2][y + 4] = 1;
+      }
+
+      if (DL001 < 160 && DL102 < 160)
+      {
+        fm[x + 2][y + 2] = 1;
+        fm[x + 2][y + 3] = 1;
+        fm[x + 2][y + 4] = 1;
+        fm[x + 2][y + 5] = 1;
+        fm[x + 2][y + 6] = 1;
+      }
+      if (DL001 < 160 && DL102 > 160)
+      {
+        fm[x + 2][y + 4] = 1;
+        fm[x + 2][y + 5] = 1;
+        fm[x + 2][y + 6] = 1;
+      }
+      if (DL001 > 160 && DL102 < 160)
+      {
+        fm[x + 2][y + 2] = 1;
+        fm[x + 2][y + 3] = 1;
+        fm[x + 2][y + 4] = 1;
+      }
     }
     else if (dir == 4)
     {
@@ -771,11 +896,54 @@ int c_hole()
         fm[x - 6][y - 1] = 1;
         fm[x - 6][y - 2] = 1;
       }
+
+      if (DR001 < 160 && DR102 < 160)
+      {
+        fm[x - 2][y - 2] = 1;
+        fm[x - 3][y - 2] = 1;
+        fm[x - 4][y - 2] = 1;
+        fm[x - 5][y - 2] = 1;
+        fm[x - 6][y - 2] = 1;
+      }
+      if (DR001 < 160 && DR102 > 160)
+      {
+        fm[x - 4][y - 2] = 1;
+        fm[x - 5][y - 2] = 1;
+        fm[x - 6][y - 2] = 1;
+      }
+      if (DR001 > 160 && DR102 < 160)
+      {
+        fm[x - 2][y - 2] = 1;
+        fm[x - 3][y - 2] = 1;
+        fm[x - 4][y - 2] = 1;
+      }
+
+      if (DL001 < 160 && DL102 < 160)
+      {
+        fm[x - 2][y + 2] = 1;
+        fm[x - 3][y + 2] = 1;
+        fm[x - 4][y + 2] = 1;
+        fm[x - 5][y + 2] = 1;
+        fm[x - 6][y + 2] = 1;
+      }
+      if (DL001 < 160 && DL102 > 160)
+      {
+        fm[x - 4][y + 2] = 1;
+        fm[x - 5][y + 2] = 1;
+        fm[x - 6][y + 2] = 1;
+      }
+      if (DL001 > 160 && DL102 < 160)
+      {
+        fm[x - 2][y + 2] = 1;
+        fm[x - 3][y + 2] = 1;
+        fm[x - 4][y + 2] = 1;
+      }
     }
     answer = 1;
   }
   else if (b_recL > 0 && b_recM >= 0 && b_recR == 0) // check
   {
+    printf("DL102=%3d   DL203=%3d   DR102=%3d   DR203=%3d \n", DL102, DL203, DR102, DR203);
     printf("there is a black hole in left side\n");
     if (dir == 1)
     {
@@ -810,6 +978,27 @@ int c_hole()
         fm[x - 2][y - 6] = 1;
         fm[x - 3][y - 6] = 1;
         fm[x - 4][y - 6] = 1;
+      }
+
+      if (DL102 < 182 && DL203 < 182)
+      {
+        fm[x - 4][y - 2] = 1;
+        fm[x - 4][y - 3] = 1;
+        fm[x - 4][y - 4] = 1;
+        fm[x - 4][y - 5] = 1;
+        fm[x - 4][y - 6] = 1;
+      }
+      if (DL102 < 182 && DL203 > 182)
+      {
+        fm[x - 4][y - 4] = 1;
+        fm[x - 4][y - 5] = 1;
+        fm[x - 4][y - 6] = 1;
+      }
+      if (DL102 > 182 && DL203 < 182)
+      {
+        fm[x - 4][y - 2] = 1;
+        fm[x - 4][y - 3] = 1;
+        fm[x - 4][y - 4] = 1;
       }
     }
     else if (dir == 2)
@@ -846,6 +1035,27 @@ int c_hole()
         fm[x + 6][y - 3] = 1;
         fm[x + 6][y - 4] = 1;
       }
+
+      if (DL102 < 182 && DL203 < 182)
+      {
+        fm[x + 2][y - 4] = 1;
+        fm[x + 3][y - 4] = 1;
+        fm[x + 4][y - 4] = 1;
+        fm[x + 5][y - 4] = 1;
+        fm[x + 6][y - 4] = 1;
+      }
+      if (DL102 < 182 && DL203 > 182)
+      {
+        fm[x + 4][y - 4] = 1;
+        fm[x + 5][y - 4] = 1;
+        fm[x + 6][y - 4] = 1;
+      }
+      if (DL102 > 182 && DL203 < 182)
+      {
+        fm[x + 2][y - 4] = 1;
+        fm[x + 3][y - 4] = 1;
+        fm[x + 4][y - 4] = 1;
+      }
     }
     else if (dir == 3)
     {
@@ -880,6 +1090,27 @@ int c_hole()
         fm[x + 2][y + 6] = 1;
         fm[x + 3][y + 6] = 1;
         fm[x + 4][y + 6] = 1;
+      }
+
+      if (DL102 < 182 && DL203 < 182)
+      {
+        fm[x + 4][y + 2] = 1;
+        fm[x + 4][y + 3] = 1;
+        fm[x + 4][y + 4] = 1;
+        fm[x + 4][y + 5] = 1;
+        fm[x + 4][y + 6] = 1;
+      }
+      if (DL102 < 182 && DL203 > 182)
+      {
+        fm[x + 4][y + 4] = 1;
+        fm[x + 4][y + 5] = 1;
+        fm[x + 4][y + 6] = 1;
+      }
+      if (DL102 > 182 && DL203 < 182)
+      {
+        fm[x + 4][y + 2] = 1;
+        fm[x + 4][y + 3] = 1;
+        fm[x + 4][y + 4] = 1;
       }
     }
     else if (dir == 4)
@@ -916,12 +1147,34 @@ int c_hole()
         fm[x - 6][y + 3] = 1;
         fm[x - 6][y + 4] = 1;
       }
+
+      if (DL102 < 182 && DL203 < 182)
+      {
+        fm[x - 2][y + 4] = 1;
+        fm[x - 3][y + 4] = 1;
+        fm[x - 4][y + 4] = 1;
+        fm[x - 5][y + 4] = 1;
+        fm[x - 6][y + 4] = 1;
+      }
+      if (DL102 < 182 && DL203 > 182)
+      {
+        fm[x - 4][y + 4] = 1;
+        fm[x - 5][y + 4] = 1;
+        fm[x - 6][y + 4] = 1;
+      }
+      if (DL102 > 182 && DL203 < 182)
+      {
+        fm[x - 2][y + 4] = 1;
+        fm[x - 3][y + 4] = 1;
+        fm[x - 4][y + 4] = 1;
+      }
     }
     answer = 1;
   }
   else if (b_recL == 0 && b_recM >= 0 && b_recR > 0) // check
   {
     printf("there is a black hole in right side\n");
+    printf("DL102=%3d   DL203=%3d   DR102=%3d   DR203=%3d \n", DL102, DL203, DR102, DR203);
     if (dir == 1)
     {
       for (int iy = y - 6; iy <= y - 2; iy++)
@@ -955,6 +1208,27 @@ int c_hole()
         fm[x + 2][y - 6] = 1;
         fm[x + 3][y - 6] = 1;
         fm[x + 4][y - 6] = 1;
+      }
+
+      if (DR102 < 182 && DR203 < 182)
+      {
+        fm[x + 4][y - 2] = 1;
+        fm[x + 4][y - 3] = 1;
+        fm[x + 4][y - 4] = 1;
+        fm[x + 4][y - 5] = 1;
+        fm[x + 4][y - 6] = 1;
+      }
+      if (DR102 < 182 && DR203 > 182)
+      {
+        fm[x + 4][y - 4] = 1;
+        fm[x + 4][y - 5] = 1;
+        fm[x + 4][y - 6] = 1;
+      }
+      if (DR102 > 182 && DR203 < 182)
+      {
+        fm[x + 4][y - 2] = 1;
+        fm[x + 4][y - 3] = 1;
+        fm[x + 4][y - 4] = 1;
       }
     }
     else if (dir == 2)
@@ -992,6 +1266,27 @@ int c_hole()
         fm[x + 6][y + 3] = 1;
         fm[x + 6][y + 4] = 1;
       }
+
+      if (DR102 < 182 && DR203 < 182)
+      {
+        fm[x + 2][y + 4] = 1;
+        fm[x + 3][y + 4] = 1;
+        fm[x + 4][y + 4] = 1;
+        fm[x + 5][y + 4] = 1;
+        fm[x + 6][y + 4] = 1;
+      }
+      if (DR102 < 182 && DR203 > 182)
+      {
+        fm[x + 4][y + 4] = 1;
+        fm[x + 5][y + 4] = 1;
+        fm[x + 6][y + 4] = 1;
+      }
+      if (DR102 > 182 && DR203 < 182)
+      {
+        fm[x + 2][y + 4] = 1;
+        fm[x + 3][y + 4] = 1;
+        fm[x + 4][y + 4] = 1;
+      }
     }
     else if (dir == 3)
     {
@@ -1028,6 +1323,27 @@ int c_hole()
         fm[x - 3][y + 6] = 1;
         fm[x - 4][y + 6] = 1;
       }
+
+      if (DR102 < 182 && DR203 < 182)
+      {
+        fm[x - 4][y + 2] = 1;
+        fm[x - 4][y + 3] = 1;
+        fm[x - 4][y + 4] = 1;
+        fm[x - 4][y + 5] = 1;
+        fm[x - 4][y + 6] = 1;
+      }
+      if (DR102 < 182 && DR203 > 182)
+      {
+        fm[x - 4][y + 4] = 1;
+        fm[x - 4][y + 5] = 1;
+        fm[x - 4][y + 6] = 1;
+      }
+      if (DR102 > 182 && DR203 < 182)
+      {
+        fm[x - 4][y + 2] = 1;
+        fm[x - 4][y + 3] = 1;
+        fm[x - 4][y + 4] = 1;
+      }
     }
     else if (dir == 4)
     {
@@ -1062,6 +1378,27 @@ int c_hole()
         fm[x - 6][y - 2] = 1;
         fm[x - 6][y - 3] = 1;
         fm[x - 6][y - 4] = 1;
+      }
+
+      if (DR102 < 182 && DR203 < 182)
+      {
+        fm[x - 2][y - 4] = 1;
+        fm[x - 3][y - 4] = 1;
+        fm[x - 4][y - 4] = 1;
+        fm[x - 5][y - 4] = 1;
+        fm[x - 6][y - 4] = 1;
+      }
+      if (DR102 < 182 && DR203 > 182)
+      {
+        fm[x - 4][y - 4] = 1;
+        fm[x - 5][y - 4] = 1;
+        fm[x - 6][y - 4] = 1;
+      }
+      if (DR102 > 182 && DR203 < 182)
+      {
+        fm[x - 2][y - 4] = 1;
+        fm[x - 3][y - 4] = 1;
+        fm[x - 4][y - 4] = 1;
       }
     }
     answer = 1;

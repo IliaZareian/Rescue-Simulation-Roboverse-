@@ -43,8 +43,11 @@ WbDeviceTag imu;
 #define DB lidar_update(0)   // back
 
 #define DL0 lidar_update(240) // For complete wall detection when with black hole
+#define DL001 lidar_update(228)
 #define DL1 lidar_update(224) // front left
+#define DL102 lidar_update(202)
 #define DL2 lidar_update(192) // 45 top left
+#define DL203 lidar_update(182)
 #define DL3 lidar_update(160) // top left
 #define DL4 lidar_update(128) // left side
 #define DL5 lidar_update(96)  // down left
@@ -52,13 +55,16 @@ WbDeviceTag imu;
 #define DL7 lidar_update(32)  // back left
 
 #define DR0 lidar_update(272) // For complete wall detection when with black hole
-#define DR1 lidar_update(288) // front right
-#define DR2 lidar_update(320) // 45 top right
-#define DR3 lidar_update(352) // top right
-#define DR4 lidar_update(384) // right side
-#define DR5 lidar_update(416) // down right
-#define DR6 lidar_update(448) // 45 down right
-#define DR7 lidar_update(480) // back right
+#define DR001 lidar_update(284)
+#define DR1 lidar_update(288)   // front right
+#define DR102 lidar_update(310) // Temp
+#define DR2 lidar_update(320)   // 45 top right
+#define DR203 lidar_update(330) // 45 top right
+#define DR3 lidar_update(352)   // top right
+#define DR4 lidar_update(384)   // right side
+#define DR5 lidar_update(416)   // down right
+#define DR6 lidar_update(448)   // 45 down right
+#define DR7 lidar_update(480)   // back right
 
 #define degree get_degree()
 
@@ -155,6 +161,27 @@ unsigned int lidar_update(int deg)
   return minimum;
 }
 
+// int roll_back(char how_moved)
+// {
+//   // STR TRN45 TRN-45
+//   if (x % 2 != 0 || y % 2 != 0)
+//   {
+//     if (how_moved == "STR")
+//     {
+//       printf("SSSSSSAAAAAAAAAALLLLLLLAAAAAAAAMMMMMMMMMMM   \n");
+//       fm[x][y] = 14;
+//       turn(180);
+//       stright();
+//     }
+//     else if (how_moved == "TRN45")
+//     {
+//     }
+//     else if (how_moved == "TRN-45")
+//     {
+//     }
+//   }
+// }
+
 int wall_read(char desired_dir)
 {
   int out = 1;
@@ -233,7 +260,6 @@ int wall_read(char desired_dir)
         out = 1; // masdood
     }
   }
-
 
   if (dir == 2)
   {
@@ -1272,16 +1298,22 @@ void wall_set()
       if (fm[ix - 2][iy] == 10 && fm[ix + 2][iy] == 10)
       {
         if ((fm[ix][iy - 2] == 0 || fm[ix][iy - 2] == 10) && (fm[ix][iy + 2] == 0 || fm[ix][iy + 2] == 10))
-          fm[ix][iy] = 13;
+        {
+          if (fm[ix][iy] != 10)
+            fm[ix][iy] = 13;
+        }
       }
       if (fm[ix][iy + 2] == 10 && fm[ix][iy - 2] == 10)
       {
         if ((fm[ix - 2][iy] == 0 || fm[ix - 2][iy] == 10) && (fm[ix + 2][iy] == 0 || fm[ix + 2][iy] == 10))
-          fm[ix][iy] = 13;
+        {
+          if (fm[ix][iy] != 10)
+            fm[ix][iy] = 13;
+        }
       }
     }
   }
-  
+
   fm[x][y + 1] = 0;
   fm[x][y - 1] = 0;
   fm[x + 1][y] = 0;
@@ -1793,18 +1825,18 @@ void Map_make()
     {
       if (mapS[ix][iy] == 11)
       {
-        if (mapS[ix + 1][iy] == 1 && mapS[ix - 1][iy] == 1)
-          mapS[ix][iy] = 1;
-        if (mapS[ix][iy + 1] == 1 && mapS[ix][iy - 1] == 1)
-          mapS[ix][iy] = 1;
-        if (mapS[ix - 1][iy] == 1 && mapS[ix][iy + 1] == 1 && ix % 2 == 0)
-          mapS[ix][iy] = 1;
-        if (mapS[ix + 1][iy] == 1 && mapS[ix][iy - 1] == 1 && ix % 2 == 0)
-          mapS[ix][iy] = 1;
-        if (mapS[ix - 1][iy] == 1 && mapS[ix][iy - 1] == 1 && ix % 2 == 0)
-          mapS[ix][iy] = 1;
-        if (mapS[ix + 1][iy] == 1 && mapS[ix][iy + 1] == 1 && ix % 2 == 0)
-          mapS[ix][iy] = 1;
+        //   if (mapS[ix + 1][iy] == 1 && mapS[ix - 1][iy] == 1)
+        //     mapS[ix][iy] = 1;
+        //   if (mapS[ix][iy + 1] == 1 && mapS[ix][iy - 1] == 1)
+        //     mapS[ix][iy] = 1;
+        //   if (mapS[ix - 1][iy] == 1 && mapS[ix][iy + 1] == 1 && ix % 2 == 0)
+        //     mapS[ix][iy] = 1;
+        //   if (mapS[ix + 1][iy] == 1 && mapS[ix][iy - 1] == 1 && ix % 2 == 0)
+        //     mapS[ix][iy] = 1;
+        //   if (mapS[ix - 1][iy] == 1 && mapS[ix][iy - 1] == 1 && ix % 2 == 0)
+        //     mapS[ix][iy] = 1;
+        //   if (mapS[ix + 1][iy] == 1 && mapS[ix][iy + 1] == 1 && ix % 2 == 0)
+        //     mapS[ix][iy] = 1;
       }
       if (mapS[ix][iy] == 10 || mapS[ix][iy] == 11 || mapS[ix][iy] == 12 || mapS[ix][iy] == 13)
         mapS[ix][iy] = 0;
@@ -1952,6 +1984,7 @@ int main(int argc, char **argv)
     if (wall_read(1) == 0) // front
     {
       colors();
+      // roll_back("STR");
       stright();
       way_finder_cnt = 0;
     }
@@ -1959,6 +1992,7 @@ int main(int argc, char **argv)
     {
       turn(-90);
       colors();
+      // roll_back("STR");
       stright();
       way_finder_cnt = 0;
     }
@@ -1967,11 +2001,13 @@ int main(int argc, char **argv)
       printf("wall_read= right  \n");
       turn(90);
       colors();
+      // roll_back("STR");
       stright();
       way_finder_cnt = 0;
     }
     else if (wall_read(3) == 0) // front right
     {
+      // roll_back("TRN45");
       turn(45);
       stright();
       turn(-45);
@@ -1979,6 +2015,7 @@ int main(int argc, char **argv)
     }
     else if (wall_read(2) == 0) // front left
     {
+      // roll_back("TRN-45");
       turn(-45);
       stright();
       turn(45);
@@ -1987,6 +2024,7 @@ int main(int argc, char **argv)
     else if (wall_read(6) == 0) // back left
     {
       turn(-90);
+      // roll_back("TRN-45");
       turn(-45);
 
       stright();
@@ -1996,6 +2034,7 @@ int main(int argc, char **argv)
     else if (wall_read(7) == 0) // back right
     {
       turn(90);
+      // roll_back("TRN45");
       turn(45);
       stright();
       turn(45);
@@ -2007,15 +2046,26 @@ int main(int argc, char **argv)
       colors();
       turn(90);
       colors();
+      //roll_back("STR");
       stright();
     }
     else
     {
+      while (x % 2 != 0 || y % 2 != 0)
+      {
+        printf("QQQQQQQQQQQQQQQQQQQQQ   \n");
+        go(-50, -50);
+        read_gps();
+        x = ((gpsx - gps_x_start + 15) / 30.001) + xs;
+        y = ((gpsy - gps_y_start + 15) / 30.001) + ys;
+        read_gps();
+      }
+      go(0, 0);
       printf("way finder started   \n");
       way_finder();
       if (way_finder_cnt++ > 5)
       {
-        printf("somethine went wrong  \n");
+        printf("something went wrong  \n");
         delay(1000);
       }
     }
@@ -2024,7 +2074,7 @@ int main(int argc, char **argv)
     wall_set();
     cnt_max_maps();
 
-    if (timeh <= 5)
+    if (timeh <= 2)
     {
       finish_interface = 1;
     }

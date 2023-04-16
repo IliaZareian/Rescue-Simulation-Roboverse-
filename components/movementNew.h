@@ -16,11 +16,11 @@ void go(double speed_left, double speed_right)
   {
     speed_left = 100;
   }
-  if (speed_right < (-100))
+  if (speed_right < (-99))
   {
     speed_right = (-99);
   }
-  if (speed_left < (-100))
+  if (speed_left < (-99))
   {
     speed_left = (-99);
   }
@@ -95,7 +95,12 @@ void turnto(int destination)
   }
   loop
   {
+    if (DL4 < 91)
+      picture(cameraL);
+    if (DR4 < 91)
+      picture(cameraR);
     err = degree - destination;
+    printf("DR4=%d   DL4=%d   DR3=%d   DL3=%d\n", DR4, DL4, DR3, DL3);
     // printf("degree=%d  err=%d \n", degree, err);
     if (abs(err) > 10)
       speed = 100;
@@ -191,12 +196,15 @@ void stright()
     loop
     {
       time_g();
-            
-      if (DL4 < 91) //|| DL4 < 60)
-        picture(cameraL);
-      if (DR4 < 91) // || DR4 < 60)
-        picture(cameraR);
+      printf("============DR001 = %3d=============== \n", DR001);
+      printf("============DL102 = %3d=============== \n", DL102);
+      printf("============DL203 = %3d=============== \n", DL203);
 
+      if (DL4 < 91)
+        picture(cameraL);
+      if (DR4 < 91)
+        picture(cameraR);
+      printf("DR4=%d   DL4=%d   DR3=%d   DL3=%d\n", DR4, DL4, DR3, DL3);
       read_gps();
 
       // if (abs(gpsx - gpsx0) >= 59 || abs(gpsy - gpsy0) >= 59)
