@@ -270,7 +270,7 @@ char fopc_type(int camera)
   //  printf("blacknew=%3d   white=%3d \n", black_pixel, white_pixel);
   if (minx_b != 0 && minx_b != 63 && maxx_b != 0 && maxx_b != 63)
   {
-    if (black_pixel > white_pixel && vicData[x][y] == 0)
+    if (black_pixel > white_pixel && vicData[x][y] == 0 && black_pixel > 3)
     {
       go(0, 0);
       printf("injured by COROISIVE  \n");
@@ -453,7 +453,7 @@ char word_victim(int camera)
   printf("camera=%d  \n", camera);
   printf("p_center_x=%3d  p_center_y=%3d \n", p_center_x, p_center_y);
   printf("p_minx=%3d  p_maxx=%3d  p_miny=%3d  p_maxy=%3d   \n", p_minx, p_maxx, p_miny, p_maxy);
-  printf("hor_black_blocks=%3d  hor_white_blocks=%3d  vr_white=%3d  vr_black=%3d   \n", hor_black_blocks, hor_white_blocks, vr_white_blocks, vr_black_blocks);
+  printf("hor_black_blocks=%3d  hor_white_blocks=%3d  vr_white=%3d  vr_black=%3d  whitepixels=%d  black pixels=%d  \n", hor_black_blocks, hor_white_blocks, vr_white_blocks, vr_black_blocks, white_pixel, black_pixel);
   if (p_minx != 0 && p_minx != 63 && p_maxx != 0 && p_maxx != 63) // picture is complete
   {
     printf("picture is complete\n");
@@ -532,7 +532,7 @@ void picture(int camera)
   int width = wb_camera_get_width(camera);
   int red, green, blue;
   int pixelx, pixely;
-  int whited = 0, int_blue = 0, other_color = 0;
+  int whited = 0, int_blue = 0, other_color = 0, maximum_bw = 0;
   int int_yellow = 0;
   char_hsu = false;
   if (camera == 11)
@@ -571,13 +571,15 @@ void picture(int camera)
       {
         other_color++;
       }
+      maximum_bw = black_pixel + whited;
     }
+    printf("other_color_pic=%d   whited_pic=%d    int_blue_pic=%d      int_yellow_pic=%d  black_pixel_pic=%d  \n", other_color, whited, int_blue, int_yellow, black_pixel);
     if (red == green && red == blue && red == 0x99) // gray
     {
       printf("this is a saved victim \n");
       break;
     }
-    if (whited > 4 && int_blue >= 2 && other_color == 0) //&& black_pixel > 0)
+    if (whited > 4 && int_blue >= 2 && int_blue <= 50 && other_color == 0 && maximum_bw >= 6) //&& black_pixel > 0)
     {
       char_hsu = true;
       printf("victim detected");
@@ -588,7 +590,7 @@ void picture(int camera)
   {
     word_victim(camera);
   }
-  else if ((other_color >= 0 && whited > 3) || (int_yellow > 0))
+  else if ((other_color >= 0 && whited > 3 && int_blue <= 50) || (int_yellow > 0 && int_blue <= 50))
   {
     fopc_type(camera);
   }
