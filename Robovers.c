@@ -101,6 +101,8 @@ int int_blue = 0;
 int other_color = 0;
 int vicData[200][200];
 bool goingToStart = false;
+bool isMovingForward = false;
+bool isBeforeSwamp = false;
 int Temp_i = 0;
 int no = 0;
 int minxMap = 200, maxxMap = 0, minyMap = 200, maxyMap = 0;
@@ -764,537 +766,619 @@ int wall_read(char desired_dir)
 
 void wall_set()
 {
-  if (dir == 1)
+  if (x % 2 == 0 && y % 2 == 0)
   {
-    if (DF < 85 && DL1 > 85 && DR1 > 85 && (fm[x][y - 2] == 0 || fm[x][y - 2] == 11))
+    if (dir == 1)
     {
-      fm[x][y - 2] = 1;
-      fm[x][y - 3] = 1;
-    }
-    if (DF < 85 && (fm[x][y - 2] == 0 || fm[x][y - 2] == 11)) // in jadid ast (Map)
-    {
-      fm[x][y - 2] = 1;
-    }
-    if (DB < 85 && (fm[x][y + 2] == 0 || fm[x][y + 2] == 11)) // in jadid ast (Map)
-    {
-      fm[x][y + 2] = 1;
-    }
-
-    if (DL1 < 85 && (fm[x - 1][y - 2] == 0 || fm[x - 1][y - 2] == 11))
-    {
-      fm[x - 1][y - 2] = 1;
-    }
-    if (DL2 < 101 && DL2 > 60 && (fm[x - 2][y - 2] == 0 || fm[x - 2][y - 2] == 11))
-    {
-      fm[x - 2][y - 2] = 1;
-    }
-
-    if (DL3 < 85 && (fm[x - 2][y - 1] == 0 || fm[x - 2][y - 1] == 11))
-    {
-      fm[x - 2][y - 1] = 1;
-    }
-    if (DL4 < 85 && (fm[x - 2][y] == 0 || fm[x - 2][y] == 11)) // in jadid ast(Map)
-    {
-      fm[x - 2][y] = 1;
-    }
-    if (DL4 < 85 && DL3 > 85 && DL5 > 85 && (fm[x - 2][y] == 0 || fm[x - 2][y] == 11)) // age samte chap bala va chap paeen divar nabashe vali chap bashe
-    {
-      fm[x - 2][y] = 1;
-      fm[x - 3][y] = 1;
-    }
-    if (DL5 < 85 && (fm[x - 2][y + 1] == 0 || fm[x - 2][y + 1] == 11))
-    {
-      fm[x - 2][y + 1] = 1;
-    }
-    if (DL6 < 101 && DL6 > 60 && (fm[x - 2][y + 2] == 0 || fm[x - 2][y + 2] == 11))
-    {
-      fm[x - 2][y + 2] = 1;
-    }
-    if (DL7 < 85 && (fm[x - 1][y + 2] == 0 || fm[x - 1][y + 2] == 11))
-    {
-      fm[x - 1][y + 2] = 1;
-    }
-
-    if (DR1 < 85 && (fm[x + 1][y - 2] == 0 || fm[x + 1][y - 2] == 11))
-    {
-      fm[x + 1][y - 2] = 1;
-    }
-    if (DR2 < 101 && DR2 > 60 && (fm[x + 2][y - 2] == 0 || fm[x + 2][y - 2] == 11))
-    {
-      fm[x + 2][y - 2] = 1;
-    }
-
-    if (DR3 < 85 && (fm[x + 2][y - 1] == 0 || fm[x + 2][y - 1] == 11))
-    {
-      fm[x + 2][y - 1] = 1;
-    }
-    if (DR4 < 85 && (fm[x + 2][y] == 0 || fm[x + 2][y] == 11)) // in jadid ast (Map)
-    {
-      fm[x + 2][y] = 1;
-    }
-    if (DR4 < 85 && DR3 > 85 && DR5 > 85 && (fm[x + 2][y] == 0 || fm[x + 2][y] == 11))
-    {
-      fm[x + 2][y] = 1;
-      fm[x + 3][y] = 1;
-    }
-    if (DR5 < 85 && (fm[x + 2][y + 1] == 0 || fm[x + 2][y + 1] == 11))
-    {
-      fm[x + 2][y + 1] = 1;
-    }
-    if (DR6 < 101 && DR6 > 60 && (fm[x + 2][y + 2] == 0 || fm[x + 2][y + 2] == 11))
-    {
-      fm[x + 2][y + 2] = 1;
-    }
-    if (DR7 < 85 && (fm[x + 1][y + 2] == 0 || fm[x + 1][y + 2] == 11))
-    {
-      fm[x + 1][y + 2] = 1;
-    }
-
-    // { // Map 12
-    //   if (DF > 85 && DL1 < 101 && DR1 < 101)
-    //   {
-    //     fm[x][y - 2] = 12;
-    //   }
-    //   if (DL1 > 85 && DF < 101 && DR1 < 101)
-    //   {
-    //     fm[x - 1][y - 2] = 12;
-    //   }
-    //   if (DR1 > 85 && DL1 < 101 && DF < 101)
-    //   {
-    //     fm[x + 1][y - 2] = 12;
-    //   }
-    //   if (DL4 > 85 && DL3 < 101 && DL5 < 101)
-    //   {
-    //     fm[x - 2][y] = 12;
-    //   }
-    //   if (DL5 > 85 && DL3 < 101 && DL4 < 101)
-    //   {
-    //     fm[x - 2][y] = 12;
-    //   }
-    //   if (DL3 > 85 && DL4 < 101 && DL5 < 101)
-    //   {
-    //     fm[x - 2][y] = 12;
-    //   }
-    //   if (DR4 > 85 && DR3 < 101 && DR5 < 101)
-    //   {
-    //     fm[x + 2][y] = 12;
-    //   }
-    //   if (DR5 > 85 && DR3 < 101 && DR4 < 101)
-    //   {
-    //     fm[x + 2][y + 1] = 12;
-    //   }
-    //   if (DR3 > 85 && DR5 < 101 && DR4 < 101)
-    //   {
-    //     fm[x + 2][y - 1] = 12;
-    //   }
-    // }
-  }
-
-  if (dir == 2)
-  {
-    if (DF < 85 && DL1 > 85 && DR1 > 85 && (fm[x + 2][y] == 0 || fm[x + 2][y] == 11))
-    {
-      fm[x + 2][y] = 1;
-      fm[x + 3][y] = 1;
-    }
-    if (DF < 85 && (fm[x + 2][y] == 0 || fm[x + 2][y] == 11)) // in jadid ast (Map)
-    {
-      fm[x + 2][y] = 1;
-    }
-    if (DB < 85 && (fm[x - 2][y] == 0 || fm[x - 2][y] == 11)) // in jadid ast (Map)
-    {
-      fm[x - 2][y] = 1;
-    }
-
-    if (DL1 < 85 && (fm[x + 2][y - 1] == 0 || fm[x + 2][y - 1] == 11))
-    {
-      fm[x + 2][y - 1] = 1;
-    }
-    if (DL2 < 101 && DL2 > 60 && (fm[x + 2][y - 2] == 0 || fm[x + 2][y - 2] == 11))
-    {
-      fm[x + 2][y - 2] = 1;
-    }
-    if (DL3 < 85 && (fm[x + 1][y - 2] == 0 || fm[x + 1][y - 2] == 11))
-    {
-      fm[x + 1][y - 2] = 1;
-    }
-    if (DL4 < 85 && DL3 > 85 && DL5 > 85 && (fm[x][y - 2] == 0 || fm[x][y - 2] == 11)) // age samte chap bala va chap paeen divar nabashe vali chap bashe
-    {
-      fm[x][y - 2] = 1;
-      fm[x][y - 3] = 1;
-    }
-    if (DL4 < 85 && (fm[x][y - 2] == 0 || fm[x][y - 2] == 11)) // in jadid ast (Map)
-    {
-      fm[x][y - 2] = 1;
-    }
-    if (DL5 < 85 && (fm[x - 1][y - 2] == 0 || fm[x - 1][y - 2] == 11))
-    {
-      fm[x - 1][y - 2] = 1;
-    }
-    if (DL6 < 101 && DL6 > 60 && (fm[x - 2][y - 2] == 0 || fm[x - 2][y - 2] == 11))
-    {
-      fm[x - 2][y - 2] = 1;
-    }
-    if (DL7 < 85 && (fm[x - 2][y - 1] == 0 || fm[x - 2][y - 1] == 11))
-    {
-      fm[x - 2][y - 1] = 1;
-    }
-
-    if (DR1 < 85 && (fm[x + 2][y + 1] == 0 || fm[x + 2][y + 1] == 11))
-    {
-      fm[x + 2][y + 1] = 1;
-    }
-    if (DR2 < 101 && DR2 > 60 && (fm[x + 2][y + 2] == 0 || fm[x + 2][y + 2] == 11))
-    {
-      fm[x + 2][y + 2] = 1;
-    }
-
-    if (DR3 < 85 && (fm[x + 1][y + 2] == 0 || fm[x + 1][y + 2] == 11))
-    {
-      fm[x + 1][y + 2] = 1;
-    }
-    if (DR4 < 85 && DR3 > 85 && DR5 > 85 && (fm[x][y + 2] == 0 || fm[x][y + 2] == 11))
-    {
-      fm[x][y + 2] = 1;
-      fm[x][y + 3] = 1;
-    }
-    if (DR4 < 85 && (fm[x][y + 2] == 0 || fm[x][y + 2] == 11)) // in jadid ast (Map)
-    {
-      fm[x][y + 2] = 1;
-    }
-    if (DR5 < 85 && (fm[x - 1][y + 2] == 0 || fm[x - 1][y + 2] == 11))
-    {
-      fm[x - 1][y + 2] = 1;
-    }
-    if (DR6 < 101 && DR6 > 60 && (fm[x - 2][y + 2] == 0 || fm[x - 2][y + 2] == 11))
-    {
-      fm[x - 2][y + 2] = 1;
-    }
-    if (DR7 < 85 && (fm[x - 2][y + 1] == 0 || fm[x - 2][y + 1] == 11))
-    {
-      fm[x - 2][y + 1] = 1;
-    }
-
-    // { // Map 12
-    //   if (DF > 85 && DL1 < 101 && DR1 < 101)
-    //   {
-    //     fm[x + 2][y] = 12;
-    //   }
-    //   if (DL1 > 85 && DF < 101 && DR1 < 101)
-    //   {
-    //     fm[x + 2][y - 1] = 12;
-    //   }
-    //   if (DR1 > 85 && DF < 101 && DL1 < 101)
-    //   {
-    //     fm[x + 2][y + 1] = 12;
-    //   }
-    //   if (DL4 < 85 && DL3 > 85 && DL5 > 85)
-    //   {
-    //     fm[x][y - 2] = 1;
-    //     fm[x][y - 3] = 1;
-    //   }
-    //   if (DL4 > 85 && DL3 < 101 && DL5 < 101)
-    //   {
-    //     fm[x][y - 2] = 12;
-    //   }
-    //   if (DL5 > 85 && DL3 < 101 && DL4 < 101)
-    //   {
-    //     fm[x - 1][y - 2] = 12;
-    //   }
-    //   if (DL3 > 85 && DL4 < 101 && DL5 < 101)
-    //   {
-    //     fm[x + 1][y - 2] = 12;
-    //   }
-    //   if (DR4 > 85 && DR3 < 101 && DR5 < 101)
-    //   {
-    //     fm[x][y + 2] = 12;
-    //   }
-    //   if (DR5 > 85 && DR3 < 101 && DR4 < 101)
-    //   {
-    //     fm[x - 1][y + 2] = 12;
-    //   }
-    //   if (DR3 > 85 && DR4 < 101 && DR5 < 101)
-    //   {
-    //     fm[x + 1][y + 2] = 12;
-    //   }
-    // }
-  }
-
-  if (dir == 3)
-  {
-    if (DF < 85 && DL1 > 85 && DR1 > 85 && (fm[x][y + 2] == 0 || fm[x][y + 2] == 11))
-    {
-      fm[x][y + 2] = 1;
-      fm[x][y + 3] = 1;
-    }
-    if (DF < 85 && (fm[x][y + 2] == 0 || fm[x][y + 2] == 11)) // in jadid ast (Map)
-    {
-      fm[x][y + 2] = 1;
-    }
-    if (DB < 85 && (fm[x][y - 2] == 0 || fm[x][y - 2] == 11)) // in jadid ast (Map)
-    {
-      fm[x][y - 2] = 1;
-    }
-
-    if (DL1 < 85 && (fm[x + 1][y + 2] == 0 || fm[x + 1][y + 2] == 11))
-    {
-      fm[x + 1][y + 2] = 1;
-    }
-    if (DL2 < 101 && DL2 > 60 && (fm[x + 2][y + 2] == 0 || fm[x + 2][y + 2] == 11))
-    {
-      fm[x + 2][y + 2] = 1;
-    }
-    if (DL3 < 85 && (fm[x + 2][y + 1] == 0 || fm[x + 2][y + 1] == 11))
-    {
-      fm[x + 2][y + 1] = 1;
-    }
-    if (DL4 < 85 && DL3 > 85 && DL5 > 85 && (fm[x + 2][y] == 0 || fm[x + 2][y] == 11)) // age samte chap bala va chap paeen divar nabashe vali chap bashe
-    {
-      fm[x + 2][y] = 1;
-      fm[x + 3][y] = 1;
-    }
-    if (DL4 < 85 && (fm[x + 2][y] == 0 || fm[x + 2][y] == 11)) // in jadid ast (Map)
-    {
-      fm[x + 2][y] = 1;
-    }
-    if (DL5 < 85 && (fm[x + 2][y - 1] == 0 || fm[x + 2][y - 1] == 11))
-    {
-      fm[x + 2][y - 1] = 1;
-    }
-    if (DL6 < 101 && DL6 > 60 && (fm[x + 2][y - 2] == 0 || fm[x + 2][y - 2] == 11))
-    {
-      fm[x + 2][y - 2] = 1;
-    }
-    if (DL7 < 85 && (fm[x + 1][y - 2] == 0 || fm[x + 1][y - 2] == 11))
-    {
-      fm[x + 1][y - 2] = 1;
-    }
-
-    if (DR1 < 85 && (fm[x - 1][y + 2] == 0 || fm[x - 1][y + 2] == 11))
-    {
-      fm[x - 1][y + 2] = 1;
-    }
-    if (DR2 < 101 && DR2 > 60 && (fm[x - 2][y + 2] == 0 || fm[x - 2][y + 2] == 11))
-    {
-      fm[x - 2][y + 2] = 1;
-    }
-
-    if (DR3 < 85 && (fm[x - 2][y + 1] == 0 || fm[x - 2][y + 1] == 11))
-    {
-      fm[x - 2][y + 1] = 1;
-    }
-    if (DR4 < 85 && DR3 > 85 && DR5 > 85 && (fm[x - 2][y] == 0 || fm[x - 2][y] == 11))
-    {
-      fm[x - 2][y] = 1;
-      fm[x - 3][y] = 1;
-    }
-    if (DR4 < 85 && (fm[x - 2][y] == 0 || fm[x - 2][y] == 11)) // in jadid ast (Map)
-    {
-      fm[x - 2][y] = 1;
-    }
-    if (DR5 < 85 && (fm[x - 2][y - 1] == 0 || fm[x - 2][y - 1] == 11))
-    {
-      fm[x - 2][y - 1] = 1;
-    }
-    if (DR6 < 101 && DR6 > 60 && (fm[x - 2][y - 2] == 0 || fm[x - 2][y - 2] == 11))
-    {
-      fm[x - 2][y - 2] = 1;
-    }
-    if (DR7 < 85 && (fm[x - 1][y - 2] == 0 || fm[x - 1][y - 2] == 11))
-    {
-      fm[x - 1][y - 2] = 1;
-    }
-
-    // { // Map 12
-    //   if (DF > 85 && DL1 < 101 && DR1 < 101)
-    //   {
-    //     fm[x][y + 2] = 12;
-    //   }
-    //   if (DL1 > 85 && DF < 101 && DR1 < 101)
-    //   {
-    //     fm[x + 1][y + 2] = 12;
-    //   }
-    //   if (DR1 > 85 && DF < 101 && DL1 < 101)
-    //   {
-    //     fm[x - 1][y + 2] = 12;
-    //   }
-    //   if (DL4 > 85 && DL3 < 101 && DL5 < 101)
-    //   {
-    //     fm[x + 2][y] = 12;
-    //   }
-    //   if (DL5 > 85 && DL3 < 101 && DL4 < 101)
-    //   {
-    //     fm[x + 2][y - 1] = 12;
-    //   }
-    //   if (DL3 > 85 && DL4 < 101 && DL5 < 101)
-    //   {
-    //     fm[x + 2][y + 1] = 12;
-    //   }
-    //   if (DR4 > 85 && DR3 < 101 && DR5 < 101)
-    //   {
-    //     fm[x - 2][y] = 12;
-    //   }
-    //   if (DR5 > 85 && DR3 < 101 && DR4 < 101)
-    //   {
-    //     fm[x - 2][y - 1] = 12;
-    //   }
-    //   if (DR3 > 85 && DR4 < 101 && DR5 < 101)
-    //   {
-    //     fm[x - 2][y + 1] = 12;
-    //   }
-    // }
-  }
-
-  if (dir == 4)
-  {
-    if (DF < 85 && DL1 > 85 && DR1 > 85 && (fm[x - 2][y] == 0 || fm[x - 2][y] == 11))
-    {
-      fm[x - 2][y] = 1;
-      fm[x - 3][y] = 1;
-    }
-    if (DF < 85 && (fm[x - 2][y] == 0 || fm[x - 2][y] == 11)) // in jadid ast (Map)
-    {
-      fm[x - 2][y] = 1;
-    }
-    if (DB < 85 && (fm[x + 2][y] == 0 || fm[x + 2][y] == 11)) // in jadid ast (Map)
-    {
-      fm[x + 2][y] = 1;
-    }
-
-    if (DL1 < 85 && (fm[x - 2][y + 1] == 0 || fm[x - 2][y + 1] == 11))
-    {
-      fm[x - 2][y + 1] = 1;
-    }
-    if (DL2 < 101 && DL2 > 60 && (fm[x - 2][y + 2] == 0 || fm[x - 2][y + 2] == 11))
-    {
-      fm[x - 2][y + 2] = 1;
-    }
-    if (DL3 < 85 && (fm[x - 1][y + 2] == 0 || fm[x - 1][y + 2] == 11))
-    {
-      fm[x - 1][y + 2] = 1;
-    }
-    if (DL4 < 85 && DL3 > 85 && DL5 > 85 && (fm[x][y + 2] == 0 || fm[x][y + 2] == 11)) // age samte chap bala va chap paeen divar nabashe vali chap bashe
-    {
-      fm[x][y + 2] = 1;
-      fm[x][y + 3] = 1;
-    }
-    if (DL4 < 85 && (fm[x][y + 2] == 0 || fm[x][y + 2] == 11)) // in jadid ast (Map)
-    {
-      fm[x][y + 2] = 1;
-    }
-    if (DL5 < 85 && (fm[x + 1][y + 2] == 0 || fm[x + 1][y + 2] == 11))
-    {
-      fm[x + 1][y + 2] = 1;
-    }
-    if (DL6 < 101 && DL6 > 60 && (fm[x + 2][y + 2] == 0 || fm[x + 2][y + 2] == 11))
-    {
-      fm[x + 2][y + 2] = 1;
-    }
-    if (DL7 < 85 && (fm[x + 2][y + 1] == 0 || fm[x + 2][y + 1] == 11))
-    {
-      fm[x + 2][y + 1] = 1;
-    }
-
-    if (DR1 < 85 && (fm[x - 2][y - 1] == 0 || fm[x - 2][y - 1] == 11))
-    {
-      fm[x - 2][y - 1] = 1;
-    }
-    if (DR2 < 101 && DR2 > 60 && (fm[x - 2][y - 2] == 0 || fm[x - 2][y - 2] == 11))
-    {
-      fm[x - 2][y - 2] = 1;
-    }
-
-    if (DR3 < 85 && (fm[x - 1][y - 2] == 0 || fm[x - 1][y - 2] == 11))
-    {
-      fm[x - 1][y - 2] = 1;
-    }
-    if (DR4 < 85 && DR3 > 85 && DR5 > 85 && (fm[x][y - 2] == 0 || fm[x][y - 2] == 11))
-    {
-      fm[x][y - 2] = 1;
-      fm[x][y - 3] = 1;
-    }
-    if (DR4 < 85 && (fm[x][y - 2] == 0 || fm[x][y - 2] == 11)) // in jadid ast (Map)
-    {
-      fm[x][y - 2] = 1;
-    }
-    if (DR5 < 85 && (fm[x + 1][y - 2] == 0 || fm[x + 1][y - 1] == 11))
-    {
-      fm[x + 1][y - 2] = 1;
-    }
-    if (DR6 < 101 && DR6 > 60 && (fm[x + 2][y - 2] == 0 || fm[x + 2][y - 2] == 11))
-    {
-      fm[x + 2][y - 2] = 1;
-    }
-    if (DR7 < 85 && (fm[x + 2][y - 1] == 0 || fm[x + 2][y - 1] == 11))
-    {
-      fm[x + 2][y - 1] = 1;
-    }
-
-    // { // Map 12
-    //   if (DF > 85 && DL1 < 101 && DR1 < 101)
-    //   {
-    //     fm[x - 2][y] = 12;
-    //   }
-    //   if (DL1 > 85 && DF < 101 && DR1 < 101)
-    //   {
-    //     fm[x - 2][y + 1] = 12;
-    //   }
-    //   if (DR1 > 85 && DF < 101 && DL1 < 101)
-    //   {
-    //     fm[x - 2][y - 1] = 12;
-    //   }
-    //   if (DL4 < 85 && DL3 > 101 && DL5 > 101)
-    //   {
-    //     fm[x][y + 2] = 12;
-    //   }
-    //   if (DL5 > 85 && DL3 < 101 && DL4 < 101)
-    //   {
-    //     fm[x + 1][y - 2] = 12;
-    //   }
-    //   if (DL3 > 85 && DL4 < 101 && DL5 < 101)
-    //   {
-    //     fm[x - 1][y - 2] = 12;
-    //   }
-    //   if (DR4 > 85 && DR3 < 101 && DR5 < 101)
-    //   {
-    //     fm[x][y - 2] = 12;
-    //   }
-    //   if (DR5 > 85 && DR3 < 101 && DR4 < 101)
-    //   {
-    //     fm[x + 1][y - 2] = 12;
-    //   }
-    //   if (DR3 > 85 && DR4 < 101 && DR5 < 101)
-    //   {
-    //     fm[x - 1][y - 2] = 12;
-    //   }
-    // }
-  }
-
-  // curve_set();
-
-  for (int iy = minyMap; iy <= maxyMap; iy++)
-  {
-    for (int ix = minxMap; ix <= maxxMap; ix++)
-    {
-      if (fm[ix - 2][iy] == 10 && fm[ix + 2][iy] == 10)
+      if (DF < 85 && DL1 > 85 && DR1 > 85 && (fm[x][y - 2] == 0 || fm[x][y - 2] == 11))
       {
-        if ((fm[ix][iy - 2] == 0 || fm[ix][iy - 2] == 10) && (fm[ix][iy + 2] == 0 || fm[ix][iy + 2] == 10))
+        fm[x][y - 2] = 1;
+        fm[x][y - 3] = 1;
+      }
+      if (DF < 85 && (fm[x][y - 2] == 0 || fm[x][y - 2] == 11)) // in jadid ast (Map)
+      {
+        fm[x][y - 2] = 1;
+      }
+      if (DB < 85 && (fm[x][y + 2] == 0 || fm[x][y + 2] == 11)) // in jadid ast (Map)
+      {
+        fm[x][y + 2] = 1;
+      }
+
+      if (DL1 < 85 && (fm[x - 1][y - 2] == 0 || fm[x - 1][y - 2] == 11))
+      {
+        fm[x - 1][y - 2] = 1;
+      }
+      if (DL2 < 101 && DL2 > 60 && (fm[x - 2][y - 2] == 0 || fm[x - 2][y - 2] == 11))
+      {
+        fm[x - 2][y - 2] = 1;
+      }
+
+      if (DL3 < 85 && (fm[x - 2][y - 1] == 0 || fm[x - 2][y - 1] == 11))
+      {
+        fm[x - 2][y - 1] = 1;
+      }
+      if (DL4 < 85 && (fm[x - 2][y] == 0 || fm[x - 2][y] == 11)) // in jadid ast(Map)
+      {
+        fm[x - 2][y] = 1;
+      }
+      if (DL4 < 85 && DL3 > 85 && DL5 > 85 && (fm[x - 2][y] == 0 || fm[x - 2][y] == 11)) // age samte chap bala va chap paeen divar nabashe vali chap bashe
+      {
+        fm[x - 2][y] = 1;
+        fm[x - 3][y] = 1;
+      }
+      if (DL5 < 85 && (fm[x - 2][y + 1] == 0 || fm[x - 2][y + 1] == 11))
+      {
+        fm[x - 2][y + 1] = 1;
+      }
+      if (DL6 < 101 && DL6 > 60 && (fm[x - 2][y + 2] == 0 || fm[x - 2][y + 2] == 11))
+      {
+        fm[x - 2][y + 2] = 1;
+      }
+      if (DL7 < 85 && (fm[x - 1][y + 2] == 0 || fm[x - 1][y + 2] == 11))
+      {
+        fm[x - 1][y + 2] = 1;
+      }
+
+      if (DR1 < 85 && (fm[x + 1][y - 2] == 0 || fm[x + 1][y - 2] == 11))
+      {
+        fm[x + 1][y - 2] = 1;
+      }
+      if (DR2 < 101 && DR2 > 60 && (fm[x + 2][y - 2] == 0 || fm[x + 2][y - 2] == 11))
+      {
+        fm[x + 2][y - 2] = 1;
+      }
+
+      if (DR3 < 85 && (fm[x + 2][y - 1] == 0 || fm[x + 2][y - 1] == 11))
+      {
+        fm[x + 2][y - 1] = 1;
+      }
+      if (DR4 < 85 && (fm[x + 2][y] == 0 || fm[x + 2][y] == 11)) // in jadid ast (Map)
+      {
+        fm[x + 2][y] = 1;
+      }
+      if (DR4 < 85 && DR3 > 85 && DR5 > 85 && (fm[x + 2][y] == 0 || fm[x + 2][y] == 11))
+      {
+        fm[x + 2][y] = 1;
+        fm[x + 3][y] = 1;
+      }
+      if (DR5 < 85 && (fm[x + 2][y + 1] == 0 || fm[x + 2][y + 1] == 11))
+      {
+        fm[x + 2][y + 1] = 1;
+      }
+      if (DR6 < 101 && DR6 > 60 && (fm[x + 2][y + 2] == 0 || fm[x + 2][y + 2] == 11))
+      {
+        fm[x + 2][y + 2] = 1;
+      }
+      if (DR7 < 85 && (fm[x + 1][y + 2] == 0 || fm[x + 1][y + 2] == 11))
+      {
+        fm[x + 1][y + 2] = 1;
+      }
+
+      // { // Map 12
+      //   if (DF > 85 && DL1 < 101 && DR1 < 101)
+      //   {
+      //     fm[x][y - 2] = 12;
+      //   }
+      //   if (DL1 > 85 && DF < 101 && DR1 < 101)
+      //   {
+      //     fm[x - 1][y - 2] = 12;
+      //   }
+      //   if (DR1 > 85 && DL1 < 101 && DF < 101)
+      //   {
+      //     fm[x + 1][y - 2] = 12;
+      //   }
+      //   if (DL4 > 85 && DL3 < 101 && DL5 < 101)
+      //   {
+      //     fm[x - 2][y] = 12;
+      //   }
+      //   if (DL5 > 85 && DL3 < 101 && DL4 < 101)
+      //   {
+      //     fm[x - 2][y] = 12;
+      //   }
+      //   if (DL3 > 85 && DL4 < 101 && DL5 < 101)
+      //   {
+      //     fm[x - 2][y] = 12;
+      //   }
+      //   if (DR4 > 85 && DR3 < 101 && DR5 < 101)
+      //   {
+      //     fm[x + 2][y] = 12;
+      //   }
+      //   if (DR5 > 85 && DR3 < 101 && DR4 < 101)
+      //   {
+      //     fm[x + 2][y + 1] = 12;
+      //   }
+      //   if (DR3 > 85 && DR5 < 101 && DR4 < 101)
+      //   {
+      //     fm[x + 2][y - 1] = 12;
+      //   }
+      // }
+    }
+
+    if (dir == 2)
+    {
+      if (DF < 85 && DL1 > 85 && DR1 > 85 && (fm[x + 2][y] == 0 || fm[x + 2][y] == 11))
+      {
+        fm[x + 2][y] = 1;
+        fm[x + 3][y] = 1;
+      }
+      if (DF < 85 && (fm[x + 2][y] == 0 || fm[x + 2][y] == 11)) // in jadid ast (Map)
+      {
+        fm[x + 2][y] = 1;
+      }
+      if (DB < 85 && (fm[x - 2][y] == 0 || fm[x - 2][y] == 11)) // in jadid ast (Map)
+      {
+        fm[x - 2][y] = 1;
+      }
+
+      if (DL1 < 85 && (fm[x + 2][y - 1] == 0 || fm[x + 2][y - 1] == 11))
+      {
+        fm[x + 2][y - 1] = 1;
+      }
+      if (DL2 < 101 && DL2 > 60 && (fm[x + 2][y - 2] == 0 || fm[x + 2][y - 2] == 11))
+      {
+        fm[x + 2][y - 2] = 1;
+      }
+      if (DL3 < 85 && (fm[x + 1][y - 2] == 0 || fm[x + 1][y - 2] == 11))
+      {
+        fm[x + 1][y - 2] = 1;
+      }
+      if (DL4 < 85 && DL3 > 85 && DL5 > 85 && (fm[x][y - 2] == 0 || fm[x][y - 2] == 11)) // age samte chap bala va chap paeen divar nabashe vali chap bashe
+      {
+        fm[x][y - 2] = 1;
+        fm[x][y - 3] = 1;
+      }
+      if (DL4 < 85 && (fm[x][y - 2] == 0 || fm[x][y - 2] == 11)) // in jadid ast (Map)
+      {
+        fm[x][y - 2] = 1;
+      }
+      if (DL5 < 85 && (fm[x - 1][y - 2] == 0 || fm[x - 1][y - 2] == 11))
+      {
+        fm[x - 1][y - 2] = 1;
+      }
+      if (DL6 < 101 && DL6 > 60 && (fm[x - 2][y - 2] == 0 || fm[x - 2][y - 2] == 11))
+      {
+        fm[x - 2][y - 2] = 1;
+      }
+      if (DL7 < 85 && (fm[x - 2][y - 1] == 0 || fm[x - 2][y - 1] == 11))
+      {
+        fm[x - 2][y - 1] = 1;
+      }
+
+      if (DR1 < 85 && (fm[x + 2][y + 1] == 0 || fm[x + 2][y + 1] == 11))
+      {
+        fm[x + 2][y + 1] = 1;
+      }
+      if (DR2 < 101 && DR2 > 60 && (fm[x + 2][y + 2] == 0 || fm[x + 2][y + 2] == 11))
+      {
+        fm[x + 2][y + 2] = 1;
+      }
+
+      if (DR3 < 85 && (fm[x + 1][y + 2] == 0 || fm[x + 1][y + 2] == 11))
+      {
+        fm[x + 1][y + 2] = 1;
+      }
+      if (DR4 < 85 && DR3 > 85 && DR5 > 85 && (fm[x][y + 2] == 0 || fm[x][y + 2] == 11))
+      {
+        fm[x][y + 2] = 1;
+        fm[x][y + 3] = 1;
+      }
+      if (DR4 < 85 && (fm[x][y + 2] == 0 || fm[x][y + 2] == 11)) // in jadid ast (Map)
+      {
+        fm[x][y + 2] = 1;
+      }
+      if (DR5 < 85 && (fm[x - 1][y + 2] == 0 || fm[x - 1][y + 2] == 11))
+      {
+        fm[x - 1][y + 2] = 1;
+      }
+      if (DR6 < 101 && DR6 > 60 && (fm[x - 2][y + 2] == 0 || fm[x - 2][y + 2] == 11))
+      {
+        fm[x - 2][y + 2] = 1;
+      }
+      if (DR7 < 85 && (fm[x - 2][y + 1] == 0 || fm[x - 2][y + 1] == 11))
+      {
+        fm[x - 2][y + 1] = 1;
+      }
+
+      // { // Map 12
+      //   if (DF > 85 && DL1 < 101 && DR1 < 101)
+      //   {
+      //     fm[x + 2][y] = 12;
+      //   }
+      //   if (DL1 > 85 && DF < 101 && DR1 < 101)
+      //   {
+      //     fm[x + 2][y - 1] = 12;
+      //   }
+      //   if (DR1 > 85 && DF < 101 && DL1 < 101)
+      //   {
+      //     fm[x + 2][y + 1] = 12;
+      //   }
+      //   if (DL4 < 85 && DL3 > 85 && DL5 > 85)
+      //   {
+      //     fm[x][y - 2] = 1;
+      //     fm[x][y - 3] = 1;
+      //   }
+      //   if (DL4 > 85 && DL3 < 101 && DL5 < 101)
+      //   {
+      //     fm[x][y - 2] = 12;
+      //   }
+      //   if (DL5 > 85 && DL3 < 101 && DL4 < 101)
+      //   {
+      //     fm[x - 1][y - 2] = 12;
+      //   }
+      //   if (DL3 > 85 && DL4 < 101 && DL5 < 101)
+      //   {
+      //     fm[x + 1][y - 2] = 12;
+      //   }
+      //   if (DR4 > 85 && DR3 < 101 && DR5 < 101)
+      //   {
+      //     fm[x][y + 2] = 12;
+      //   }
+      //   if (DR5 > 85 && DR3 < 101 && DR4 < 101)
+      //   {
+      //     fm[x - 1][y + 2] = 12;
+      //   }
+      //   if (DR3 > 85 && DR4 < 101 && DR5 < 101)
+      //   {
+      //     fm[x + 1][y + 2] = 12;
+      //   }
+      // }
+    }
+
+    if (dir == 3)
+    {
+      if (DF < 85 && DL1 > 85 && DR1 > 85 && (fm[x][y + 2] == 0 || fm[x][y + 2] == 11))
+      {
+        fm[x][y + 2] = 1;
+        fm[x][y + 3] = 1;
+      }
+      if (DF < 85 && (fm[x][y + 2] == 0 || fm[x][y + 2] == 11)) // in jadid ast (Map)
+      {
+        fm[x][y + 2] = 1;
+      }
+      if (DB < 85 && (fm[x][y - 2] == 0 || fm[x][y - 2] == 11)) // in jadid ast (Map)
+      {
+        fm[x][y - 2] = 1;
+      }
+
+      if (DL1 < 85 && (fm[x + 1][y + 2] == 0 || fm[x + 1][y + 2] == 11))
+      {
+        fm[x + 1][y + 2] = 1;
+      }
+      if (DL2 < 101 && DL2 > 60 && (fm[x + 2][y + 2] == 0 || fm[x + 2][y + 2] == 11))
+      {
+        fm[x + 2][y + 2] = 1;
+      }
+      if (DL3 < 85 && (fm[x + 2][y + 1] == 0 || fm[x + 2][y + 1] == 11))
+      {
+        fm[x + 2][y + 1] = 1;
+      }
+      if (DL4 < 85 && DL3 > 85 && DL5 > 85 && (fm[x + 2][y] == 0 || fm[x + 2][y] == 11)) // age samte chap bala va chap paeen divar nabashe vali chap bashe
+      {
+        fm[x + 2][y] = 1;
+        fm[x + 3][y] = 1;
+      }
+      if (DL4 < 85 && (fm[x + 2][y] == 0 || fm[x + 2][y] == 11)) // in jadid ast (Map)
+      {
+        fm[x + 2][y] = 1;
+      }
+      if (DL5 < 85 && (fm[x + 2][y - 1] == 0 || fm[x + 2][y - 1] == 11))
+      {
+        fm[x + 2][y - 1] = 1;
+      }
+      if (DL6 < 101 && DL6 > 60 && (fm[x + 2][y - 2] == 0 || fm[x + 2][y - 2] == 11))
+      {
+        fm[x + 2][y - 2] = 1;
+      }
+      if (DL7 < 85 && (fm[x + 1][y - 2] == 0 || fm[x + 1][y - 2] == 11))
+      {
+        fm[x + 1][y - 2] = 1;
+      }
+
+      if (DR1 < 85 && (fm[x - 1][y + 2] == 0 || fm[x - 1][y + 2] == 11))
+      {
+        fm[x - 1][y + 2] = 1;
+      }
+      if (DR2 < 101 && DR2 > 60 && (fm[x - 2][y + 2] == 0 || fm[x - 2][y + 2] == 11))
+      {
+        fm[x - 2][y + 2] = 1;
+      }
+
+      if (DR3 < 85 && (fm[x - 2][y + 1] == 0 || fm[x - 2][y + 1] == 11))
+      {
+        fm[x - 2][y + 1] = 1;
+      }
+      if (DR4 < 85 && DR3 > 85 && DR5 > 85 && (fm[x - 2][y] == 0 || fm[x - 2][y] == 11))
+      {
+        fm[x - 2][y] = 1;
+        fm[x - 3][y] = 1;
+      }
+      if (DR4 < 85 && (fm[x - 2][y] == 0 || fm[x - 2][y] == 11)) // in jadid ast (Map)
+      {
+        fm[x - 2][y] = 1;
+      }
+      if (DR5 < 85 && (fm[x - 2][y - 1] == 0 || fm[x - 2][y - 1] == 11))
+      {
+        fm[x - 2][y - 1] = 1;
+      }
+      if (DR6 < 101 && DR6 > 60 && (fm[x - 2][y - 2] == 0 || fm[x - 2][y - 2] == 11))
+      {
+        fm[x - 2][y - 2] = 1;
+      }
+      if (DR7 < 85 && (fm[x - 1][y - 2] == 0 || fm[x - 1][y - 2] == 11))
+      {
+        fm[x - 1][y - 2] = 1;
+      }
+
+      // { // Map 12
+      //   if (DF > 85 && DL1 < 101 && DR1 < 101)
+      //   {
+      //     fm[x][y + 2] = 12;
+      //   }
+      //   if (DL1 > 85 && DF < 101 && DR1 < 101)
+      //   {
+      //     fm[x + 1][y + 2] = 12;
+      //   }
+      //   if (DR1 > 85 && DF < 101 && DL1 < 101)
+      //   {
+      //     fm[x - 1][y + 2] = 12;
+      //   }
+      //   if (DL4 > 85 && DL3 < 101 && DL5 < 101)
+      //   {
+      //     fm[x + 2][y] = 12;
+      //   }
+      //   if (DL5 > 85 && DL3 < 101 && DL4 < 101)
+      //   {
+      //     fm[x + 2][y - 1] = 12;
+      //   }
+      //   if (DL3 > 85 && DL4 < 101 && DL5 < 101)
+      //   {
+      //     fm[x + 2][y + 1] = 12;
+      //   }
+      //   if (DR4 > 85 && DR3 < 101 && DR5 < 101)
+      //   {
+      //     fm[x - 2][y] = 12;
+      //   }
+      //   if (DR5 > 85 && DR3 < 101 && DR4 < 101)
+      //   {
+      //     fm[x - 2][y - 1] = 12;
+      //   }
+      //   if (DR3 > 85 && DR4 < 101 && DR5 < 101)
+      //   {
+      //     fm[x - 2][y + 1] = 12;
+      //   }
+      // }
+    }
+
+    if (dir == 4)
+    {
+      if (DF < 85 && DL1 > 85 && DR1 > 85 && (fm[x - 2][y] == 0 || fm[x - 2][y] == 11))
+      {
+        fm[x - 2][y] = 1;
+        fm[x - 3][y] = 1;
+      }
+      if (DF < 85 && (fm[x - 2][y] == 0 || fm[x - 2][y] == 11)) // in jadid ast (Map)
+      {
+        fm[x - 2][y] = 1;
+      }
+      if (DB < 85 && (fm[x + 2][y] == 0 || fm[x + 2][y] == 11)) // in jadid ast (Map)
+      {
+        fm[x + 2][y] = 1;
+      }
+
+      if (DL1 < 85 && (fm[x - 2][y + 1] == 0 || fm[x - 2][y + 1] == 11))
+      {
+        fm[x - 2][y + 1] = 1;
+      }
+      if (DL2 < 101 && DL2 > 60 && (fm[x - 2][y + 2] == 0 || fm[x - 2][y + 2] == 11))
+      {
+        fm[x - 2][y + 2] = 1;
+      }
+      if (DL3 < 85 && (fm[x - 1][y + 2] == 0 || fm[x - 1][y + 2] == 11))
+      {
+        fm[x - 1][y + 2] = 1;
+      }
+      if (DL4 < 85 && DL3 > 85 && DL5 > 85 && (fm[x][y + 2] == 0 || fm[x][y + 2] == 11)) // age samte chap bala va chap paeen divar nabashe vali chap bashe
+      {
+        fm[x][y + 2] = 1;
+        fm[x][y + 3] = 1;
+      }
+      if (DL4 < 85 && (fm[x][y + 2] == 0 || fm[x][y + 2] == 11)) // in jadid ast (Map)
+      {
+        fm[x][y + 2] = 1;
+      }
+      if (DL5 < 85 && (fm[x + 1][y + 2] == 0 || fm[x + 1][y + 2] == 11))
+      {
+        fm[x + 1][y + 2] = 1;
+      }
+      if (DL6 < 101 && DL6 > 60 && (fm[x + 2][y + 2] == 0 || fm[x + 2][y + 2] == 11))
+      {
+        fm[x + 2][y + 2] = 1;
+      }
+      if (DL7 < 85 && (fm[x + 2][y + 1] == 0 || fm[x + 2][y + 1] == 11))
+      {
+        fm[x + 2][y + 1] = 1;
+      }
+
+      if (DR1 < 85 && (fm[x - 2][y - 1] == 0 || fm[x - 2][y - 1] == 11))
+      {
+        fm[x - 2][y - 1] = 1;
+      }
+      if (DR2 < 101 && DR2 > 60 && (fm[x - 2][y - 2] == 0 || fm[x - 2][y - 2] == 11))
+      {
+        fm[x - 2][y - 2] = 1;
+      }
+
+      if (DR3 < 85 && (fm[x - 1][y - 2] == 0 || fm[x - 1][y - 2] == 11))
+      {
+        fm[x - 1][y - 2] = 1;
+      }
+      if (DR4 < 85 && DR3 > 85 && DR5 > 85 && (fm[x][y - 2] == 0 || fm[x][y - 2] == 11))
+      {
+        fm[x][y - 2] = 1;
+        fm[x][y - 3] = 1;
+      }
+      if (DR4 < 85 && (fm[x][y - 2] == 0 || fm[x][y - 2] == 11)) // in jadid ast (Map)
+      {
+        fm[x][y - 2] = 1;
+      }
+      if (DR5 < 85 && (fm[x + 1][y - 2] == 0 || fm[x + 1][y - 1] == 11))
+      {
+        fm[x + 1][y - 2] = 1;
+      }
+      if (DR6 < 101 && DR6 > 60 && (fm[x + 2][y - 2] == 0 || fm[x + 2][y - 2] == 11))
+      {
+        fm[x + 2][y - 2] = 1;
+      }
+      if (DR7 < 85 && (fm[x + 2][y - 1] == 0 || fm[x + 2][y - 1] == 11))
+      {
+        fm[x + 2][y - 1] = 1;
+      }
+
+      // { // Map 12
+      //   if (DF > 85 && DL1 < 101 && DR1 < 101)
+      //   {
+      //     fm[x - 2][y] = 12;
+      //   }
+      //   if (DL1 > 85 && DF < 101 && DR1 < 101)
+      //   {
+      //     fm[x - 2][y + 1] = 12;
+      //   }
+      //   if (DR1 > 85 && DF < 101 && DL1 < 101)
+      //   {
+      //     fm[x - 2][y - 1] = 12;
+      //   }
+      //   if (DL4 < 85 && DL3 > 101 && DL5 > 101)
+      //   {
+      //     fm[x][y + 2] = 12;
+      //   }
+      //   if (DL5 > 85 && DL3 < 101 && DL4 < 101)
+      //   {
+      //     fm[x + 1][y - 2] = 12;
+      //   }
+      //   if (DL3 > 85 && DL4 < 101 && DL5 < 101)
+      //   {
+      //     fm[x - 1][y - 2] = 12;
+      //   }
+      //   if (DR4 > 85 && DR3 < 101 && DR5 < 101)
+      //   {
+      //     fm[x][y - 2] = 12;
+      //   }
+      //   if (DR5 > 85 && DR3 < 101 && DR4 < 101)
+      //   {
+      //     fm[x + 1][y - 2] = 12;
+      //   }
+      //   if (DR3 > 85 && DR4 < 101 && DR5 < 101)
+      //   {
+      //     fm[x - 1][y - 2] = 12;
+      //   }
+      // }
+    }
+
+    // curve_set();
+
+    for (int iy = minyMap; iy <= maxyMap; iy++)
+    {
+      for (int ix = minxMap; ix <= maxxMap; ix++)
+      {
+        if (fm[ix - 2][iy] == 10 && fm[ix + 2][iy] == 10)
         {
-          if (fm[ix][iy] != 10)
-            fm[ix][iy] = 13;
+          if ((fm[ix][iy - 2] == 0 || fm[ix][iy - 2] == 10) && (fm[ix][iy + 2] == 0 || fm[ix][iy + 2] == 10))
+          {
+            if (fm[ix][iy] != 10)
+              fm[ix][iy] = 13;
+          }
+        }
+        if (fm[ix][iy + 2] == 10 && fm[ix][iy - 2] == 10)
+        {
+          if ((fm[ix - 2][iy] == 0 || fm[ix - 2][iy] == 10) && (fm[ix + 2][iy] == 0 || fm[ix + 2][iy] == 10))
+          {
+            if (fm[ix][iy] != 10)
+              fm[ix][iy] = 13;
+          }
         }
       }
-      if (fm[ix][iy + 2] == 10 && fm[ix][iy - 2] == 10)
-      {
-        if ((fm[ix - 2][iy] == 0 || fm[ix - 2][iy] == 10) && (fm[ix + 2][iy] == 0 || fm[ix + 2][iy] == 10))
-        {
-          if (fm[ix][iy] != 10)
-            fm[ix][iy] = 13;
-        }
-      }
     }
   }
 
+  else
+  {
+    if (dir == 1)
+    {
+      if (DF < 100 && (fm[x][y - 2] == 0 || fm[x][y - 2] == 11)) // in jadid ast (Map)
+      {
+        fm[x][y - 2] = 1;
+      }
+      if (DL4 < 100 && (fm[x - 2][y] == 0 || fm[x - 2][y] == 11)) // in jadid ast(Map)
+      {
+        fm[x - 2][y] = 1;
+      }
+      if (DR4 < 100 && (fm[x + 2][y] == 0 || fm[x + 2][y] == 11)) // in jadid ast (Map)
+      {
+        fm[x + 2][y] = 1;
+      }
+      if (DB < 100 && (fm[x][y + 2] == 0 || fm[x][y + 2] == 11)) // in jadid ast (Map)
+      {
+        fm[x][y + 2] = 1;
+      }
+    }
+    if (dir == 2)
+    {
+      if (DF < 100 && (fm[x + 2][y] == 0 || fm[x + 2][y] == 11)) // in jadid ast (Map)
+      {
+        fm[x + 2][y] = 1;
+      }
+      if (DL4 < 100 && (fm[x][y - 2] == 0 || fm[x][y - 2] == 11)) // in jadid ast (Map)
+      {
+        fm[x][y - 2] = 1;
+      }
+      if (DR4 < 100 && (fm[x][y + 2] == 0 || fm[x][y + 2] == 11)) // in jadid ast (Map)
+      {
+        fm[x][y + 2] = 1;
+      }
+      if (DB < 100 && (fm[x - 2][y] == 0 || fm[x - 2][y] == 11)) // in jadid ast (Map)
+      {
+        fm[x - 2][y] = 1;
+      }
+    }
+    if (dir == 3)
+    {
+      if (DF < 100 && (fm[x][y + 2] == 0 || fm[x][y + 2] == 11)) // in jadid ast (Map)
+      {
+        fm[x][y + 2] = 1;
+      }
+      if (DL4 < 100 && (fm[x + 2][y] == 0 || fm[x + 2][y] == 11)) // in jadid ast (Map)
+      {
+        fm[x + 2][y] = 1;
+      }
+      if (DR4 < 100 && (fm[x - 2][y] == 0 || fm[x - 2][y] == 11)) // in jadid ast (Map)
+      {
+        fm[x - 2][y] = 1;
+      }
+      if (DB < 100 && (fm[x][y - 2] == 0 || fm[x][y - 2] == 11)) // in jadid ast (Map)
+      {
+        fm[x][y - 2] = 1;
+      }
+    }
+    if (dir == 4)
+    {
+      if (DF < 100 && (fm[x - 2][y] == 0 || fm[x - 2][y] == 11)) // in jadid ast (Map)
+      {
+        fm[x - 2][y] = 1;
+      }
+      if (DL4 < 100 && (fm[x][y + 2] == 0 || fm[x][y + 2] == 11)) // in jadid ast (Map)
+      {
+        fm[x][y + 2] = 1;
+      }
+      if (DR4 < 100 && (fm[x][y - 2] == 0 || fm[x][y - 2] == 11)) // in jadid ast (Map)
+      {
+        fm[x][y - 2] = 1;
+      }
+      if (DB < 100 && (fm[x + 2][y] == 0 || fm[x + 2][y] == 11)) // in jadid ast (Map)
+      {
+        fm[x + 2][y] = 1;
+      }
+    }
+  }
   fm[x][y + 1] = 0;
   fm[x][y - 1] = 0;
   fm[x + 1][y] = 0;
@@ -1321,7 +1405,7 @@ void roll_back()
         while (x % 2 != 0 || y % 2 != 0)
         {
           go(50, 50);
-          delay(200);
+          delay(400);
           go(0, 0);
           read_gps();
           x = ((gpsx - gps_x_start + 15) / 30.001) + xs;
@@ -1334,7 +1418,7 @@ void roll_back()
         while (x % 2 != 0 || y % 2 != 0)
         {
           go(50, 50);
-          delay(200);
+          delay(400);
           go(0, 0);
           read_gps();
           x = ((gpsx - gps_x_start + 15) / 30.001) + xs;
@@ -1347,7 +1431,7 @@ void roll_back()
         while (x % 2 != 0 || y % 2 != 0)
         {
           go(50, 50);
-          delay(200);
+          delay(400);
           go(0, 0);
           read_gps();
           x = ((gpsx - gps_x_start + 15) / 30.001) + xs;
@@ -1360,7 +1444,7 @@ void roll_back()
         while (x % 2 != 0 || y % 2 != 0)
         {
           go(50, 50);
-          delay(200);
+          delay(400);
           go(0, 0);
           read_gps();
           x = ((gpsx - gps_x_start + 15) / 30.001) + xs;
@@ -1374,7 +1458,7 @@ void roll_back()
         while (x % 2 != 0 || y % 2 != 0)
         {
           go(-50, -50);
-          delay(200);
+          delay(400);
           go(0, 0);
           read_gps();
           x = ((gpsx - gps_x_start + 15) / 30.001) + xs;
@@ -1391,7 +1475,7 @@ void roll_back()
         while (x % 2 != 0 || y % 2 != 0)
         {
           go(50, 50);
-          delay(200);
+          delay(400);
           go(0, 0);
           read_gps();
           x = ((gpsx - gps_x_start + 15) / 30.001) + xs;
@@ -1404,7 +1488,7 @@ void roll_back()
         while (x % 2 != 0 || y % 2 != 0)
         {
           go(50, 50);
-          delay(200);
+          delay(400);
           go(0, 0);
           read_gps();
           x = ((gpsx - gps_x_start + 15) / 30.001) + xs;
@@ -1417,7 +1501,7 @@ void roll_back()
         while (x % 2 != 0 || y % 2 != 0)
         {
           go(50, 50);
-          delay(200);
+          delay(400);
           go(0, 0);
           read_gps();
           x = ((gpsx - gps_x_start + 15) / 30.001) + xs;
@@ -1430,7 +1514,7 @@ void roll_back()
         while (x % 2 != 0 || y % 2 != 0)
         {
           go(50, 50);
-          delay(200);
+          delay(400);
           go(0, 0);
           read_gps();
           x = ((gpsx - gps_x_start + 15) / 30.001) + xs;
@@ -1445,7 +1529,7 @@ void roll_back()
         while (x % 2 != 0 || y % 2 != 0)
         {
           go(50, 50);
-          delay(200);
+          delay(400);
           go(0, 0);
           read_gps();
           x = ((gpsx - gps_x_start + 15) / 30.001) + xs;
@@ -1459,7 +1543,7 @@ void roll_back()
         while (x % 2 != 0 || y % 2 != 0)
         {
           go(50, 50);
-          delay(200);
+          delay(400);
           go(0, 0);
           read_gps();
           x = ((gpsx - gps_x_start + 15) / 30.001) + xs;
@@ -1473,7 +1557,7 @@ void roll_back()
         while (x % 2 != 0 || y % 2 != 0)
         {
           go(50, 50);
-          delay(200);
+          delay(400);
           go(0, 0);
           read_gps();
           x = ((gpsx - gps_x_start + 15) / 30.001) + xs;
@@ -1487,7 +1571,7 @@ void roll_back()
         while (x % 2 != 0 || y % 2 != 0)
         {
           go(50, 50);
-          delay(200);
+          delay(400);
           go(0, 0);
           read_gps();
           x = ((gpsx - gps_x_start + 15) / 30.001) + xs;
@@ -1502,7 +1586,7 @@ void roll_back()
         while (x % 2 != 0 || y % 2 != 0)
         {
           go(50, 50);
-          delay(200);
+          delay(400);
           go(0, 0);
           read_gps();
           x = ((gpsx - gps_x_start + 15) / 30.001) + xs;
@@ -1516,7 +1600,7 @@ void roll_back()
         while (x % 2 != 0 || y % 2 != 0)
         {
           go(50, 50);
-          delay(200);
+          delay(400);
           go(0, 0);
           read_gps();
           x = ((gpsx - gps_x_start + 15) / 30.001) + xs;
@@ -1530,7 +1614,7 @@ void roll_back()
         while (x % 2 != 0 || y % 2 != 0)
         {
           go(50, 50);
-          delay(200);
+          delay(400);
           go(0, 0);
           read_gps();
           x = ((gpsx - gps_x_start + 15) / 30.001) + xs;
@@ -1544,7 +1628,7 @@ void roll_back()
         while (x % 2 != 0 || y % 2 != 0)
         {
           go(50, 50);
-          delay(200);
+          delay(400);
           go(0, 0);
           read_gps();
           x = ((gpsx - gps_x_start + 15) / 30.001) + xs;
@@ -1560,7 +1644,7 @@ void roll_back()
         while (x % 2 != 0 || y % 2 != 0)
         {
           go(-50, -50);
-          delay(200);
+          delay(400);
           go(0, 0);
           read_gps();
           x = ((gpsx - gps_x_start + 15) / 30.001) + xs;
@@ -1578,7 +1662,7 @@ void roll_back()
         while (x % 2 != 0 || y % 2 != 0)
         {
           go(50, 50);
-          delay(200);
+          delay(400);
           go(0, 0);
           read_gps();
           x = ((gpsx - gps_x_start + 15) / 30.001) + xs;
@@ -1591,7 +1675,7 @@ void roll_back()
         while (x % 2 != 0 || y % 2 != 0)
         {
           go(50, 50);
-          delay(200);
+          delay(400);
           go(0, 0);
           read_gps();
           x = ((gpsx - gps_x_start + 15) / 30.001) + xs;
@@ -1604,7 +1688,7 @@ void roll_back()
         while (x % 2 != 0 || y % 2 != 0)
         {
           go(50, 50);
-          delay(200);
+          delay(400);
           go(0, 0);
           read_gps();
           x = ((gpsx - gps_x_start + 15) / 30.001) + xs;
@@ -1618,7 +1702,7 @@ void roll_back()
         while (x % 2 != 0 || y % 2 != 0)
         {
           go(50, 50);
-          delay(200);
+          delay(400);
           go(0, 0);
           read_gps();
           x = ((gpsx - gps_x_start + 15) / 30.001) + xs;
@@ -1633,7 +1717,7 @@ void roll_back()
         while (x % 2 != 0 || y % 2 != 0)
         {
           go(50, 50);
-          delay(200);
+          delay(400);
           go(0, 0);
           read_gps();
           x = ((gpsx - gps_x_start + 15) / 30.001) + xs;
@@ -1647,7 +1731,7 @@ void roll_back()
         while (x % 2 != 0 || y % 2 != 0)
         {
           go(50, 50);
-          delay(200);
+          delay(400);
           go(0, 0);
           read_gps();
           x = ((gpsx - gps_x_start + 15) / 30.001) + xs;
@@ -1662,7 +1746,7 @@ void roll_back()
         while (x % 2 != 0 || y % 2 != 0)
         {
           go(50, 50);
-          delay(200);
+          delay(400);
           go(0, 0);
           read_gps();
           x = ((gpsx - gps_x_start + 15) / 30.001) + xs;
@@ -1676,7 +1760,7 @@ void roll_back()
         while (x % 2 != 0 || y % 2 != 0)
         {
           go(50, 50);
-          delay(200);
+          delay(400);
           go(0, 0);
           read_gps();
           x = ((gpsx - gps_x_start + 15) / 30.001) + xs;
@@ -1691,7 +1775,7 @@ void roll_back()
         while (x % 2 != 0 || y % 2 != 0)
         {
           go(50, 50);
-          delay(200);
+          delay(400);
           go(0, 0);
           read_gps();
           x = ((gpsx - gps_x_start + 15) / 30.001) + xs;
@@ -1705,7 +1789,7 @@ void roll_back()
         while (x % 2 != 0 || y % 2 != 0)
         {
           go(50, 50);
-          delay(200);
+          delay(400);
           go(0, 0);
           read_gps();
           x = ((gpsx - gps_x_start + 15) / 30.001) + xs;
@@ -1720,7 +1804,7 @@ void roll_back()
         while (x % 2 != 0 || y % 2 != 0)
         {
           go(50, 50);
-          delay(200);
+          delay(400);
           go(0, 0);
           read_gps();
           x = ((gpsx - gps_x_start + 15) / 30.001) + xs;
@@ -1734,7 +1818,7 @@ void roll_back()
         while (x % 2 != 0 || y % 2 != 0)
         {
           go(50, 50);
-          delay(200);
+          delay(400);
           go(0, 0);
           read_gps();
           x = ((gpsx - gps_x_start + 15) / 30.001) + xs;
@@ -1750,7 +1834,7 @@ void roll_back()
         while (x % 2 != 0 || y % 2 != 0)
         {
           go(-50, -50);
-          delay(200);
+          delay(400);
           go(0, 0);
           read_gps();
           x = ((gpsx - gps_x_start + 15) / 30.001) + xs;
@@ -2422,47 +2506,58 @@ int main(int argc, char **argv)
 
   loop
   {
-    if (wall_read(1) == 0) // front
+    if (wall_read(1) == 0 && x % 2 == 0 && y % 2 == 0) // front
     {
+      if (isBeforeSwamp)
+        isMovingForward = true;
       whatsup = 1;
       colors();
       stright();
       way_finder_cnt = 0;
     }
-    else if (wall_read(4) == 0) // left
+    else if (wall_read(4) == 0 && x % 2 == 0 && y % 2 == 0) // left
     {
+      isMovingForward = false;
       whatsup = 4;
       turn(-90);
       colors();
       stright();
       way_finder_cnt = 0;
     }
-    else if (wall_read(5) == 0) // right
+    else if (wall_read(5) == 0 && x % 2 == 0 && y % 2 == 0) // right
     {
+      isMovingForward = false;
+      printf("wall_read= right  \n");
       whatsup = 5;
       turn(90);
       colors();
       stright();
       way_finder_cnt = 0;
     }
-    else if (wall_read(3) == 0) // front right
+    else if (wall_read(3) == 0 && x % 2 == 0 && y % 2 == 0) // front right
     {
+      isMovingForward = false;
+
       whatsup = 3;
       turn(45);
       stright();
       turn(-45);
       way_finder_cnt = 0;
     }
-    else if (wall_read(2) == 0) // front left
+    else if (wall_read(2) == 0 && x % 2 == 0 && y % 2 == 0) // front left
     {
+      isMovingForward = false;
+
       whatsup = 2;
       turn(-45);
       stright();
       turn(45);
       way_finder_cnt = 0;
     }
-    else if (wall_read(6) == 0) // back left
+    else if (wall_read(6) == 0 && x % 2 == 0 && y % 2 == 0) // back left
     {
+      isMovingForward = false;
+
       whatsup = 6;
       turn(-90);
       turn(-45);
@@ -2471,8 +2566,10 @@ int main(int argc, char **argv)
       turn(-45);
       way_finder_cnt = 0;
     }
-    else if (wall_read(7) == 0) // back right
+    else if (wall_read(7) == 0 && x % 2 == 0 && y % 2 == 0) // back right
     {
+      isMovingForward = false;
+
       whatsup = 7;
       turn(90);
       turn(45);
@@ -2480,8 +2577,9 @@ int main(int argc, char **argv)
       turn(45);
       way_finder_cnt = 0;
     }
-    else if (wall_read(8) == 0) // back
+    else if (wall_read(8) == 0 && x % 2 == 0 && y % 2 == 0) // back
     {
+      isMovingForward = false;
       whatsup = 8;
       turn(90);
       colors();
@@ -2491,9 +2589,11 @@ int main(int argc, char **argv)
     }
     else
     {
+      isMovingForward = false;
+
       go(0, 0);
-      printf("way finder started   \n");
       roll_back();
+      printf("way finder started   \n");
       way_finder();
       if (way_finder_cnt++ > 5)
       {

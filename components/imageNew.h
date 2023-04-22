@@ -53,25 +53,25 @@ char cameraA;
 
 void turn(int direction);
 void turn45();
-void checking_for_victim(int camera)
-{
-  const unsigned char *image = wb_camera_get_image(camera);
-  int width = wb_camera_get_width(camera);
-  for (pixelx = 20; pixelx < 64; pixelx++)
-  {
-    for (pixely = 0; pixely < 40; pixely++)
-    {
-      red = wb_camera_image_get_red(image, width, pixelx, pixely);
-      green = wb_camera_image_get_green(image, width, pixelx, pixely);
-      blue = wb_camera_image_get_blue(image, width, pixelx, pixely);
-      if (yellow || redc || blacknew)
-      {
-        searching_for_victim = 1;
-        break;
-      }
-    }
-  }
-}
+// void checking_for_victim(int camera)
+// {
+//   const unsigned char *image = wb_camera_get_image(camera);
+//   int width = wb_camera_get_width(camera);
+//   for (pixelx = 20; pixelx < 64; pixelx++)
+//   {
+//     for (pixely = 0; pixely < 40; pixely++)
+//     {
+//       red = wb_camera_image_get_red(image, width, pixelx, pixely);
+//       green = wb_camera_image_get_green(image, width, pixelx, pixely);
+//       blue = wb_camera_image_get_blue(image, width, pixelx, pixely);
+//       if (yellow || redc || blacknew)
+//       {
+//         searching_for_victim = 1;
+//         break;
+//       }
+//     }
+//   }
+// }
 
 void send_supervisor(char type_of_victim)
 {
@@ -540,7 +540,7 @@ void picture(int camera)
   else if (camera == 14)
     cameraA = 'L';
 
-  for (pixely = 0; pixely <= 20; pixely += 2) // if robot speed become low we can increase 3
+  for (pixely = 0; pixely <= 25; pixely += 2) // if robot speed become low we can increase 3
   {
     whited = 0;
     black_pixel = 0;
@@ -573,13 +573,13 @@ void picture(int camera)
       }
       maximum_bw = black_pixel + whited;
     }
-    printf("other_color_pic=%d   whited_pic=%d    int_blue_pic=%d      int_yellow_pic=%d  black_pixel_pic=%d  \n", other_color, whited, int_blue, int_yellow, black_pixel);
+    // printf("other_color_pic=%d   whited_pic=%d    int_blue_pic=%d      int_yellow_pic=%d  black_pixel_pic=%d  \n", other_color, whited, int_blue, int_yellow, black_pixel);
     if (red == green && red == blue && red == 0x99) // gray
     {
       printf("this is a saved victim \n");
       break;
     }
-    if (whited > 4 && int_blue >= 2 && int_blue <= 50 && other_color == 0 && maximum_bw >= 6) //&& black_pixel > 0)
+    if (whited >= 2 && int_blue >= 2 && int_blue <= 50 && other_color == 0 && maximum_bw >= 6) //&& black_pixel > 0)
     {
       char_hsu = true;
       printf("victim detected");
@@ -590,7 +590,7 @@ void picture(int camera)
   {
     word_victim(camera);
   }
-  else if ((other_color >= 0 && whited > 3 && int_blue <= 50) || (int_yellow > 0 && int_blue <= 50))
+  else if ((other_color >= 0 && whited >= 2 && int_blue <= 50) || (int_yellow > 0 && int_blue <= 50))
   {
     fopc_type(camera);
   }
@@ -1410,6 +1410,7 @@ int c_hole()
 
 int colors()
 {
+  int counter = 0;
   int color = 0;
   const unsigned char *image = wb_camera_get_image(cameraF);
   int width = wb_camera_get_width(cameraF);
@@ -1419,30 +1420,42 @@ int colors()
     green = wb_camera_image_get_green(image, width, xh, 22);
     blue = wb_camera_image_get_blue(image, width, xh, 22);
     // printf("  red = %3d     green = %3d     blue = %3d     \n", red, green, blue);
-    if ((red >= 41 && red <= 51) && (green >= 41 && green <= 51) && (blue >= 227 && blue <= 237)) // BLUE
+    if (((red >= 41 && red <= 51) && (green >= 41 && green <= 51) && (blue >= 227 && blue <= 237)) || ((red >= 9 && red <= 19) && (green >= 9 && green <= 19) && (blue >= 45 && blue <= 55))) // BLUE
     {
+      counter++;
       // BlueCount = 1;
-      color = 6;
+      if (counter == 10)
+        color = 6;
     }
-    else if ((red >= 102 && red < 112) && (green >= 41 && green <= 51) && (blue >= 180 && blue <= 190)) // PURPLE
+    else if (((red >= 102 && red < 112) && (green >= 41 && green <= 51) && (blue >= 180 && blue <= 190)) || ((red >= 18 && red <= 28) && (green >= 9 && green <= 19) && (blue >= 31 && blue <= 41))) // PURPLE
     {
+      counter++;
       // PurpleCount = 1;
-      color = 7;
+      if (counter == 10)
+        color = 7;
     }
-    else if ((red >= 228 && red <= 238) && (green >= 41 && green < 51) && (blue >= 41 && blue < 51)) // RED
+    else if (((red >= 228 && red <= 238) && (green >= 41 && green < 51) && (blue >= 41 && blue < 51)) || (((red >= 44 && red <= 54) && (green >= 9 && green <= 19) && (blue >= 9 && blue <= 19)))) // RED
     {
+      counter++;
       // RedCount = 1;
-      color = 8;
+      if (counter == 10)
+        color = 8;
     }
-    else if ((red >= 19 && red <= 29) && (green >= 220 && green <= 230) && (blue >= 19 && blue <= 29)) // GREEN
+    else if (((red >= 19 && red <= 29) && (green >= 220 && green <= 230) && (blue >= 19 && blue <= 29)) || ((red >= 3 && red <= 13) && (green >= 41 && green <= 51) && (blue >= 3 && blue <= 13))) // GREEN
     {
+      counter++;
       // GreenCount = 1;
-      color = 9;
+      if (counter == 10)
+        color = 9;
     }
-    else if ((red >= 161 && red <= 171) && (green >= 127 && green <= 137) && (blue >= 69 && blue <= 79)) // SWAMP
+    else if (((red >= 161 && red <= 171) && (green >= 127 && green <= 137) && (blue >= 69 && blue <= 79)) || ((red >= 27 && red <= 37) && (green >= 22 && green <= 32) && (blue >= 13 && blue <= 23))) // SWAMP
     {
-      color = 3;
+      counter++;
+      isBeforeSwamp = false;
+      if (counter == 10)
+        color = 3;
     }
+    printf("COUNTER: %d\n", counter);
     // else if ((red > 30 && red < 60) && (green > 30 && green < 60) && (blue > 50 && blue < 60)) // GRAY
     // {
     //   color = 4;
@@ -1462,6 +1475,12 @@ int colors()
       if ((red >= 161 && red <= 171) && (green >= 127 && green <= 137) && (blue >= 69 && blue <= 79)) // SWAMP
       {
         color = 0;
+        isBeforeSwamp = true;
+        if (isBeforeSwamp && isMovingForward)
+        {
+          color = 3;
+          printf("COLOR = %3d\n", color);
+        }
         break;
       }
     }
