@@ -101,13 +101,12 @@ int int_blue = 0;
 int other_color = 0;
 int vicData[200][200];
 bool goingToStart = false;
-bool isMovingForward = false;
-bool isBeforeSwamp = false;
-int Temp_i = 0;
 int no = 0;
 int minxMap = 200, maxxMap = 0, minyMap = 200, maxyMap = 0;
 float old_score = 0.0;
 int whatsup = 0;
+int start_time = 0, real_time = 0;
+int turn_deg = 0;
 //
 void fastest_way(int ix, int iy);
 char dir_update();
@@ -481,288 +480,288 @@ int wall_read(char desired_dir)
   return out;
 }
 
-// void curve_set()
-// {
-//   if (dir == 1)
-//   {
-//     if (DF > 80 && DF < 91 && fm[x][y - 2] == 1) // in jadid ast (Map)
-//     {
-//       fm[x][y - 2] = 12;
-//     }
-//     if (DB > 80 && DB < 91 && fm[x][y + 2] == 1) // in jadid ast (Map)
-//     {
-//       fm[x][y + 2] = 12;
-//     }
+void curve_set()
+{
+  if (dir == 1)
+  {
+    if (DF > 80 && DF < 91 && fm[x][y - 2] == 1) // in jadid ast (Map)
+    {
+      fm[x][y - 2] = 12;
+    }
+    if (DB > 80 && DB < 91 && fm[x][y + 2] == 1) // in jadid ast (Map)
+    {
+      fm[x][y + 2] = 12;
+    }
 
-//     if (DL1 > 80 && DL1 < 91 && fm[x - 1][y - 2] == 1)
-//     {
-//       fm[x - 1][y - 2] = 12;
-//     }
-//     if (DL2 < 60 && fm[x - 2][y - 2] == 1)
-//     {
-//       fm[x - 2][y - 2] = 12;
-//     }
-//     if (DL3 > 80 && DL3 < 90 && fm[x - 2][y - 1] == 1)
-//     {
-//       fm[x - 2][y - 1] = 12;
-//     }
-//     if (DL4 > 80 && DL4 < 90 && fm[x - 2][y] == 1) // in jadid ast(Map)
-//     {
-//       fm[x - 2][y] = 12;
-//     }
-//     if (DL5 > 80 && DL5 < 90 && fm[x - 2][y + 1] == 1)
-//     {
-//       fm[x - 2][y + 1] = 12;
-//     }
-//     if (DL6 < 60 && fm[x - 2][y + 2] == 1)
-//     {
-//       fm[x - 2][y + 2] = 12;
-//     }
-//     if (DL7 > 80 && DL7 < 90 && fm[x - 1][y + 2] == 1)
-//     {
-//       fm[x - 1][y + 2] = 12;
-//     }
+    if (DL1 > 80 && DL1 < 91 && fm[x - 1][y - 2] == 1)
+    {
+      fm[x - 1][y - 2] = 12;
+    }
+    if (DL2 < 60 && fm[x - 2][y - 2] == 1)
+    {
+      fm[x - 2][y - 2] = 12;
+    }
+    if (DL3 > 80 && DL3 < 91 && fm[x - 2][y - 1] == 1)
+    {
+      fm[x - 2][y - 1] = 12;
+    }
+    if (DL4 > 80 && DL4 < 91 && fm[x - 2][y] == 1) // in jadid ast(Map)
+    {
+      fm[x - 2][y] = 12;
+    }
+    if (DL5 > 80 && DL5 < 91 && fm[x - 2][y + 1] == 1)
+    {
+      fm[x - 2][y + 1] = 12;
+    }
+    if (DL6 < 60 && fm[x - 2][y + 2] == 1)
+    {
+      fm[x - 2][y + 2] = 12;
+    }
+    if (DL7 > 80 && DL7 < 91 && fm[x - 1][y + 2] == 1)
+    {
+      fm[x - 1][y + 2] = 12;
+    }
 
-//     if (DR1 > 80 && DR1 < 90 && fm[x + 1][y - 2] == 1)
-//     {
-//       fm[x + 1][y - 2] = 12;
-//     }
-//     if (DR2 < 60 && fm[x + 2][y - 2] == 1)
-//     {
-//       fm[x + 2][y - 2] = 12;
-//     }
-//     if (DR3 > 80 && DR3 < 90 && fm[x + 2][y - 1] == 1)
-//     {
-//       fm[x + 2][y - 1] = 12;
-//     }
-//     if (DR4 > 80 && DR4 < 90 && fm[x + 2][y] == 1) // in jadid ast (Map)
-//     {
-//       fm[x + 2][y] = 12;
-//     }
-//     if (DR5 > 80 && DR5 < 90 && fm[x + 2][y + 1] == 1)
-//     {
-//       fm[x + 2][y + 1] = 12;
-//     }
-//     if (DR6 < 60 && fm[x + 2][y + 2] == 1)
-//     {
-//       fm[x + 2][y + 2] = 12;
-//     }
-//     if (DR7 > 80 && DR7 < 90 && fm[x + 1][y + 2] == 1)
-//     {
-//       fm[x + 1][y + 2] = 12;
-//     }
-//   }
+    if (DR1 > 80 && DR1 < 91 && fm[x + 1][y - 2] == 1)
+    {
+      fm[x + 1][y - 2] = 12;
+    }
+    if (DR2 < 60 && fm[x + 2][y - 2] == 1)
+    {
+      fm[x + 2][y - 2] = 12;
+    }
+    if (DR3 > 80 && DR3 < 91 && fm[x + 2][y - 1] == 1)
+    {
+      fm[x + 2][y - 1] = 12;
+    }
+    if (DR4 > 80 && DR4 < 91 && fm[x + 2][y] == 1) // in jadid ast (Map)
+    {
+      fm[x + 2][y] = 12;
+    }
+    if (DR5 > 80 && DR5 < 91 && fm[x + 2][y + 1] == 1)
+    {
+      fm[x + 2][y + 1] = 12;
+    }
+    if (DR6 < 60 && fm[x + 2][y + 2] == 1)
+    {
+      fm[x + 2][y + 2] = 12;
+    }
+    if (DR7 > 80 && DR7 < 91 && fm[x + 1][y + 2] == 1)
+    {
+      fm[x + 1][y + 2] = 12;
+    }
+  }
 
-//   if (dir == 2)
-//   {
-//     if (DF > 80 && DF < 90 && fm[x + 2][y] == 1) // in jadid ast (Map)
-//     {
-//       fm[x + 2][y] = 12;
-//     }
-//     if (DB > 80 && DB < 90 && fm[x - 2][y] == 1) // in jadid ast (Map)
-//     {
-//       fm[x - 2][y] = 12;
-//     }
+  if (dir == 2)
+  {
+    if (DF > 80 && DF < 91 && fm[x + 2][y] == 1) // in jadid ast (Map)
+    {
+      fm[x + 2][y] = 12;
+    }
+    if (DB > 80 && DB < 91 && fm[x - 2][y] == 1) // in jadid ast (Map)
+    {
+      fm[x - 2][y] = 12;
+    }
 
-//     if (DL1 > 80 && DL1 < 90 && fm[x + 2][y - 1] == 1)
-//     {
-//       fm[x + 2][y - 1] = 12;
-//     }
-//     if (DL2 < 60 && fm[x + 2][y - 2] == 1)
-//     {
-//       fm[x + 2][y - 2] = 12;
-//     }
-//     if (DL3 > 80 && DL3 < 90 && fm[x + 1][y - 2] == 1)
-//     {
-//       fm[x + 1][y - 2] = 12;
-//     }
-//     if (DL4 > 80 && DL4 < 90 && fm[x][y - 2] == 1) // in jadid ast (Map)
-//     {
-//       fm[x][y - 2] = 12;
-//     }
-//     if (DL5 > 80 && DL5 < 90 && fm[x - 1][y - 2] == 1)
-//     {
-//       fm[x - 1][y - 2] = 12;
-//     }
-//     if (DL6 < 60 && fm[x - 2][y - 2] == 1)
-//     {
-//       fm[x - 2][y - 2] = 12;
-//     }
-//     if (DL7 > 80 && DL7 < 90 && fm[x - 2][y - 1] == 1)
-//     {
-//       fm[x - 2][y - 1] = 12;
-//     }
+    if (DL1 > 80 && DL1 < 91 && fm[x + 2][y - 1] == 1)
+    {
+      fm[x + 2][y - 1] = 12;
+    }
+    if (DL2 < 60 && fm[x + 2][y - 2] == 1)
+    {
+      fm[x + 2][y - 2] = 12;
+    }
+    if (DL3 > 80 && DL3 < 91 && fm[x + 1][y - 2] == 1)
+    {
+      fm[x + 1][y - 2] = 12;
+    }
+    if (DL4 > 80 && DL4 < 91 && fm[x][y - 2] == 1) // in jadid ast (Map)
+    {
+      fm[x][y - 2] = 12;
+    }
+    if (DL5 > 80 && DL5 < 91 && fm[x - 1][y - 2] == 1)
+    {
+      fm[x - 1][y - 2] = 12;
+    }
+    if (DL6 < 60 && fm[x - 2][y - 2] == 1)
+    {
+      fm[x - 2][y - 2] = 12;
+    }
+    if (DL7 > 80 && DL7 < 91 && fm[x - 2][y - 1] == 1)
+    {
+      fm[x - 2][y - 1] = 12;
+    }
 
-//     if (DR1 > 80 && DR1 < 90 && fm[x + 2][y + 1] == 1)
-//     {
-//       fm[x + 2][y + 1] = 12;
-//     }
-//     if (DR2 < 60 && fm[x + 2][y + 2] == 1)
-//     {
-//       fm[x + 2][y + 2] = 12;
-//     }
-//     if (DR3 > 80 && DR3 < 90 && fm[x + 1][y + 2] == 1)
-//     {
-//       fm[x + 1][y + 2] = 12;
-//     }
-//     if (DR4 > 80 && DR4 < 90 && fm[x][y + 2] == 1) // in jadid ast (Map)
-//     {
-//       fm[x][y + 2] = 12;
-//     }
-//     if (DR5 > 80 && DR5 < 90 && fm[x - 1][y + 2] == 1)
-//     {
-//       fm[x - 1][y + 2] = 12;
-//     }
-//     if (DR6 < 60 && fm[x - 2][y + 2] == 1)
-//     {
-//       fm[x - 2][y + 2] = 12;
-//     }
-//     if (DR7 > 80 && DR7 < 90 && fm[x - 2][y + 1] == 1)
-//     {
-//       fm[x - 2][y + 1] = 12;
-//     }
-//   }
+    if (DR1 > 80 && DR1 < 91 && fm[x + 2][y + 1] == 1)
+    {
+      fm[x + 2][y + 1] = 12;
+    }
+    if (DR2 < 60 && fm[x + 2][y + 2] == 1)
+    {
+      fm[x + 2][y + 2] = 12;
+    }
+    if (DR3 > 80 && DR3 < 91 && fm[x + 1][y + 2] == 1)
+    {
+      fm[x + 1][y + 2] = 12;
+    }
+    if (DR4 > 80 && DR4 < 91 && fm[x][y + 2] == 1) // in jadid ast (Map)
+    {
+      fm[x][y + 2] = 12;
+    }
+    if (DR5 > 80 && DR5 < 91 && fm[x - 1][y + 2] == 1)
+    {
+      fm[x - 1][y + 2] = 12;
+    }
+    if (DR6 < 60 && fm[x - 2][y + 2] == 1)
+    {
+      fm[x - 2][y + 2] = 12;
+    }
+    if (DR7 > 80 && DR7 < 91 && fm[x - 2][y + 1] == 1)
+    {
+      fm[x - 2][y + 1] = 12;
+    }
+  }
 
-//   if (dir == 3)
-//   {
-//     if (DF > 80 && DF < 91 && fm[x][y + 2] == 1) // in jadid ast (Map)
-//     {
-//       fm[x][y + 2] = 12;
-//     }
-//     if (DB > 80 && DB < 91 && fm[x][y - 2] == 1) // in jadid ast (Map)
-//     {
-//       fm[x][y - 2] = 12;
-//     }
+  if (dir == 3)
+  {
+    if (DF > 80 && DF < 91 && fm[x][y + 2] == 1) // in jadid ast (Map)
+    {
+      fm[x][y + 2] = 12;
+    }
+    if (DB > 80 && DB < 91 && fm[x][y - 2] == 1) // in jadid ast (Map)
+    {
+      fm[x][y - 2] = 12;
+    }
 
-//     if (DL1 > 80 && DL1 < 91 && fm[x + 1][y + 2] == 1)
-//     {
-//       fm[x + 1][y + 2] = 12;
-//     }
-//     if (DL2 < 60 && fm[x + 2][y + 2] == 1)
-//     {
-//       fm[x + 2][y + 2] = 12;
-//     }
-//     if (DL3 > 80 && DL3 < 91 && fm[x + 2][y + 1] == 1)
-//     {
-//       fm[x + 2][y + 1] = 12;
-//     }
-//     if (DL4 > 80 && DL4 < 91 && fm[x + 2][y] == 1) // in jadid ast (Map)
-//     {
-//       fm[x + 2][y] = 12;
-//     }
-//     if (DL5 > 80 && DL5 < 91 && fm[x + 2][y - 1] == 1)
-//     {
-//       fm[x + 2][y - 1] = 12;
-//     }
-//     if (DL6 < 60 && fm[x + 2][y - 2] == 1)
-//     {
-//       fm[x + 2][y - 2] = 12;
-//     }
-//     if (DL7 > 80 && DL7 < 91 && fm[x + 1][y - 2] == 1)
-//     {
-//       fm[x + 1][y - 2] = 12;
-//     }
+    if (DL1 > 80 && DL1 < 91 && fm[x + 1][y + 2] == 1)
+    {
+      fm[x + 1][y + 2] = 12;
+    }
+    if (DL2 < 60 && fm[x + 2][y + 2] == 1)
+    {
+      fm[x + 2][y + 2] = 12;
+    }
+    if (DL3 > 80 && DL3 < 91 && fm[x + 2][y + 1] == 1)
+    {
+      fm[x + 2][y + 1] = 12;
+    }
+    if (DL4 > 80 && DL4 < 91 && fm[x + 2][y] == 1) // in jadid ast (Map)
+    {
+      fm[x + 2][y] = 12;
+    }
+    if (DL5 > 80 && DL5 < 91 && fm[x + 2][y - 1] == 1)
+    {
+      fm[x + 2][y - 1] = 12;
+    }
+    if (DL6 < 60 && fm[x + 2][y - 2] == 1)
+    {
+      fm[x + 2][y - 2] = 12;
+    }
+    if (DL7 > 80 && DL7 < 91 && fm[x + 1][y - 2] == 1)
+    {
+      fm[x + 1][y - 2] = 12;
+    }
 
-//     if (DR1 > 80 && DR1 < 91 && fm[x - 1][y + 2] == 1)
-//     {
-//       fm[x - 1][y + 2] = 12;
-//     }
-//     if (DR2 < 60 && fm[x - 2][y + 2] == 1)
-//     {
-//       fm[x - 2][y + 2] = 12;
-//     }
-//     if (DR3 > 80 && DR3 < 91 && fm[x - 2][y + 1] == 1)
-//     {
-//       fm[x - 2][y + 1] = 12;
-//     }
-//     if (DR4 > 80 && DR4 < 91 && fm[x - 2][y] == 1) // in jadid ast (Map)
-//     {
-//       fm[x - 2][y] = 12;
-//     }
-//     if (DR5 > 80 && DR5 < 91 && fm[x - 2][y - 1] == 1)
-//     {
-//       fm[x - 2][y - 1] = 12;
-//     }
-//     if (DR6 < 60 && fm[x - 2][y - 2] == 1)
-//     {
-//       fm[x - 2][y - 2] = 12;
-//     }
-//     if (DR7 > 80 && DR7 < 91 && fm[x - 1][y - 2] == 1)
-//     {
-//       fm[x - 1][y - 2] = 12;
-//     }
-//   }
+    if (DR1 > 80 && DR1 < 91 && fm[x - 1][y + 2] == 1)
+    {
+      fm[x - 1][y + 2] = 12;
+    }
+    if (DR2 < 60 && fm[x - 2][y + 2] == 1)
+    {
+      fm[x - 2][y + 2] = 12;
+    }
+    if (DR3 > 80 && DR3 < 91 && fm[x - 2][y + 1] == 1)
+    {
+      fm[x - 2][y + 1] = 12;
+    }
+    if (DR4 > 80 && DR4 < 91 && fm[x - 2][y] == 1) // in jadid ast (Map)
+    {
+      fm[x - 2][y] = 12;
+    }
+    if (DR5 > 80 && DR5 < 91 && fm[x - 2][y - 1] == 1)
+    {
+      fm[x - 2][y - 1] = 12;
+    }
+    if (DR6 < 60 && fm[x - 2][y - 2] == 1)
+    {
+      fm[x - 2][y - 2] = 12;
+    }
+    if (DR7 > 80 && DR7 < 91 && fm[x - 1][y - 2] == 1)
+    {
+      fm[x - 1][y - 2] = 12;
+    }
+  }
 
-//   if (dir == 4)
-//   {
-//     if (DF > 80 && DF < 91 && fm[x - 2][y] == 1) // in jadid ast (Map)
-//     {
-//       fm[x - 2][y] = 12;
-//     }
-//     if (DB > 80 && DB < 91 && fm[x + 2][y] == 1) // in jadid ast (Map)
-//     {
-//       fm[x + 2][y] = 12;
-//     }
+  if (dir == 4)
+  {
+    if (DF > 80 && DF < 91 && fm[x - 2][y] == 1) // in jadid ast (Map)
+    {
+      fm[x - 2][y] = 12;
+    }
+    if (DB > 80 && DB < 91 && fm[x + 2][y] == 1) // in jadid ast (Map)
+    {
+      fm[x + 2][y] = 12;
+    }
 
-//     if (DL1 > 80 && DL1 < 91 && fm[x - 2][y + 1] == 1)
-//     {
-//       fm[x - 2][y + 1] = 12;
-//     }
-//     if (DL2 < 60 && fm[x - 2][y + 2] == 1)
-//     {
-//       fm[x - 2][y + 2] = 12;
-//     }
-//     if (DL3 > 80 && DL3 < 91 && fm[x - 1][y + 2] == 1)
-//     {
-//       fm[x - 1][y + 2] = 12;
-//     }
-//     if (DL4 > 80 && DL4 < 91 && fm[x][y + 2] == 1) // in jadid ast (Map)
-//     {
-//       fm[x][y + 2] = 12;
-//     }
-//     if (DL5 > 80 && DL5 < 91 && fm[x + 1][y + 2] == 1)
-//     {
-//       fm[x + 1][y + 2] = 12;
-//     }
-//     if (DL6 < 60 && fm[x + 2][y + 2] == 1)
-//     {
-//       fm[x + 2][y + 2] = 12;
-//     }
-//     if (DL7 > 80 && DL7 < 91 && fm[x + 2][y + 1] == 1)
-//     {
-//       fm[x + 2][y + 1] = 12;
-//     }
+    if (DL1 > 80 && DL1 < 91 && fm[x - 2][y + 1] == 1)
+    {
+      fm[x - 2][y + 1] = 12;
+    }
+    if (DL2 < 60 && fm[x - 2][y + 2] == 1)
+    {
+      fm[x - 2][y + 2] = 12;
+    }
+    if (DL3 > 80 && DL3 < 91 && fm[x - 1][y + 2] == 1)
+    {
+      fm[x - 1][y + 2] = 12;
+    }
+    if (DL4 > 80 && DL4 < 91 && fm[x][y + 2] == 1) // in jadid ast (Map)
+    {
+      fm[x][y + 2] = 12;
+    }
+    if (DL5 > 80 && DL5 < 91 && fm[x + 1][y + 2] == 1)
+    {
+      fm[x + 1][y + 2] = 12;
+    }
+    if (DL6 < 60 && fm[x + 2][y + 2] == 1)
+    {
+      fm[x + 2][y + 2] = 12;
+    }
+    if (DL7 > 80 && DL7 < 91 && fm[x + 2][y + 1] == 1)
+    {
+      fm[x + 2][y + 1] = 12;
+    }
 
-//     if (DR1 > 80 && DR1 < 91 && fm[x - 2][y - 1] == 1)
-//     {
-//       fm[x - 2][y - 1] = 12;
-//     }
-//     if (DR2 < 60 && fm[x - 2][y - 2] == 1)
-//     {
-//       fm[x - 2][y - 2] = 12;
-//     }
-//     if (DR3 > 80 && DR3 < 91 && fm[x - 1][y - 2] == 1)
-//     {
-//       fm[x - 1][y - 2] = 12;
-//     }
-//     if (DR4 > 80 && DR4 < 91 && fm[x][y - 2] == 1) // in jadid ast (Map)
-//     {
-//       fm[x][y - 2] = 12;
-//     }
-//     if (DR5 > 80 && DR5 < 91 && fm[x + 1][y - 2] == 1)
-//     {
-//       fm[x + 1][y - 2] = 12;
-//     }
-//     if (DR6 < 60 && fm[x + 2][y - 2] == 1)
-//     {
-//       fm[x + 2][y - 2] = 12;
-//     }
-//     if (DR7 > 80 && DR7 < 91 && fm[x + 2][y - 1] == 1)
-//     {
-//       fm[x + 2][y - 1] = 12;
-//     }
-//   }
-// }
+    if (DR1 > 80 && DR1 < 91 && fm[x - 2][y - 1] == 1)
+    {
+      fm[x - 2][y - 1] = 12;
+    }
+    if (DR2 < 60 && fm[x - 2][y - 2] == 1)
+    {
+      fm[x - 2][y - 2] = 12;
+    }
+    if (DR3 > 80 && DR3 < 91 && fm[x - 1][y - 2] == 1)
+    {
+      fm[x - 1][y - 2] = 12;
+    }
+    if (DR4 > 80 && DR4 < 91 && fm[x][y - 2] == 1) // in jadid ast (Map)
+    {
+      fm[x][y - 2] = 12;
+    }
+    if (DR5 > 80 && DR5 < 91 && fm[x + 1][y - 2] == 1)
+    {
+      fm[x + 1][y - 2] = 12;
+    }
+    if (DR6 < 60 && fm[x + 2][y - 2] == 1)
+    {
+      fm[x + 2][y - 2] = 12;
+    }
+    if (DR7 > 80 && DR7 < 91 && fm[x + 2][y - 1] == 1)
+    {
+      fm[x + 2][y - 1] = 12;
+    }
+  }
+}
 
 void wall_set()
 {
@@ -1454,7 +1453,8 @@ void roll_back()
       }
       else
       {
-        fm[x][y] = 14;
+        // fm[x][y] = 14;
+        printf("ENTERING YOUR IF   x = %3d     y = %3d   fm[x][y] = %3d   DF = %3d\n", x, y, fm[x][y],DF);
         while (x % 2 != 0 || y % 2 != 0)
         {
           go(-50, -50);
@@ -1639,7 +1639,7 @@ void roll_back()
 
       else
       {
-        fm[x][y] = 14;
+        // fm[x][y] = 14;
         turn(45);
         while (x % 2 != 0 || y % 2 != 0)
         {
@@ -1829,7 +1829,7 @@ void roll_back()
       else
       {
         printf("ENTERING THE ELSE OF ROLL BACK \n");
-        fm[x][y] = 14;
+        // fm[x][y] = 14;
         turn(-45);
         while (x % 2 != 0 || y % 2 != 0)
         {
@@ -2019,30 +2019,35 @@ void way_finder()
       {
         if (A[ix][iy] == n && break_enable != 1)
         {
+          if (fm[ix + 1][iy - 2] == 0 && fm[ix - 1][iy - 2] == 0 && fm[ix][iy - 3] == 0 && (fm[ix][iy - 2] == 0 || fm[ix][iy - 2] == 10) && A[ix][iy - 2] == 200) // up
+          {
+            printf("entering wayfinder if5   \n");
+            A[ix][iy - 2] = n + 1;
+          }
           if (fm[ix - 2][iy - 1] == 0 && fm[ix - 2][iy + 1] == 0 && fm[ix - 3][iy] == 0 && (fm[ix - 2][iy] == 0 || fm[ix - 2][iy] == 10) && A[ix - 2][iy] == 200) // left
           {
             printf("entering wayfinder if1   \n");
             A[ix - 2][iy] = n + 1;
-          }
-          if (fm[ix + 1][iy - 2] == 0 && fm[ix + 2][iy - 1] == 0 && fm[ix + 2][iy - 3] == 0 && fm[ix + 3][iy - 2] == 0 && (fm[ix + 2][iy - 2] == 0 || fm[ix + 2][iy - 2] == 10) && A[ix + 2][iy - 2] == 200) // up-right
-          {
-            printf("entering wayfinder if2   \n");
-            A[ix + 2][iy - 2] = n + 1;
           }
           if (fm[ix + 2][iy - 1] == 0 && fm[ix + 2][iy + 1] == 0 && fm[ix + 3][iy] == 0 && (fm[ix + 2][iy] == 0 || fm[ix + 2][iy] == 10) && A[ix + 2][iy] == 200) // right
           {
             printf("entering wayfinder if3   \n");
             A[ix + 2][iy] = n + 1;
           }
+          if (fm[ix + 1][iy - 2] == 0 && fm[ix + 2][iy - 1] == 0 && fm[ix + 2][iy - 3] == 0 && fm[ix + 3][iy - 2] == 0 && (fm[ix + 2][iy - 2] == 0 || fm[ix + 2][iy - 2] == 10) && A[ix + 2][iy - 2] == 200) // up-right
+          {
+            printf("entering wayfinder if2   \n");
+            A[ix + 2][iy - 2] = n + 1;
+          }
+          if (fm[ix - 2][iy - 1] == 0 && fm[ix - 1][iy - 2] == 0 && fm[ix - 2][iy - 3] == 0 && fm[ix - 3][iy - 2] == 0 && (fm[ix - 2][iy - 2] == 0 || fm[ix - 2][iy - 2] == 10) && A[ix - 2][iy - 2] == 200) // up-left
+          {
+            printf("entering wayfinder if8   \n");
+            A[ix - 2][iy - 2] = n + 1;
+          }
           if (fm[ix + 2][iy + 1] == 0 && fm[ix + 1][iy + 2] == 0 && fm[ix + 3][iy + 2] == 0 && fm[ix + 2][iy + 3] == 0 && (fm[ix + 2][iy + 2] == 0 || fm[ix + 2][iy + 2] == 10) && A[ix + 2][iy + 2] == 200) // down-right
           {
             printf("entering wayfinder if4   \n");
             A[ix + 2][iy + 2] = n + 1;
-          }
-          if (fm[ix + 1][iy - 2] == 0 && fm[ix - 1][iy - 2] == 0 && fm[ix][iy - 3] == 0 && (fm[ix][iy - 2] == 0 || fm[ix][iy - 2] == 10) && A[ix][iy - 2] == 200) // up
-          {
-            printf("entering wayfinder if5   \n");
-            A[ix][iy - 2] = n + 1;
           }
           if (fm[ix - 2][iy + 1] == 0 && fm[ix - 1][iy + 2] == 0 && fm[ix - 3][iy + 2] == 0 && fm[ix - 2][iy + 3] == 0 && (fm[ix - 2][iy + 2] == 0 || fm[ix - 2][iy + 2] == 10) && A[ix - 2][iy + 2] == 200) // down-left
           {
@@ -2053,11 +2058,6 @@ void way_finder()
           {
             printf("entering wayfinder if7   \n");
             A[ix][iy + 2] = n + 1;
-          }
-          if (fm[ix - 2][iy - 1] == 0 && fm[ix - 1][iy - 2] == 0 && fm[ix - 2][iy - 3] == 0 && fm[ix - 3][iy - 2] == 0 && (fm[ix - 2][iy - 2] == 0 || fm[ix - 2][iy - 2] == 10) && A[ix - 2][iy - 2] == 200) // up-left
-          {
-            printf("entering wayfinder if8   \n");
-            A[ix - 2][iy - 2] = n + 1;
           }
           if (fm[ix][iy] == 0) // yani yek khaneye jadid peyda kardim.
           {
@@ -2253,8 +2253,15 @@ void time_g()
     //   old_score = score;
     // }
 
-    if (timeh <= start_dis() - 3)
+    // time_t t = time(NULL);
+    // struct tm tm = *localtime(&t);
+    // real_time = 600 - (((tm.tm_min * 60) + tm.tm_sec) - start_time);
+
+    // printf("  start_dis = %3d  timeh = %2d : %2d       real time = %2d : %2d    \n", start_dis(), timeh / 60, timeh % 60, real_time / 60, real_time % 60);
+    if (timeh <= start_dis() + 5)
     {
+      // printf("  start_dis = %3d  timeh = %2d : %2d       real time = %2d : %2d    \n", start_dis(), timeh / 60, timeh % 60, real_time / 60, real_time % 60);
+      printf("ENTERING THIS IF !@#$!@#$!@#$!@#$   \n");
       x_end = x;
       y_end = y;
       magh_x = 100;
@@ -2264,20 +2271,23 @@ void time_g()
   }
 }
 
-char lack_of_progress()
+int lack_of_progress()
 {
   if (wb_receiver_get_queue_length(data_receiver) > 0)
   {
     const char *receivedData1 = wb_receiver_get_data(data_receiver); // Grab data as a string
-    printf("I got 1  \n");
 
     if (receivedData1[0] == 'L')
     {
-      Temp_i++;
       printf("I got a lack of progress  \n");
+      read_gps();
+      x = ((gpsx - gps_x_start + 15) / 30.001) + xs;
+      y = ((gpsy - gps_y_start + 15) / 30.001) + ys;
+      read_gps();
+
+      wb_receiver_next_packet(data_receiver);
       return 1;
     }
-    wb_receiver_next_packet(data_receiver);
   }
   return 0;
 }
@@ -2363,7 +2373,7 @@ void Map_make()
         //   if (mapS[ix + 1][iy] == 1 && mapS[ix][iy + 1] == 1 && ix % 2 == 0)
         //     mapS[ix][iy] = 1;
       }
-      if (mapS[ix][iy] == 10 || mapS[ix][iy] == 11 || mapS[ix][iy] == 12 || mapS[ix][iy] == 13)
+      if (mapS[ix][iy] == 10 || mapS[ix][iy] == 11 || mapS[ix][iy] == 12 || mapS[ix][iy] == 13 || mapS[ix][iy] == 14 || mapS[ix][iy] == 15)
         mapS[ix][iy] = 0;
     }
   }
@@ -2495,10 +2505,13 @@ int main(int argc, char **argv)
   wall_set();
 
   printf("start tile GPS values=(%4d , %4d)  dir = %d   \n", gps_x_start, gps_y_start, dir);
-  time_g();
+
+  time_t t = time(NULL);
+  struct tm tm = *localtime(&t);
+  start_time = (tm.tm_min * 60) + tm.tm_sec;
 
   fm[x][y] = 10;
-  c_hole();
+  c_hole(1);
   cnt_max_maps();
   wb_robot_step(TIME_STEP * 2);
 
@@ -2508,8 +2521,6 @@ int main(int argc, char **argv)
   {
     if (wall_read(1) == 0 && x % 2 == 0 && y % 2 == 0) // front
     {
-      if (isBeforeSwamp)
-        isMovingForward = true;
       whatsup = 1;
       colors();
       stright();
@@ -2517,7 +2528,6 @@ int main(int argc, char **argv)
     }
     else if (wall_read(4) == 0 && x % 2 == 0 && y % 2 == 0) // left
     {
-      isMovingForward = false;
       whatsup = 4;
       turn(-90);
       colors();
@@ -2526,7 +2536,6 @@ int main(int argc, char **argv)
     }
     else if (wall_read(5) == 0 && x % 2 == 0 && y % 2 == 0) // right
     {
-      isMovingForward = false;
       printf("wall_read= right  \n");
       whatsup = 5;
       turn(90);
@@ -2536,9 +2545,8 @@ int main(int argc, char **argv)
     }
     else if (wall_read(3) == 0 && x % 2 == 0 && y % 2 == 0) // front right
     {
-      isMovingForward = false;
-
       whatsup = 3;
+      colors();
       turn(45);
       stright();
       turn(-45);
@@ -2546,9 +2554,8 @@ int main(int argc, char **argv)
     }
     else if (wall_read(2) == 0 && x % 2 == 0 && y % 2 == 0) // front left
     {
-      isMovingForward = false;
-
       whatsup = 2;
+      colors();
       turn(-45);
       stright();
       turn(45);
@@ -2556,9 +2563,8 @@ int main(int argc, char **argv)
     }
     else if (wall_read(6) == 0 && x % 2 == 0 && y % 2 == 0) // back left
     {
-      isMovingForward = false;
-
       whatsup = 6;
+      colors();
       turn(-90);
       turn(-45);
 
@@ -2568,9 +2574,8 @@ int main(int argc, char **argv)
     }
     else if (wall_read(7) == 0 && x % 2 == 0 && y % 2 == 0) // back right
     {
-      isMovingForward = false;
-
       whatsup = 7;
+      colors();
       turn(90);
       turn(45);
       stright();
@@ -2579,7 +2584,6 @@ int main(int argc, char **argv)
     }
     else if (wall_read(8) == 0 && x % 2 == 0 && y % 2 == 0) // back
     {
-      isMovingForward = false;
       whatsup = 8;
       turn(90);
       colors();
@@ -2589,8 +2593,6 @@ int main(int argc, char **argv)
     }
     else
     {
-      isMovingForward = false;
-
       go(0, 0);
       roll_back();
       printf("way finder started   \n");
@@ -2602,7 +2604,7 @@ int main(int argc, char **argv)
       }
     }
 
-    c_hole();
+    c_hole(1);
     wall_set();
     cnt_max_maps();
 
@@ -2620,8 +2622,10 @@ int main(int argc, char **argv)
 
     if (finish_interface == 1)
     {
+      printf("ENTERING FINISH INTERFACE *BEFORE* MAP SEND   \n");
       Map_make();
       Map_send();
+      printf("ENTERING FINISH INTERFACE *AFTER* MAP SEND   \n");
       break;
     }
 
@@ -2646,11 +2650,11 @@ int main(int argc, char **argv)
     // Prints
     {
       printf("%s                                              \n", ANSI_COLOR_GREEN);
-      printf(" DL2=%3d    DL1=%3d     DF=%3d     DR1=%3d    DR2=%3d \n", DL2, DL1, DF, DR1, DR2);
-      printf(" DL3=%3d                                      DR3=%3d \n", DL3, DR3);
-      printf(" DL4=%3d                                      DR4=%3d \n", DL4, DR4);
-      printf(" DL5=%3d                                      DR5=%3d \n", DL5, DR5);
-      printf(" DL6=%3d    DL7=%3d     DB=%3d     DR7=%3d    DR6=%3d \n", DL6, DL7, DB, DR7, DR6);
+      printf(" DL2=%3d    DL1=%3d   DL0 = %3d  DF=%3d   DR0 =%3d   DR1=%3d    DR2=%3d \n", DL2, DL1, DL0, DF, DR0, DR1, DR2);
+      printf(" DL3=%3d                                                        DR3=%3d \n", DL3, DR3);
+      printf(" DL4=%3d                                                        DR4=%3d \n", DL4, DR4);
+      printf(" DL5=%3d                                                        DR5=%3d \n", DL5, DR5);
+      printf(" DL6=%3d    DL7=%3d              DB=%3d              DR7=%3d    DR6=%3d \n", DL6, DL7, DB, DR7, DR6);
 
       printf("   \n");
       printf("   \n");

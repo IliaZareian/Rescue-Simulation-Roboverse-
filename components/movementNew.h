@@ -2,6 +2,7 @@ void time_g();
 int c_hole();
 void wall_7();
 void color_b_sensor();
+int lack_of_progress();
 
 void go(double speed_left, double speed_right)
 {
@@ -43,6 +44,7 @@ void go(double speed_left, double speed_right)
 
 void turn(int direction)
 {
+  turn_deg = direction;
   printf("void turn started !!! \n");
   if (dir == 1)
   {
@@ -76,6 +78,7 @@ void turn(int direction)
   {
     turnto(direction - 45);
   }
+  turn_deg = 0;
 }
 
 void turnto(int destination)
@@ -95,10 +98,15 @@ void turnto(int destination)
   }
   loop
   {
+    printf(" degree = %3d  \n", degree);
     if (DL4 < 91)
+    {
       picture(cameraL);
+    }
     if (DR4 < 91)
+    {
       picture(cameraR);
+    }
     err = degree - destination;
     printf("DR4=%d   DL4=%d   DR3=%d   DL3=%d\n", DR4, DL4, DR3, DL3);
     // printf("degree=%d  err=%d \n", degree, err);
@@ -191,19 +199,34 @@ void stright()
   int speed = 100;
   printf("going forward: DR1 = %4d   DL1 = %4d  dir=%d \n", DR1, DL1, dir);
 
-  if (DR1 >= 50 && DL1 >= 50 && c_hole() == 0) // use &&
+  if (DR1 >= 50 && DL1 >= 50 && c_hole(1) == 0) // use &&
   {
     loop
     {
+      // read_gps();
+      // int gpsx_middle = gpsx;
+      // int gpsy_middle = gpsy;
+
       time_g();
+      if (lack_of_progress() == 1)
+      {
+        break;
+      }
       printf("============DR001 = %3d=============== \n", DR001);
       printf("============DL102 = %3d=============== \n", DL102);
       printf("============DL203 = %3d=============== \n", DL203);
-
+      if (c_hole(2) == 2)
+      {
+        break;
+      }
       if (DL4 < 91)
+      {
         picture(cameraL);
+      }
       if (DR4 < 91)
+      {
         picture(cameraR);
+      }
       printf("DR4=%d   DL4=%d   DR3=%d   DL3=%d\n", DR4, DL4, DR3, DL3);
       read_gps();
 
@@ -304,5 +327,18 @@ void stright()
     x = ((gpsx - gps_x_start + 15) / 30.001) + xs;
     y = ((gpsy - gps_y_start + 15) / 30.001) + ys;
     read_gps();
+
+    // if ((gpsx_middle == gpsx && (dir == 2 || dir == 4)) || (gpsy_middle == gpsy && (dir == 1 || dir == 3)))
+    // {
+    //   printf(" CALLED AN EMERGENCY EXIT FROM STRAIGHT FOR: 'Being stuck in the wall most likely' || Reason: dir is 2-4 or 1-3 and gps in these respective conditions is not changing\n");
+    //   roll_back();
+    //   break;
+    // }
+    // else if (dir > 4 && (gpsx_middle == gpsx || gpsy_middle == gpsy))
+    // {
+    //   printf(" CALLED AN EMERGENCY EXIT FROM STRAIGHT FOR: 'Being stuck in the wall most likely' || Reason: dir is more than 4 and any of the gpses aren't changing\n");
+    //   roll_back();
+    //   break;
+    // }
   }
 }

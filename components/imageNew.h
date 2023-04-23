@@ -1,13 +1,5 @@
 WbDeviceTag cameraL, cameraR, cameraF;
-// camera 20= left   17= right
-#define RED 1
-#define GREEN 2
-#define BLUE 3
-#define PURPLE 4
-#define GRAY 5
-#define BLACK 6
-#define WHITE 7
-#define YELLOW 8
+
 #define white (red == 0xCF && green == 0xCF && blue == 0xCF)
 #define black (red == 0 && green == 0 && blue == 0)
 #define darkblue (red == 0x12 && green == 0x1E && blue == 0x20)
@@ -26,9 +18,6 @@ WbDeviceTag cameraL, cameraR, cameraF;
 int red, green, blue;
 char char_hsu = 0;
 char break_loop = 0;
-int int_blueF = 0;
-int other_colorF = 0;
-int number_of_black_pixel = 0;
 int b_recL = 0, b_recR = 0, b_recM = 0;
 int output = 0;
 int vr_black_blocks = 0, black_pixel = 0, vr_white_blocks = 0, vr_black_blockskh = 0, vr_white_blockskh = 0;
@@ -47,7 +36,6 @@ int xh, yh;
 int xh2, yh2;
 char searching_for_victim;
 char founded = 0;
-int position_of_hole = 0;
 int break_45;
 char cameraA;
 
@@ -75,8 +63,7 @@ void turn45();
 
 void send_supervisor(char type_of_victim)
 {
-  go(0, 0);
-  delay(2000);
+
   read_gps();
   WbDeviceTag data_emitter;
   data_emitter = wb_robot_get_device("emitter");
@@ -87,52 +74,185 @@ void send_supervisor(char type_of_victim)
   memcpy(&message[4], &gy, 4);
   message[8] = type_of_victim;
   // info: 11 = right | 14 = left
-  if (dir == 1)
+
+  read_gps();
+  x = ((gpsx - gps_x_start + 15) / 30.001) + xs;
+  y = ((gpsy - gps_y_start + 15) / 30.001) + ys;
+  read_gps();
+  printf("==========dir == %3d ==========    \n", dir);
+  printf("==========degree == %3d ==========    \n", degree);
+  printf("==========x == %3d      y = %3d  ==========    \n", x, y);
+  if (turn_deg == 0)
   {
-    if (cameraA == 'R')
+    if (dir == 1)
     {
-      fm[x + 2][y] = type_of_victim;
+      if (cameraA == 'R')
+      {
+        fm[x + 2][y] = type_of_victim;
+      }
+      if (cameraA == 'L')
+      {
+        fm[x - 2][y] = type_of_victim;
+      }
     }
-    if (cameraA == 'L')
+    else if (dir == 2)
     {
-      fm[x - 2][y] = type_of_victim;
+      if (cameraA == 'R')
+      {
+        fm[x][y + 2] = type_of_victim;
+      }
+      if (cameraA == 'L')
+      {
+        fm[x][y - 2] = type_of_victim;
+      }
+    }
+    else if (dir == 3)
+    {
+      if (cameraA == 'R')
+      {
+        fm[x - 2][y] = type_of_victim;
+      }
+      if (cameraA == 'L')
+      {
+        fm[x + 2][y] = type_of_victim;
+      }
+    }
+    else if (dir == 4)
+    {
+      if (cameraA == 'R')
+      {
+        fm[x][y - 2] = type_of_victim;
+      }
+      if (cameraA == 'L')
+      {
+        fm[x][y + 2] = type_of_victim;
+      }
+    }
+    //   else if (dir == 5)
+    //   {
+    //     if (cameraA == 'R')
+    //     {
+    //       fm[x + 2][y + 1] = type_of_victim;
+    //     }
+    //     if (cameraA == 'L')
+    //     {
+    //       fm[x - 1][y - 2] = type_of_victim;
+    //     }
+    //   }
+    //   else if (dir == 6)
+    //   {
+    //     if (cameraA == 'R')
+    //     {
+    //       fm[x - 1][y + 2] = type_of_victim;
+    //     }
+    //     if (cameraA == 'L')
+    //     {
+    //       fm[x + 2][y - 1] = type_of_victim;
+    //     }
+    //   }
+    //   else if (dir == 7)
+    //   {
+    //     if (cameraA == 'R')
+    //     {
+    //       fm[x - 2][y + 1] = type_of_victim;
+    //     }
+    //     if (cameraA == 'L')
+    //     {
+    //       fm[x - 1][y + 2] = type_of_victim;
+    //     }
+    //   }
+    //   else if (dir == 8)
+    //   {
+    //     if (cameraA == 'R')
+    //     {
+    //       fm[x + 1][y - 2] = type_of_victim;
+    //     }
+    //     if (cameraA == 'L')
+    //     {
+    //       fm[x - 2][y + 1] = type_of_victim;
+    //     }
+    //   }
+  }
+
+  else if (turn_deg == 90)
+  {
+    if ((dir == 1 || dir == 5) && degree <= 30)
+    {
+      fm[x - 2][y - 1] = type_of_victim;
+    }
+    else if ((dir == 2 || dir == 6) && degree <= 120)
+    {
+      fm[x + 1][y - 2] = type_of_victim;
+    }
+    else if ((dir == 3 || dir == 7) && degree <= -150)
+    {
+      fm[x + 2][y + 1] = type_of_victim;
+    }
+    else if ((dir == 4 || dir == 8) && degree <= -60)
+    {
+      fm[x - 1][y + 2] = type_of_victim;
+    }
+
+    else if ((dir == 1 || dir == 5) && degree > 30)
+    {
+      fm[x - 1][y - 2] = type_of_victim;
+    }
+    else if ((dir == 2 || dir == 6) && degree > 120)
+    {
+      fm[x + 2][y - 1] = type_of_victim;
+    }
+    else if ((dir == 3 || dir == 7) && degree > -150)
+    {
+      fm[x + 1][y + 2] = type_of_victim;
+    }
+    else if ((dir == 4 || dir == 8) && degree > -60)
+    {
+      fm[x - 2][y + 1] = type_of_victim;
     }
   }
-  if (dir == 2)
+
+  else if (turn_deg == -90)
   {
-    if (cameraA == 'R')
+    if ((dir == 1 || dir == 8) && degree >= -30)
     {
-      fm[x][y + 2] = type_of_victim;
+      fm[x + 2][y - 1] = type_of_victim;
     }
-    if (cameraA == 'L')
+    else if ((dir == 2 || dir == 5) && degree >= 60)
     {
-      fm[x][y - 2] = type_of_victim;
+      fm[x + 1][y + 2] = type_of_victim;
+    }
+    else if ((dir == 3 || dir == 6) && degree >= 150)
+    {
+      fm[x - 2][y + 1] = type_of_victim;
+    }
+    else if ((dir == 4 || dir == 7) && degree <= -120)
+    {
+      fm[x - 1][y - 2] = type_of_victim;
+    }
+
+    else if ((dir == 1 || dir == 8) && degree < -30)
+    {
+      fm[x + 1][y - 2] = type_of_victim;
+    }
+    else if ((dir == 2 || dir == 5) && degree > 60)
+    {
+      fm[x + 2][y + 1] = type_of_victim;
+    }
+    else if ((dir == 3 || dir == 6) && degree < -150)
+    {
+      fm[x - 1][y + 2] = type_of_victim;
+    }
+    else if ((dir == 4 || dir == 7) && degree > -120)
+    {
+      fm[x - 2][y - 1] = type_of_victim;
     }
   }
-  if (dir == 3)
-  {
-    if (cameraA == 'R')
-    {
-      fm[x - 2][y] = type_of_victim;
-    }
-    if (cameraA == 'L')
-    {
-      fm[x + 2][y] = type_of_victim;
-    }
-  }
-  if (dir == 4)
-  {
-    if (cameraA == 'R')
-    {
-      fm[x][y - 2] = type_of_victim;
-    }
-    if (cameraA == 'L')
-    {
-      fm[x][y + 2] = type_of_victim;
-    }
-  }
+
   printf("%s\n", message);
+  go(0, 0);
+  delay(2000);
   wb_emitter_send(data_emitter, message, 9);
+  delay(1000);
   // delay(2000);
 }
 
@@ -219,12 +339,10 @@ char fopc_type(int camera)
         if (break_loop == 1)
           break;
         printf("injured by ORGANIC PEROXIDE  \n");
-
         send_supervisor('O');
 
         vicData[x][y] = 1;
-        go(0, 0);
-        delay(2000);
+
         // set_vic_to_map(camera, 'O');
         break_45 = 1;
         break;
@@ -240,8 +358,7 @@ char fopc_type(int camera)
         send_supervisor('F');
 
         vicData[x][y] = 1;
-        go(0, 0);
-        delay(2000);
+
         // set_vic_to_map(camera, 'F');
         break_45 = 1;
         break;
@@ -277,8 +394,7 @@ char fopc_type(int camera)
       send_supervisor('C');
 
       vicData[x][y] = 1;
-      go(0, 0);
-      delay(2000);
+
       // set_vic_to_map(camera, 'C');
       break_45 = 1;
 
@@ -292,8 +408,7 @@ char fopc_type(int camera)
         send_supervisor('P');
 
         vicData[x][y] = 1;
-        go(0, 0);
-        delay(2000);
+
         // set_vic_to_map(camera, 'P');
         break_45 = 1;
         founded = 1;
@@ -469,8 +584,7 @@ char word_victim(int camera)
       send_supervisor('S');
 
       vicData[x][y] = 1;
-      go(0, 0);
-      delay(2000);
+
       // set_vic_to_map(camera, 'S');
       break_45 = 1;
     }
@@ -489,8 +603,7 @@ char word_victim(int camera)
       send_supervisor('U');
 
       vicData[x][y] = 1;
-      go(0, 0);
-      delay(2000);
+
       // set_vic_to_map(camera, 'U');
       break_45 = 1;
     }
@@ -506,8 +619,7 @@ char word_victim(int camera)
       send_supervisor('H');
 
       vicData[x][y] = 1;
-      go(0, 0);
-      delay(2000);
+
       //  set_vic_to_map(camera, 'H');
       break_45 = 1;
     }
@@ -596,14 +708,14 @@ void picture(int camera)
   }
 }
 
-int c_hole()
+int c_hole(int mode)
 {
   int answer = 0;
   // printf("==========im entering c_hole==========   \n");
   b_recL = 0;
   b_recR = 0;
   b_recM = 0;
-  position_of_hole = 0;
+
   const unsigned char *image = wb_camera_get_image(cameraF);
   int width = wb_camera_get_width(cameraF);
   for (xh = 0; xh < 64; xh++)
@@ -623,908 +735,994 @@ int c_hole()
     }
   }
   // printf("DR1=%3d DL1=%3d \n", DR1, DL1);
-
-  // TODO: exit from fastest way
-
-  if (b_recL > 0 && b_recM > 0 && b_recR > 0) // check
+  if (mode == 2)
   {
-    printf("there is a black hole in front\n");
-    if (dir == 1)
+    int b_rec45 = 0;
+    for (xh = 0; xh < 64; xh++)
     {
-      for (int iy = y - 6; iy <= y - 2; iy++)
+      red = wb_camera_image_get_red(image, width, xh, 10);
+      green = wb_camera_image_get_green(image, width, xh, 10);
+      blue = wb_camera_image_get_blue(image, width, xh, 10);
+      if (b_hole_shadow || b_hole_org || b_hole_new)
       {
-        for (int ix = x - 2; ix <= x + 2; ix++)
+        b_rec45++;
+        printf(" b_rec45=%3d  \n", b_rec45);
+        if (b_rec45 >= 40)
         {
-          if ((ix == x - 1 || ix == x + 1) && (iy == y - 3 || iy == y - 5))
+          printf("brec45 injaaaaa  dir=%3d  \n", dir);
+          if (dir == 5)
           {
-            fm[ix][iy] = 2;
+
+            for (int iy = y - 6; iy <= y - 2; iy++)
+            {
+              for (int ix = x + 2; ix <= x + 6; ix++)
+              {
+                if ((ix == x + 3 || ix == x + 5) && (iy == y - 3 || iy == y - 5))
+                {
+                  fm[ix][iy] = 2;
+                }
+                else if (fm[ix][iy] == 0 && fm[ix][iy] != 1)
+                  fm[ix][iy] = 11;
+              }
+            }
           }
-          else if (fm[ix][iy] == 0 && fm[ix][iy] != 1)
-            fm[ix][iy] = 11;
+          else if (dir == 6)
+          {
+
+            for (int iy = y + 2; iy <= y + 6; iy++)
+            {
+              for (int ix = x + 2; ix <= x + 6; ix++)
+              {
+                if ((ix == x + 3 || ix == x + 5) && (iy == y + 3 || iy == y + 5))
+                {
+                  fm[ix][iy] = 2;
+                }
+                else if (fm[ix][iy] == 0 && fm[ix][iy] != 1)
+                  fm[ix][iy] = 11;
+              }
+            }
+          }
+          else if (dir == 7)
+          {
+
+            for (int iy = y + 2; iy <= y + 6; iy++)
+            {
+              for (int ix = x - 6; ix <= x - 2; ix++)
+              {
+                if ((ix == x - 3 || ix == x - 5) && (iy == y + 3 || iy == y + 5))
+                {
+                  fm[ix][iy] = 2;
+                }
+                else if (fm[ix][iy] == 0 && fm[ix][iy] != 1)
+                  fm[ix][iy] = 11;
+              }
+            }
+          }
+          else if (dir == 8)
+          {
+            printf("hhhhhhHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHFFFFFFFFFFFFFFFRRRR");
+            for (int iy = y - 6; iy <= y - 2; iy++)
+            {
+              for (int ix = x - 6; ix <= x - 2; ix++)
+              {
+                if ((ix == x - 3 || ix == x - 5) && (iy == y - 3 || iy == y - 5))
+                {
+                  fm[ix][iy] = 2;
+                }
+                else if (fm[ix][iy] == 0 && fm[ix][iy] != 1)
+                  fm[ix][iy] = 11;
+              }
+            }
+          }
+          answer = 2;
+          break;
         }
       }
-
-      if (DF < 182 && DL0 < 182 && DR0 < 182)
-      {
-        fm[x][y - 6] = 1;
-        fm[x - 1][y - 6] = 1;
-        fm[x - 2][y - 6] = 1;
-        fm[x + 1][y - 6] = 1;
-        fm[x + 2][y - 6] = 1;
-      }
-      if (DL0 < 182 && DR0 > 182)
-      {
-        fm[x][y - 6] = 1;
-        fm[x - 1][y - 6] = 1;
-        fm[x - 2][y - 6] = 1;
-      }
-      if (DR0 < 182 && DL0 > 182)
-      {
-        fm[x][y - 6] = 1;
-        fm[x + 1][y - 6] = 1;
-        fm[x + 2][y - 6] = 1;
-      }
-
-      if (DR001 < 160 && DR102 < 160)
-      {
-        fm[x + 2][y - 2] = 1;
-        fm[x + 2][y - 3] = 1;
-        fm[x + 2][y - 4] = 1;
-        fm[x + 2][y - 5] = 1;
-        fm[x + 2][y - 6] = 1;
-      }
-      if (DR001 < 160 && DR102 > 160)
-      {
-        fm[x + 2][y - 4] = 1;
-        fm[x + 2][y - 5] = 1;
-        fm[x + 2][y - 6] = 1;
-      }
-      if (DR001 > 160 && DR102 < 160)
-      {
-        fm[x + 2][y - 2] = 1;
-        fm[x + 2][y - 3] = 1;
-        fm[x + 2][y - 4] = 1;
-      }
-
-      if (DL001 < 160 && DL102 < 160)
-      {
-        fm[x - 2][y - 2] = 1;
-        fm[x - 2][y - 3] = 1;
-        fm[x - 2][y - 4] = 1;
-        fm[x - 2][y - 5] = 1;
-        fm[x - 2][y - 6] = 1;
-      }
-      if (DL001 < 160 && DL102 > 160)
-      {
-        fm[x - 2][y - 4] = 1;
-        fm[x - 2][y - 5] = 1;
-        fm[x - 2][y - 6] = 1;
-      }
-      if (DL001 > 160 && DL102 < 160)
-      {
-        fm[x - 2][y - 2] = 1;
-        fm[x - 2][y - 3] = 1;
-        fm[x - 2][y - 4] = 1;
-      }
     }
-    else if (dir == 2)
-    {
-      for (int iy = y - 2; iy <= y + 2; iy++)
-      {
-        for (int ix = x + 2; ix <= x + 6; ix++)
-        {
-          if ((ix == x + 3 || ix == x + 5) && (iy == y - 1 || iy == y + 1))
-          {
-            fm[ix][iy] = 2;
-          }
-          else if (fm[ix][iy] == 0 && fm[ix][iy] != 1)
-            fm[ix][iy] = 11;
-        }
-      }
-
-      if (DF < 182 && DL0 < 182 && DR0 < 182)
-      {
-        fm[x + 6][y] = 1;
-        fm[x + 6][y - 1] = 1;
-        fm[x + 6][y - 2] = 1;
-        fm[x + 6][y + 1] = 1;
-        fm[x + 6][y + 2] = 1;
-      }
-      if (DL0 < 182 && DR0 > 182)
-      {
-        fm[x + 6][y] = 1;
-        fm[x + 6][y - 1] = 1;
-        fm[x + 6][y - 2] = 1;
-      }
-      if (DR0 < 182 && DL0 > 182)
-      {
-        fm[x + 6][y] = 1;
-        fm[x + 6][y + 1] = 1;
-        fm[x + 6][y + 2] = 1;
-      }
-
-      if (DR001 < 160 && DR102 < 160)
-      {
-        fm[x + 2][y + 2] = 1;
-        fm[x + 3][y + 2] = 1;
-        fm[x + 4][y + 2] = 1;
-        fm[x + 5][y + 2] = 1;
-        fm[x + 6][y + 2] = 1;
-      }
-      if (DR001 < 160 && DR102 > 160)
-      {
-        fm[x + 4][y + 2] = 1;
-        fm[x + 5][y + 2] = 1;
-        fm[x + 6][y + 2] = 1;
-      }
-      if (DR001 > 160 && DR102 < 160)
-      {
-        fm[x + 2][y + 2] = 1;
-        fm[x + 3][y + 2] = 1;
-        fm[x + 4][y + 2] = 1;
-      }
-
-      if (DL001 < 160 && DL102 < 160)
-      {
-        fm[x + 2][y - 2] = 1;
-        fm[x + 3][y - 2] = 1;
-        fm[x + 4][y - 2] = 1;
-        fm[x + 5][y - 2] = 1;
-        fm[x + 6][y - 2] = 1;
-      }
-      if (DL001 < 160 && DL102 > 160)
-      {
-        fm[x + 4][y - 2] = 1;
-        fm[x + 5][y - 2] = 1;
-        fm[x + 6][y - 2] = 1;
-      }
-      if (DL001 > 160 && DL102 < 160)
-      {
-        fm[x + 2][y - 2] = 1;
-        fm[x + 3][y - 2] = 1;
-        fm[x + 4][y - 2] = 1;
-      }
-    }
-    else if (dir == 3)
-    {
-      for (int iy = y + 2; iy <= y + 6; iy++)
-      {
-        for (int ix = x - 2; ix <= x + 2; ix++)
-        {
-          if ((ix == x + 1 || ix == x - 1) && (iy == y + 3 || iy == y + 5))
-          {
-            fm[ix][iy] = 2;
-          }
-          else if (fm[ix][iy] == 0 && fm[ix][iy] != 1)
-            fm[ix][iy] = 11;
-        }
-      }
-
-      if (DF < 182 && DL0 < 182 && DR0 < 182)
-      {
-        fm[x][y + 6] = 1;
-        fm[x - 1][y + 6] = 1;
-        fm[x - 2][y + 6] = 1;
-        fm[x + 1][y + 6] = 1;
-        fm[x + 2][y + 6] = 1;
-      }
-      if (DL0 < 182 && DR0 > 182)
-      {
-        fm[x][y + 6] = 1;
-        fm[x + 1][y + 6] = 1;
-        fm[x + 2][y + 6] = 1;
-      }
-      if (DR0 < 182 && DL0 > 182)
-      {
-        fm[x][y + 6] = 1;
-        fm[x - 1][y + 6] = 1;
-        fm[x - 2][y + 6] = 1;
-      }
-
-      if (DR001 < 160 && DR102 < 160)
-      {
-        fm[x - 2][y + 2] = 1;
-        fm[x - 2][y + 3] = 1;
-        fm[x - 2][y + 4] = 1;
-        fm[x - 2][y + 5] = 1;
-        fm[x - 2][y + 6] = 1;
-      }
-      if (DR001 < 160 && DR102 > 160)
-      {
-        fm[x - 2][y + 4] = 1;
-        fm[x - 2][y + 5] = 1;
-        fm[x - 2][y + 6] = 1;
-      }
-      if (DR001 > 160 && DR102 < 160)
-      {
-        fm[x - 2][y + 2] = 1;
-        fm[x - 2][y + 3] = 1;
-        fm[x - 2][y + 4] = 1;
-      }
-
-      if (DL001 < 160 && DL102 < 160)
-      {
-        fm[x + 2][y + 2] = 1;
-        fm[x + 2][y + 3] = 1;
-        fm[x + 2][y + 4] = 1;
-        fm[x + 2][y + 5] = 1;
-        fm[x + 2][y + 6] = 1;
-      }
-      if (DL001 < 160 && DL102 > 160)
-      {
-        fm[x + 2][y + 4] = 1;
-        fm[x + 2][y + 5] = 1;
-        fm[x + 2][y + 6] = 1;
-      }
-      if (DL001 > 160 && DL102 < 160)
-      {
-        fm[x + 2][y + 2] = 1;
-        fm[x + 2][y + 3] = 1;
-        fm[x + 2][y + 4] = 1;
-      }
-    }
-    else if (dir == 4)
-    {
-      for (int iy = y - 2; iy <= y + 2; iy++)
-      {
-        for (int ix = x - 6; ix <= x - 2; ix++)
-        {
-          if ((ix == x - 3 || ix == x - 5) && (iy == y - 1 || iy == y + 1))
-          {
-            fm[ix][iy] = 2;
-          }
-          else if (fm[ix][iy] == 0 && fm[ix][iy] != 1)
-            fm[ix][iy] = 11;
-        }
-      }
-
-      if (DF < 182 && DL0 < 182 && DR0 < 182)
-      {
-        fm[x - 6][y] = 1;
-        fm[x - 6][y - 1] = 1;
-        fm[x - 6][y - 2] = 1;
-        fm[x - 6][y + 1] = 1;
-        fm[x - 6][y + 2] = 1;
-      }
-      if (DL0 < 182 && DR0 > 182)
-      {
-        fm[x - 6][y] = 1;
-        fm[x - 6][y + 1] = 1;
-        fm[x - 6][y + 2] = 1;
-      }
-      if (DR0 < 182 && DL0 > 182)
-      {
-        fm[x - 6][y] = 1;
-        fm[x - 6][y - 1] = 1;
-        fm[x - 6][y - 2] = 1;
-      }
-
-      if (DR001 < 160 && DR102 < 160)
-      {
-        fm[x - 2][y - 2] = 1;
-        fm[x - 3][y - 2] = 1;
-        fm[x - 4][y - 2] = 1;
-        fm[x - 5][y - 2] = 1;
-        fm[x - 6][y - 2] = 1;
-      }
-      if (DR001 < 160 && DR102 > 160)
-      {
-        fm[x - 4][y - 2] = 1;
-        fm[x - 5][y - 2] = 1;
-        fm[x - 6][y - 2] = 1;
-      }
-      if (DR001 > 160 && DR102 < 160)
-      {
-        fm[x - 2][y - 2] = 1;
-        fm[x - 3][y - 2] = 1;
-        fm[x - 4][y - 2] = 1;
-      }
-
-      if (DL001 < 160 && DL102 < 160)
-      {
-        fm[x - 2][y + 2] = 1;
-        fm[x - 3][y + 2] = 1;
-        fm[x - 4][y + 2] = 1;
-        fm[x - 5][y + 2] = 1;
-        fm[x - 6][y + 2] = 1;
-      }
-      if (DL001 < 160 && DL102 > 160)
-      {
-        fm[x - 4][y + 2] = 1;
-        fm[x - 5][y + 2] = 1;
-        fm[x - 6][y + 2] = 1;
-      }
-      if (DL001 > 160 && DL102 < 160)
-      {
-        fm[x - 2][y + 2] = 1;
-        fm[x - 3][y + 2] = 1;
-        fm[x - 4][y + 2] = 1;
-      }
-    }
-    answer = 1;
   }
-  else if (b_recL > 0 && b_recM >= 0 && b_recR == 0) // check
+
+  if (mode == 1 && x % 2 == 0 && y % 2 == 0)
   {
-    printf("DL102=%3d   DL203=%3d   DR102=%3d   DR203=%3d \n", DL102, DL203, DR102, DR203);
-    printf("there is a black hole in left side\n");
-    if (dir == 1)
+    if (b_recL > 0 && b_recM > 0 && b_recR > 0) // check
     {
-      for (int iy = y - 6; iy <= y - 2; iy++)
+      printf("there is a black hole in front\n");
+      if (dir == 1)
       {
-        for (int ix = x - 4; ix <= x; ix++)
+        for (int iy = y - 6; iy <= y - 2; iy++)
         {
-          if ((ix == x - 1 || ix == x - 3) && (iy == y - 3 || iy == y - 5))
+          for (int ix = x - 2; ix <= x + 2; ix++)
           {
-            fm[ix][iy] = 2;
+            if ((ix == x - 1 || ix == x + 1) && (iy == y - 3 || iy == y - 5))
+            {
+              fm[ix][iy] = 2;
+            }
+            else if (fm[ix][iy] == 0 && fm[ix][iy] != 1)
+              fm[ix][iy] = 11;
           }
-          else if (fm[ix][iy] == 0 && fm[ix][iy] != 1)
-            fm[ix][iy] = 11;
+        }
+
+        if (DF < 182 && DL0 < 182 && DR0 < 182)
+        {
+          fm[x][y - 6] = 1;
+          fm[x - 1][y - 6] = 1;
+          fm[x - 2][y - 6] = 1;
+          fm[x + 1][y - 6] = 1;
+          fm[x + 2][y - 6] = 1;
+        }
+        if (DL0 < 182 && DR0 > 182)
+        {
+          fm[x][y - 6] = 1;
+          fm[x - 1][y - 6] = 1;
+          fm[x - 2][y - 6] = 1;
+        }
+        if (DR0 < 182 && DL0 > 182)
+        {
+          fm[x][y - 6] = 1;
+          fm[x + 1][y - 6] = 1;
+          fm[x + 2][y - 6] = 1;
+        }
+
+        if (DR001 < 160 && DR102 < 160)
+        {
+          fm[x + 2][y - 2] = 1;
+          fm[x + 2][y - 3] = 1;
+          fm[x + 2][y - 4] = 1;
+          fm[x + 2][y - 5] = 1;
+          fm[x + 2][y - 6] = 1;
+        }
+        if (DR001 < 160 && DR102 > 160)
+        {
+          fm[x + 2][y - 4] = 1;
+          fm[x + 2][y - 5] = 1;
+          fm[x + 2][y - 6] = 1;
+        }
+        if (DR001 > 160 && DR102 < 160)
+        {
+          fm[x + 2][y - 2] = 1;
+          fm[x + 2][y - 3] = 1;
+          fm[x + 2][y - 4] = 1;
+        }
+
+        if (DL001 < 160 && DL102 < 160)
+        {
+          fm[x - 2][y - 2] = 1;
+          fm[x - 2][y - 3] = 1;
+          fm[x - 2][y - 4] = 1;
+          fm[x - 2][y - 5] = 1;
+          fm[x - 2][y - 6] = 1;
+        }
+        if (DL001 < 160 && DL102 > 160)
+        {
+          fm[x - 2][y - 4] = 1;
+          fm[x - 2][y - 5] = 1;
+          fm[x - 2][y - 6] = 1;
+        }
+        if (DL001 > 160 && DL102 < 160)
+        {
+          fm[x - 2][y - 2] = 1;
+          fm[x - 2][y - 3] = 1;
+          fm[x - 2][y - 4] = 1;
         }
       }
-      if (DF < 190 && DL0 < 190 && DL1 < 190)
+      else if (dir == 2)
       {
-        fm[x][y - 6] = 1;
-        fm[x - 1][y - 6] = 1;
-        fm[x - 2][y - 6] = 1;
-        fm[x - 3][y - 6] = 1;
-        fm[x - 4][y - 6] = 1;
-      }
-      if (DL0 < 190 && DL1 > 190)
-      {
-        fm[x][y - 6] = 1;
-        fm[x - 1][y - 6] = 1;
-        fm[x - 2][y - 6] = 1;
-      }
-      if (DL1 < 190 && DL0 > 190)
-      {
-        fm[x - 2][y - 6] = 1;
-        fm[x - 3][y - 6] = 1;
-        fm[x - 4][y - 6] = 1;
-      }
-
-      if (DL102 < 182 && DL203 < 182)
-      {
-        fm[x - 4][y - 2] = 1;
-        fm[x - 4][y - 3] = 1;
-        fm[x - 4][y - 4] = 1;
-        fm[x - 4][y - 5] = 1;
-        fm[x - 4][y - 6] = 1;
-      }
-      if (DL102 < 182 && DL203 > 182)
-      {
-        fm[x - 4][y - 4] = 1;
-        fm[x - 4][y - 5] = 1;
-        fm[x - 4][y - 6] = 1;
-      }
-      if (DL102 > 182 && DL203 < 182)
-      {
-        fm[x - 4][y - 2] = 1;
-        fm[x - 4][y - 3] = 1;
-        fm[x - 4][y - 4] = 1;
-      }
-    }
-    else if (dir == 2)
-    {
-      for (int iy = y - 4; iy <= y; iy++)
-      {
-        for (int ix = x + 2; ix <= x + 6; ix++)
+        for (int iy = y - 2; iy <= y + 2; iy++)
         {
-          if ((ix == x + 3 || ix == x + 5) && (iy == y - 1 || iy == y - 3))
+          for (int ix = x + 2; ix <= x + 6; ix++)
           {
-            fm[ix][iy] = 2;
+            if ((ix == x + 3 || ix == x + 5) && (iy == y - 1 || iy == y + 1))
+            {
+              fm[ix][iy] = 2;
+            }
+            else if (fm[ix][iy] == 0 && fm[ix][iy] != 1)
+              fm[ix][iy] = 11;
           }
-          else if (fm[ix][iy] == 0 && fm[ix][iy] != 1)
-            fm[ix][iy] = 11;
+        }
+
+        if (DF < 182 && DL0 < 182 && DR0 < 182)
+        {
+          fm[x + 6][y] = 1;
+          fm[x + 6][y - 1] = 1;
+          fm[x + 6][y - 2] = 1;
+          fm[x + 6][y + 1] = 1;
+          fm[x + 6][y + 2] = 1;
+        }
+        if (DL0 < 182 && DR0 > 182)
+        {
+          fm[x + 6][y] = 1;
+          fm[x + 6][y - 1] = 1;
+          fm[x + 6][y - 2] = 1;
+        }
+        if (DR0 < 182 && DL0 > 182)
+        {
+          fm[x + 6][y] = 1;
+          fm[x + 6][y + 1] = 1;
+          fm[x + 6][y + 2] = 1;
+        }
+
+        if (DR001 < 160 && DR102 < 160)
+        {
+          fm[x + 2][y + 2] = 1;
+          fm[x + 3][y + 2] = 1;
+          fm[x + 4][y + 2] = 1;
+          fm[x + 5][y + 2] = 1;
+          fm[x + 6][y + 2] = 1;
+        }
+        if (DR001 < 160 && DR102 > 160)
+        {
+          fm[x + 4][y + 2] = 1;
+          fm[x + 5][y + 2] = 1;
+          fm[x + 6][y + 2] = 1;
+        }
+        if (DR001 > 160 && DR102 < 160)
+        {
+          fm[x + 2][y + 2] = 1;
+          fm[x + 3][y + 2] = 1;
+          fm[x + 4][y + 2] = 1;
+        }
+
+        if (DL001 < 160 && DL102 < 160)
+        {
+          fm[x + 2][y - 2] = 1;
+          fm[x + 3][y - 2] = 1;
+          fm[x + 4][y - 2] = 1;
+          fm[x + 5][y - 2] = 1;
+          fm[x + 6][y - 2] = 1;
+        }
+        if (DL001 < 160 && DL102 > 160)
+        {
+          fm[x + 4][y - 2] = 1;
+          fm[x + 5][y - 2] = 1;
+          fm[x + 6][y - 2] = 1;
+        }
+        if (DL001 > 160 && DL102 < 160)
+        {
+          fm[x + 2][y - 2] = 1;
+          fm[x + 3][y - 2] = 1;
+          fm[x + 4][y - 2] = 1;
         }
       }
-      if (DF < 190 && DL0 < 190 && DL1 < 190)
+      else if (dir == 3)
       {
-        fm[x + 6][y] = 1;
-        fm[x + 6][y - 1] = 1;
-        fm[x + 6][y - 2] = 1;
-        fm[x + 6][y - 3] = 1;
-        fm[x + 6][y - 4] = 1;
-      }
-      if (DL0 < 190 && DL1 > 190)
-      {
-        fm[x + 6][y] = 1;
-        fm[x + 6][y - 1] = 1;
-        fm[x + 6][y - 2] = 1;
-      }
-      if (DL1 < 190 && DL0 > 190)
-      {
-        fm[x + 6][y - 2] = 1;
-        fm[x + 6][y - 3] = 1;
-        fm[x + 6][y - 4] = 1;
-      }
-
-      if (DL102 < 182 && DL203 < 182)
-      {
-        fm[x + 2][y - 4] = 1;
-        fm[x + 3][y - 4] = 1;
-        fm[x + 4][y - 4] = 1;
-        fm[x + 5][y - 4] = 1;
-        fm[x + 6][y - 4] = 1;
-      }
-      if (DL102 < 182 && DL203 > 182)
-      {
-        fm[x + 4][y - 4] = 1;
-        fm[x + 5][y - 4] = 1;
-        fm[x + 6][y - 4] = 1;
-      }
-      if (DL102 > 182 && DL203 < 182)
-      {
-        fm[x + 2][y - 4] = 1;
-        fm[x + 3][y - 4] = 1;
-        fm[x + 4][y - 4] = 1;
-      }
-    }
-    else if (dir == 3)
-    {
-      for (int iy = y + 2; iy <= y + 6; iy++)
-      {
-        for (int ix = x; ix <= x + 4; ix++)
+        for (int iy = y + 2; iy <= y + 6; iy++)
         {
-          if ((ix == x + 1 || ix == x + 3) && (iy == y + 3 || iy == y + 5))
+          for (int ix = x - 2; ix <= x + 2; ix++)
           {
-            fm[ix][iy] = 2;
+            if ((ix == x + 1 || ix == x - 1) && (iy == y + 3 || iy == y + 5))
+            {
+              fm[ix][iy] = 2;
+            }
+            else if (fm[ix][iy] == 0 && fm[ix][iy] != 1)
+              fm[ix][iy] = 11;
           }
-          else if (fm[ix][iy] == 0 && fm[ix][iy] != 1)
-            fm[ix][iy] = 11;
+        }
+
+        if (DF < 182 && DL0 < 182 && DR0 < 182)
+        {
+          fm[x][y + 6] = 1;
+          fm[x - 1][y + 6] = 1;
+          fm[x - 2][y + 6] = 1;
+          fm[x + 1][y + 6] = 1;
+          fm[x + 2][y + 6] = 1;
+        }
+        if (DL0 < 182 && DR0 > 182)
+        {
+          fm[x][y + 6] = 1;
+          fm[x + 1][y + 6] = 1;
+          fm[x + 2][y + 6] = 1;
+        }
+        if (DR0 < 182 && DL0 > 182)
+        {
+          fm[x][y + 6] = 1;
+          fm[x - 1][y + 6] = 1;
+          fm[x - 2][y + 6] = 1;
+        }
+
+        if (DR001 < 160 && DR102 < 160)
+        {
+          fm[x - 2][y + 2] = 1;
+          fm[x - 2][y + 3] = 1;
+          fm[x - 2][y + 4] = 1;
+          fm[x - 2][y + 5] = 1;
+          fm[x - 2][y + 6] = 1;
+        }
+        if (DR001 < 160 && DR102 > 160)
+        {
+          fm[x - 2][y + 4] = 1;
+          fm[x - 2][y + 5] = 1;
+          fm[x - 2][y + 6] = 1;
+        }
+        if (DR001 > 160 && DR102 < 160)
+        {
+          fm[x - 2][y + 2] = 1;
+          fm[x - 2][y + 3] = 1;
+          fm[x - 2][y + 4] = 1;
+        }
+
+        if (DL001 < 160 && DL102 < 160)
+        {
+          fm[x + 2][y + 2] = 1;
+          fm[x + 2][y + 3] = 1;
+          fm[x + 2][y + 4] = 1;
+          fm[x + 2][y + 5] = 1;
+          fm[x + 2][y + 6] = 1;
+        }
+        if (DL001 < 160 && DL102 > 160)
+        {
+          fm[x + 2][y + 4] = 1;
+          fm[x + 2][y + 5] = 1;
+          fm[x + 2][y + 6] = 1;
+        }
+        if (DL001 > 160 && DL102 < 160)
+        {
+          fm[x + 2][y + 2] = 1;
+          fm[x + 2][y + 3] = 1;
+          fm[x + 2][y + 4] = 1;
         }
       }
-      if (DF < 190 && DL0 < 190 && DL1 < 190)
+      else if (dir == 4)
       {
-        fm[x][y + 6] = 1;
-        fm[x + 1][y + 6] = 1;
-        fm[x + 2][y + 6] = 1;
-        fm[x + 3][y + 6] = 1;
-        fm[x + 4][y + 6] = 1;
-      }
-      if (DL0 < 190 && DL1 > 190)
-      {
-        fm[x][y + 6] = 1;
-        fm[x + 1][y + 6] = 1;
-        fm[x + 2][y + 6] = 1;
-      }
-      if (DL1 < 190 && DL0 > 190)
-      {
-        fm[x + 2][y + 6] = 1;
-        fm[x + 3][y + 6] = 1;
-        fm[x + 4][y + 6] = 1;
-      }
-
-      if (DL102 < 182 && DL203 < 182)
-      {
-        fm[x + 4][y + 2] = 1;
-        fm[x + 4][y + 3] = 1;
-        fm[x + 4][y + 4] = 1;
-        fm[x + 4][y + 5] = 1;
-        fm[x + 4][y + 6] = 1;
-      }
-      if (DL102 < 182 && DL203 > 182)
-      {
-        fm[x + 4][y + 4] = 1;
-        fm[x + 4][y + 5] = 1;
-        fm[x + 4][y + 6] = 1;
-      }
-      if (DL102 > 182 && DL203 < 182)
-      {
-        fm[x + 4][y + 2] = 1;
-        fm[x + 4][y + 3] = 1;
-        fm[x + 4][y + 4] = 1;
-      }
-    }
-    else if (dir == 4)
-    {
-      for (int iy = y; iy <= y + 4; iy++)
-      {
-        for (int ix = x - 6; ix <= x - 2; ix++)
+        for (int iy = y - 2; iy <= y + 2; iy++)
         {
-          if ((ix == x - 3 || ix == x - 5) && (iy == y + 1 || iy == y + 3))
+          for (int ix = x - 6; ix <= x - 2; ix++)
           {
-            fm[ix][iy] = 2;
+            if ((ix == x - 3 || ix == x - 5) && (iy == y - 1 || iy == y + 1))
+            {
+              fm[ix][iy] = 2;
+            }
+            else if (fm[ix][iy] == 0 && fm[ix][iy] != 1)
+              fm[ix][iy] = 11;
           }
-          else if (fm[ix][iy] == 0 && fm[ix][iy] != 1)
-            fm[ix][iy] = 11;
+        }
+
+        if (DF < 182 && DL0 < 182 && DR0 < 182)
+        {
+          fm[x - 6][y] = 1;
+          fm[x - 6][y - 1] = 1;
+          fm[x - 6][y - 2] = 1;
+          fm[x - 6][y + 1] = 1;
+          fm[x - 6][y + 2] = 1;
+        }
+        if (DL0 < 182 && DR0 > 182)
+        {
+          fm[x - 6][y] = 1;
+          fm[x - 6][y + 1] = 1;
+          fm[x - 6][y + 2] = 1;
+        }
+        if (DR0 < 182 && DL0 > 182)
+        {
+          fm[x - 6][y] = 1;
+          fm[x - 6][y - 1] = 1;
+          fm[x - 6][y - 2] = 1;
+        }
+
+        if (DR001 < 160 && DR102 < 160)
+        {
+          fm[x - 2][y - 2] = 1;
+          fm[x - 3][y - 2] = 1;
+          fm[x - 4][y - 2] = 1;
+          fm[x - 5][y - 2] = 1;
+          fm[x - 6][y - 2] = 1;
+        }
+        if (DR001 < 160 && DR102 > 160)
+        {
+          fm[x - 4][y - 2] = 1;
+          fm[x - 5][y - 2] = 1;
+          fm[x - 6][y - 2] = 1;
+        }
+        if (DR001 > 160 && DR102 < 160)
+        {
+          fm[x - 2][y - 2] = 1;
+          fm[x - 3][y - 2] = 1;
+          fm[x - 4][y - 2] = 1;
+        }
+
+        if (DL001 < 160 && DL102 < 160)
+        {
+          fm[x - 2][y + 2] = 1;
+          fm[x - 3][y + 2] = 1;
+          fm[x - 4][y + 2] = 1;
+          fm[x - 5][y + 2] = 1;
+          fm[x - 6][y + 2] = 1;
+        }
+        if (DL001 < 160 && DL102 > 160)
+        {
+          fm[x - 4][y + 2] = 1;
+          fm[x - 5][y + 2] = 1;
+          fm[x - 6][y + 2] = 1;
+        }
+        if (DL001 > 160 && DL102 < 160)
+        {
+          fm[x - 2][y + 2] = 1;
+          fm[x - 3][y + 2] = 1;
+          fm[x - 4][y + 2] = 1;
         }
       }
-      if (DF < 190 && DL0 < 190 && DL1 < 190)
-      {
-        fm[x - 6][y] = 1;
-        fm[x - 6][y + 1] = 1;
-        fm[x - 6][y + 2] = 1;
-        fm[x - 6][y + 3] = 1;
-        fm[x - 6][y + 4] = 1;
-      }
-      if (DL0 < 190 && DL1 > 190)
-      {
-        fm[x - 6][y] = 1;
-        fm[x - 6][y + 1] = 1;
-        fm[x - 6][y + 2] = 1;
-      }
-      if (DL1 < 190 && DL0 > 190)
-      {
-        fm[x - 6][y + 2] = 1;
-        fm[x - 6][y + 3] = 1;
-        fm[x - 6][y + 4] = 1;
-      }
-
-      if (DL102 < 182 && DL203 < 182)
-      {
-        fm[x - 2][y + 4] = 1;
-        fm[x - 3][y + 4] = 1;
-        fm[x - 4][y + 4] = 1;
-        fm[x - 5][y + 4] = 1;
-        fm[x - 6][y + 4] = 1;
-      }
-      if (DL102 < 182 && DL203 > 182)
-      {
-        fm[x - 4][y + 4] = 1;
-        fm[x - 5][y + 4] = 1;
-        fm[x - 6][y + 4] = 1;
-      }
-      if (DL102 > 182 && DL203 < 182)
-      {
-        fm[x - 2][y + 4] = 1;
-        fm[x - 3][y + 4] = 1;
-        fm[x - 4][y + 4] = 1;
-      }
+      answer = 1;
     }
-    answer = 1;
-  }
-  else if (b_recL == 0 && b_recM >= 0 && b_recR > 0) // check
-  {
-    printf("there is a black hole in right side\n");
-    printf("DL102=%3d   DL203=%3d   DR102=%3d   DR203=%3d \n", DL102, DL203, DR102, DR203);
-    if (dir == 1)
+    else if (b_recL > 0 && b_recM >= 0 && b_recR == 0) // check
     {
-      for (int iy = y - 6; iy <= y - 2; iy++)
+      printf("DL102=%3d   DL203=%3d   DR102=%3d   DR203=%3d \n", DL102, DL203, DR102, DR203);
+      printf("there is a black hole in left side\n");
+      if (dir == 1)
       {
-        for (int ix = x; ix <= x + 4; ix++)
+        for (int iy = y - 6; iy <= y - 2; iy++)
         {
-          if ((ix == x + 1 || ix == x + 3) && (iy == y - 3 || iy == y - 5))
+          for (int ix = x - 4; ix <= x; ix++)
           {
-            fm[ix][iy] = 2;
+            if ((ix == x - 1 || ix == x - 3) && (iy == y - 3 || iy == y - 5))
+            {
+              fm[ix][iy] = 2;
+            }
+            else if (fm[ix][iy] == 0 && fm[ix][iy] != 1)
+              fm[ix][iy] = 11;
           }
-          else if (fm[ix][iy] == 0 && fm[ix][iy] != 1)
-            fm[ix][iy] = 11;
+        }
+        if (DF < 190 && DL0 < 190 && DL1 < 190)
+        {
+          fm[x][y - 6] = 1;
+          fm[x - 1][y - 6] = 1;
+          fm[x - 2][y - 6] = 1;
+          fm[x - 3][y - 6] = 1;
+          fm[x - 4][y - 6] = 1;
+        }
+        if (DL0 < 190 && DL1 > 190)
+        {
+          fm[x][y - 6] = 1;
+          fm[x - 1][y - 6] = 1;
+          fm[x - 2][y - 6] = 1;
+        }
+        if (DL1 < 190 && DL0 > 190)
+        {
+          fm[x - 2][y - 6] = 1;
+          fm[x - 3][y - 6] = 1;
+          fm[x - 4][y - 6] = 1;
+        }
+
+        if (DL102 < 182 && DL203 < 182)
+        {
+          fm[x - 4][y - 2] = 1;
+          fm[x - 4][y - 3] = 1;
+          fm[x - 4][y - 4] = 1;
+          fm[x - 4][y - 5] = 1;
+          fm[x - 4][y - 6] = 1;
+        }
+        if (DL102 < 182 && DL203 > 182)
+        {
+          fm[x - 4][y - 4] = 1;
+          fm[x - 4][y - 5] = 1;
+          fm[x - 4][y - 6] = 1;
+        }
+        if (DL102 > 182 && DL203 < 182)
+        {
+          fm[x - 4][y - 2] = 1;
+          fm[x - 4][y - 3] = 1;
+          fm[x - 4][y - 4] = 1;
         }
       }
-      if (DF < 190 && DR0 < 190 && DR1 < 190)
+      else if (dir == 2)
       {
-        fm[x][y - 6] = 1;
-        fm[x + 1][y - 6] = 1;
-        fm[x + 2][y - 6] = 1;
-        fm[x + 3][y - 6] = 1;
-        fm[x + 4][y - 6] = 1;
-      }
-      if (DR0 < 190 && DR1 > 190)
-      {
-        fm[x][y - 6] = 1;
-        fm[x + 1][y - 6] = 1;
-        fm[x + 2][y - 6] = 1;
-      }
-      if (DR1 < 190 && DR0 > 190)
-      {
-        fm[x + 2][y - 6] = 1;
-        fm[x + 3][y - 6] = 1;
-        fm[x + 4][y - 6] = 1;
-      }
-
-      if (DR102 < 182 && DR203 < 182)
-      {
-        fm[x + 4][y - 2] = 1;
-        fm[x + 4][y - 3] = 1;
-        fm[x + 4][y - 4] = 1;
-        fm[x + 4][y - 5] = 1;
-        fm[x + 4][y - 6] = 1;
-      }
-      if (DR102 < 182 && DR203 > 182)
-      {
-        fm[x + 4][y - 4] = 1;
-        fm[x + 4][y - 5] = 1;
-        fm[x + 4][y - 6] = 1;
-      }
-      if (DR102 > 182 && DR203 < 182)
-      {
-        fm[x + 4][y - 2] = 1;
-        fm[x + 4][y - 3] = 1;
-        fm[x + 4][y - 4] = 1;
-      }
-    }
-    else if (dir == 2)
-    {
-      for (int iy = y; iy <= y + 4; iy++)
-      {
-        for (int ix = x + 2; ix <= x + 6; ix++)
+        for (int iy = y - 4; iy <= y; iy++)
         {
-          if ((ix == x + 3 || ix == x + 5) && (iy == y + 1 || iy == y + 3))
+          for (int ix = x + 2; ix <= x + 6; ix++)
           {
-            fm[ix][iy] = 2;
+            if ((ix == x + 3 || ix == x + 5) && (iy == y - 1 || iy == y - 3))
+            {
+              fm[ix][iy] = 2;
+            }
+            else if (fm[ix][iy] == 0 && fm[ix][iy] != 1)
+              fm[ix][iy] = 11;
           }
-          else if (fm[ix][iy] == 0 && fm[ix][iy] != 1)
-            fm[ix][iy] = 11;
+        }
+        if (DF < 190 && DL0 < 190 && DL1 < 190)
+        {
+          fm[x + 6][y] = 1;
+          fm[x + 6][y - 1] = 1;
+          fm[x + 6][y - 2] = 1;
+          fm[x + 6][y - 3] = 1;
+          fm[x + 6][y - 4] = 1;
+        }
+        if (DL0 < 190 && DL1 > 190)
+        {
+          fm[x + 6][y] = 1;
+          fm[x + 6][y - 1] = 1;
+          fm[x + 6][y - 2] = 1;
+        }
+        if (DL1 < 190 && DL0 > 190)
+        {
+          fm[x + 6][y - 2] = 1;
+          fm[x + 6][y - 3] = 1;
+          fm[x + 6][y - 4] = 1;
+        }
+
+        if (DL102 < 182 && DL203 < 182)
+        {
+          fm[x + 2][y - 4] = 1;
+          fm[x + 3][y - 4] = 1;
+          fm[x + 4][y - 4] = 1;
+          fm[x + 5][y - 4] = 1;
+          fm[x + 6][y - 4] = 1;
+        }
+        if (DL102 < 182 && DL203 > 182)
+        {
+          fm[x + 4][y - 4] = 1;
+          fm[x + 5][y - 4] = 1;
+          fm[x + 6][y - 4] = 1;
+        }
+        if (DL102 > 182 && DL203 < 182)
+        {
+          fm[x + 2][y - 4] = 1;
+          fm[x + 3][y - 4] = 1;
+          fm[x + 4][y - 4] = 1;
         }
       }
-
-      if (DF < 190 && DR0 < 190 && DR1 < 190)
+      else if (dir == 3)
       {
-        fm[x + 6][y] = 1;
-        fm[x + 6][y + 1] = 1;
-        fm[x + 6][y + 2] = 1;
-        fm[x + 6][y + 3] = 1;
-        fm[x + 6][y + 4] = 1;
-      }
-      if (DR0 < 190 && DR1 > 190)
-      {
-        fm[x + 6][y] = 1;
-        fm[x + 6][y + 1] = 1;
-        fm[x + 6][y + 2] = 1;
-      }
-      if (DR1 < 190 && DR0 > 190)
-      {
-        fm[x + 6][y + 2] = 1;
-        fm[x + 6][y + 3] = 1;
-        fm[x + 6][y + 4] = 1;
-      }
-
-      if (DR102 < 182 && DR203 < 182)
-      {
-        fm[x + 2][y + 4] = 1;
-        fm[x + 3][y + 4] = 1;
-        fm[x + 4][y + 4] = 1;
-        fm[x + 5][y + 4] = 1;
-        fm[x + 6][y + 4] = 1;
-      }
-      if (DR102 < 182 && DR203 > 182)
-      {
-        fm[x + 4][y + 4] = 1;
-        fm[x + 5][y + 4] = 1;
-        fm[x + 6][y + 4] = 1;
-      }
-      if (DR102 > 182 && DR203 < 182)
-      {
-        fm[x + 2][y + 4] = 1;
-        fm[x + 3][y + 4] = 1;
-        fm[x + 4][y + 4] = 1;
-      }
-    }
-    else if (dir == 3)
-    {
-      for (int iy = y + 2; iy <= y + 6; iy++)
-      {
-        for (int ix = x - 4; ix <= x; ix++)
+        for (int iy = y + 2; iy <= y + 6; iy++)
         {
-          if ((ix == x - 3 || ix == x - 1) && (iy == y + 3 || iy == y + 5))
+          for (int ix = x; ix <= x + 4; ix++)
           {
-            fm[ix][iy] = 2;
+            if ((ix == x + 1 || ix == x + 3) && (iy == y + 3 || iy == y + 5))
+            {
+              fm[ix][iy] = 2;
+            }
+            else if (fm[ix][iy] == 0 && fm[ix][iy] != 1)
+              fm[ix][iy] = 11;
           }
-          else if (fm[ix][iy] == 0 && fm[ix][iy] != 1)
-            fm[ix][iy] = 11;
+        }
+        if (DF < 190 && DL0 < 190 && DL1 < 190)
+        {
+          fm[x][y + 6] = 1;
+          fm[x + 1][y + 6] = 1;
+          fm[x + 2][y + 6] = 1;
+          fm[x + 3][y + 6] = 1;
+          fm[x + 4][y + 6] = 1;
+        }
+        if (DL0 < 190 && DL1 > 190)
+        {
+          fm[x][y + 6] = 1;
+          fm[x + 1][y + 6] = 1;
+          fm[x + 2][y + 6] = 1;
+        }
+        if (DL1 < 190 && DL0 > 190)
+        {
+          fm[x + 2][y + 6] = 1;
+          fm[x + 3][y + 6] = 1;
+          fm[x + 4][y + 6] = 1;
+        }
+
+        if (DL102 < 182 && DL203 < 182)
+        {
+          fm[x + 4][y + 2] = 1;
+          fm[x + 4][y + 3] = 1;
+          fm[x + 4][y + 4] = 1;
+          fm[x + 4][y + 5] = 1;
+          fm[x + 4][y + 6] = 1;
+        }
+        if (DL102 < 182 && DL203 > 182)
+        {
+          fm[x + 4][y + 4] = 1;
+          fm[x + 4][y + 5] = 1;
+          fm[x + 4][y + 6] = 1;
+        }
+        if (DL102 > 182 && DL203 < 182)
+        {
+          fm[x + 4][y + 2] = 1;
+          fm[x + 4][y + 3] = 1;
+          fm[x + 4][y + 4] = 1;
         }
       }
-
-      if (DF < 190 && DR0 < 190 && DR1 < 190)
+      else if (dir == 4)
       {
-        fm[x][y + 6] = 1;
-        fm[x - 1][y + 6] = 1;
-        fm[x - 2][y + 6] = 1;
-        fm[x - 3][y + 6] = 1;
-        fm[x - 4][y + 6] = 1;
-      }
-      if (DR0 < 190 && DR1 > 190)
-      {
-        fm[x][y + 6] = 1;
-        fm[x - 1][y + 6] = 1;
-        fm[x - 2][y + 6] = 1;
-      }
-      if (DR1 < 190 && DR0 > 190)
-      {
-        fm[x - 2][y + 6] = 1;
-        fm[x - 3][y + 6] = 1;
-        fm[x - 4][y + 6] = 1;
-      }
-
-      if (DR102 < 182 && DR203 < 182)
-      {
-        fm[x - 4][y + 2] = 1;
-        fm[x - 4][y + 3] = 1;
-        fm[x - 4][y + 4] = 1;
-        fm[x - 4][y + 5] = 1;
-        fm[x - 4][y + 6] = 1;
-      }
-      if (DR102 < 182 && DR203 > 182)
-      {
-        fm[x - 4][y + 4] = 1;
-        fm[x - 4][y + 5] = 1;
-        fm[x - 4][y + 6] = 1;
-      }
-      if (DR102 > 182 && DR203 < 182)
-      {
-        fm[x - 4][y + 2] = 1;
-        fm[x - 4][y + 3] = 1;
-        fm[x - 4][y + 4] = 1;
-      }
-    }
-    else if (dir == 4)
-    {
-      for (int iy = y; iy <= y - 4; iy++)
-      {
-        for (int ix = x - 6; ix <= x - 2; ix++)
+        for (int iy = y; iy <= y + 4; iy++)
         {
-          if ((ix == x - 3 || ix == x - 5) && (iy == y - 1 || iy == y - 3))
+          for (int ix = x - 6; ix <= x - 2; ix++)
           {
-            fm[ix][iy] = 2;
+            if ((ix == x - 3 || ix == x - 5) && (iy == y + 1 || iy == y + 3))
+            {
+              fm[ix][iy] = 2;
+            }
+            else if (fm[ix][iy] == 0 && fm[ix][iy] != 1)
+              fm[ix][iy] = 11;
           }
-          else if (fm[ix][iy] == 0 && fm[ix][iy] != 1)
-            fm[ix][iy] = 11;
+        }
+        if (DF < 190 && DL0 < 190 && DL1 < 190)
+        {
+          fm[x - 6][y] = 1;
+          fm[x - 6][y + 1] = 1;
+          fm[x - 6][y + 2] = 1;
+          fm[x - 6][y + 3] = 1;
+          fm[x - 6][y + 4] = 1;
+        }
+        if (DL0 < 190 && DL1 > 190)
+        {
+          fm[x - 6][y] = 1;
+          fm[x - 6][y + 1] = 1;
+          fm[x - 6][y + 2] = 1;
+        }
+        if (DL1 < 190 && DL0 > 190)
+        {
+          fm[x - 6][y + 2] = 1;
+          fm[x - 6][y + 3] = 1;
+          fm[x - 6][y + 4] = 1;
+        }
+
+        if (DL102 < 182 && DL203 < 182)
+        {
+          fm[x - 2][y + 4] = 1;
+          fm[x - 3][y + 4] = 1;
+          fm[x - 4][y + 4] = 1;
+          fm[x - 5][y + 4] = 1;
+          fm[x - 6][y + 4] = 1;
+        }
+        if (DL102 < 182 && DL203 > 182)
+        {
+          fm[x - 4][y + 4] = 1;
+          fm[x - 5][y + 4] = 1;
+          fm[x - 6][y + 4] = 1;
+        }
+        if (DL102 > 182 && DL203 < 182)
+        {
+          fm[x - 2][y + 4] = 1;
+          fm[x - 3][y + 4] = 1;
+          fm[x - 4][y + 4] = 1;
         }
       }
-      if (DF < 190 && DR0 < 190 && DR1 < 190)
-      {
-        fm[x - 6][y] = 1;
-        fm[x - 6][y - 1] = 1;
-        fm[x - 6][y - 2] = 1;
-        fm[x - 6][y - 3] = 1;
-        fm[x - 6][y - 4] = 1;
-      }
-      if (DR0 < 190 && DR1 > 190)
-      {
-        fm[x - 6][y] = 1;
-        fm[x - 6][y - 1] = 1;
-        fm[x - 6][y - 2] = 1;
-      }
-      if (DR1 < 190 && DR0 > 190)
-      {
-        fm[x - 6][y - 2] = 1;
-        fm[x - 6][y - 3] = 1;
-        fm[x - 6][y - 4] = 1;
-      }
-
-      if (DR102 < 182 && DR203 < 182)
-      {
-        fm[x - 2][y - 4] = 1;
-        fm[x - 3][y - 4] = 1;
-        fm[x - 4][y - 4] = 1;
-        fm[x - 5][y - 4] = 1;
-        fm[x - 6][y - 4] = 1;
-      }
-      if (DR102 < 182 && DR203 > 182)
-      {
-        fm[x - 4][y - 4] = 1;
-        fm[x - 5][y - 4] = 1;
-        fm[x - 6][y - 4] = 1;
-      }
-      if (DR102 > 182 && DR203 < 182)
-      {
-        fm[x - 2][y - 4] = 1;
-        fm[x - 3][y - 4] = 1;
-        fm[x - 4][y - 4] = 1;
-      }
+      answer = 1;
     }
-    answer = 1;
+    else if (b_recL == 0 && b_recM >= 0 && b_recR > 0) // check
+    {
+      printf("there is a black hole in right side\n");
+      printf("DL102=%3d   DL203=%3d   DR102=%3d   DR203=%3d \n", DL102, DL203, DR102, DR203);
+      if (dir == 1)
+      {
+        for (int iy = y - 6; iy <= y - 2; iy++)
+        {
+          for (int ix = x; ix <= x + 4; ix++)
+          {
+            if ((ix == x + 1 || ix == x + 3) && (iy == y - 3 || iy == y - 5))
+            {
+              fm[ix][iy] = 2;
+            }
+            else if (fm[ix][iy] == 0 && fm[ix][iy] != 1)
+              fm[ix][iy] = 11;
+          }
+        }
+        if (DF < 190 && DR0 < 190 && DR1 < 190)
+        {
+          fm[x][y - 6] = 1;
+          fm[x + 1][y - 6] = 1;
+          fm[x + 2][y - 6] = 1;
+          fm[x + 3][y - 6] = 1;
+          fm[x + 4][y - 6] = 1;
+        }
+        if (DR0 < 190 && DR1 > 190)
+        {
+          fm[x][y - 6] = 1;
+          fm[x + 1][y - 6] = 1;
+          fm[x + 2][y - 6] = 1;
+        }
+        if (DR1 < 190 && DR0 > 190)
+        {
+          fm[x + 2][y - 6] = 1;
+          fm[x + 3][y - 6] = 1;
+          fm[x + 4][y - 6] = 1;
+        }
+
+        if (DR102 < 182 && DR203 < 182)
+        {
+          fm[x + 4][y - 2] = 1;
+          fm[x + 4][y - 3] = 1;
+          fm[x + 4][y - 4] = 1;
+          fm[x + 4][y - 5] = 1;
+          fm[x + 4][y - 6] = 1;
+        }
+        if (DR102 < 182 && DR203 > 182)
+        {
+          fm[x + 4][y - 4] = 1;
+          fm[x + 4][y - 5] = 1;
+          fm[x + 4][y - 6] = 1;
+        }
+        if (DR102 > 182 && DR203 < 182)
+        {
+          fm[x + 4][y - 2] = 1;
+          fm[x + 4][y - 3] = 1;
+          fm[x + 4][y - 4] = 1;
+        }
+      }
+      else if (dir == 2)
+      {
+        for (int iy = y; iy <= y + 4; iy++)
+        {
+          for (int ix = x + 2; ix <= x + 6; ix++)
+          {
+            if ((ix == x + 3 || ix == x + 5) && (iy == y + 1 || iy == y + 3))
+            {
+              fm[ix][iy] = 2;
+            }
+            else if (fm[ix][iy] == 0 && fm[ix][iy] != 1)
+              fm[ix][iy] = 11;
+          }
+        }
+
+        if (DF < 190 && DR0 < 190 && DR1 < 190)
+        {
+          fm[x + 6][y] = 1;
+          fm[x + 6][y + 1] = 1;
+          fm[x + 6][y + 2] = 1;
+          fm[x + 6][y + 3] = 1;
+          fm[x + 6][y + 4] = 1;
+        }
+        if (DR0 < 190 && DR1 > 190)
+        {
+          fm[x + 6][y] = 1;
+          fm[x + 6][y + 1] = 1;
+          fm[x + 6][y + 2] = 1;
+        }
+        if (DR1 < 190 && DR0 > 190)
+        {
+          fm[x + 6][y + 2] = 1;
+          fm[x + 6][y + 3] = 1;
+          fm[x + 6][y + 4] = 1;
+        }
+
+        if (DR102 < 182 && DR203 < 182)
+        {
+          fm[x + 2][y + 4] = 1;
+          fm[x + 3][y + 4] = 1;
+          fm[x + 4][y + 4] = 1;
+          fm[x + 5][y + 4] = 1;
+          fm[x + 6][y + 4] = 1;
+        }
+        if (DR102 < 182 && DR203 > 182)
+        {
+          fm[x + 4][y + 4] = 1;
+          fm[x + 5][y + 4] = 1;
+          fm[x + 6][y + 4] = 1;
+        }
+        if (DR102 > 182 && DR203 < 182)
+        {
+          fm[x + 2][y + 4] = 1;
+          fm[x + 3][y + 4] = 1;
+          fm[x + 4][y + 4] = 1;
+        }
+      }
+      else if (dir == 3)
+      {
+        for (int iy = y + 2; iy <= y + 6; iy++)
+        {
+          for (int ix = x - 4; ix <= x; ix++)
+          {
+            if ((ix == x - 3 || ix == x - 1) && (iy == y + 3 || iy == y + 5))
+            {
+              fm[ix][iy] = 2;
+            }
+            else if (fm[ix][iy] == 0 && fm[ix][iy] != 1)
+              fm[ix][iy] = 11;
+          }
+        }
+
+        if (DF < 190 && DR0 < 190 && DR1 < 190)
+        {
+          fm[x][y + 6] = 1;
+          fm[x - 1][y + 6] = 1;
+          fm[x - 2][y + 6] = 1;
+          fm[x - 3][y + 6] = 1;
+          fm[x - 4][y + 6] = 1;
+        }
+        if (DR0 < 190 && DR1 > 190)
+        {
+          fm[x][y + 6] = 1;
+          fm[x - 1][y + 6] = 1;
+          fm[x - 2][y + 6] = 1;
+        }
+        if (DR1 < 190 && DR0 > 190)
+        {
+          fm[x - 2][y + 6] = 1;
+          fm[x - 3][y + 6] = 1;
+          fm[x - 4][y + 6] = 1;
+        }
+
+        if (DR102 < 182 && DR203 < 182)
+        {
+          fm[x - 4][y + 2] = 1;
+          fm[x - 4][y + 3] = 1;
+          fm[x - 4][y + 4] = 1;
+          fm[x - 4][y + 5] = 1;
+          fm[x - 4][y + 6] = 1;
+        }
+        if (DR102 < 182 && DR203 > 182)
+        {
+          fm[x - 4][y + 4] = 1;
+          fm[x - 4][y + 5] = 1;
+          fm[x - 4][y + 6] = 1;
+        }
+        if (DR102 > 182 && DR203 < 182)
+        {
+          fm[x - 4][y + 2] = 1;
+          fm[x - 4][y + 3] = 1;
+          fm[x - 4][y + 4] = 1;
+        }
+      }
+      else if (dir == 4)
+      {
+        for (int iy = y; iy <= y - 4; iy++)
+        {
+          for (int ix = x - 6; ix <= x - 2; ix++)
+          {
+            if ((ix == x - 3 || ix == x - 5) && (iy == y - 1 || iy == y - 3))
+            {
+              fm[ix][iy] = 2;
+            }
+            else if (fm[ix][iy] == 0 && fm[ix][iy] != 1)
+              fm[ix][iy] = 11;
+          }
+        }
+        if (DF < 190 && DR0 < 190 && DR1 < 190)
+        {
+          fm[x - 6][y] = 1;
+          fm[x - 6][y - 1] = 1;
+          fm[x - 6][y - 2] = 1;
+          fm[x - 6][y - 3] = 1;
+          fm[x - 6][y - 4] = 1;
+        }
+        if (DR0 < 190 && DR1 > 190)
+        {
+          fm[x - 6][y] = 1;
+          fm[x - 6][y - 1] = 1;
+          fm[x - 6][y - 2] = 1;
+        }
+        if (DR1 < 190 && DR0 > 190)
+        {
+          fm[x - 6][y - 2] = 1;
+          fm[x - 6][y - 3] = 1;
+          fm[x - 6][y - 4] = 1;
+        }
+
+        if (DR102 < 182 && DR203 < 182)
+        {
+          fm[x - 2][y - 4] = 1;
+          fm[x - 3][y - 4] = 1;
+          fm[x - 4][y - 4] = 1;
+          fm[x - 5][y - 4] = 1;
+          fm[x - 6][y - 4] = 1;
+        }
+        if (DR102 < 182 && DR203 > 182)
+        {
+          fm[x - 4][y - 4] = 1;
+          fm[x - 5][y - 4] = 1;
+          fm[x - 6][y - 4] = 1;
+        }
+        if (DR102 > 182 && DR203 < 182)
+        {
+          fm[x - 2][y - 4] = 1;
+          fm[x - 3][y - 4] = 1;
+          fm[x - 4][y - 4] = 1;
+        }
+      }
+      answer = 1;
+    }
   }
   return answer;
 }
 
-int colors()
+void colors()
 {
   int counter = 0;
   int color = 0;
   const unsigned char *image = wb_camera_get_image(cameraF);
   int width = wb_camera_get_width(cameraF);
-  for (xh = 27; xh < 37; xh++)
+  if (x % 4 == 0 && y % 4 == 0)
   {
-    red = wb_camera_image_get_red(image, width, xh, 22);
-    green = wb_camera_image_get_green(image, width, xh, 22);
-    blue = wb_camera_image_get_blue(image, width, xh, 22);
-    // printf("  red = %3d     green = %3d     blue = %3d     \n", red, green, blue);
-    if (((red >= 41 && red <= 51) && (green >= 41 && green <= 51) && (blue >= 227 && blue <= 237)) || ((red >= 9 && red <= 19) && (green >= 9 && green <= 19) && (blue >= 45 && blue <= 55))) // BLUE
+    for (xh = 15; xh < 45; xh++)
     {
-      counter++;
-      // BlueCount = 1;
-      if (counter == 10)
-        color = 6;
-    }
-    else if (((red >= 102 && red < 112) && (green >= 41 && green <= 51) && (blue >= 180 && blue <= 190)) || ((red >= 18 && red <= 28) && (green >= 9 && green <= 19) && (blue >= 31 && blue <= 41))) // PURPLE
-    {
-      counter++;
-      // PurpleCount = 1;
-      if (counter == 10)
-        color = 7;
-    }
-    else if (((red >= 228 && red <= 238) && (green >= 41 && green < 51) && (blue >= 41 && blue < 51)) || (((red >= 44 && red <= 54) && (green >= 9 && green <= 19) && (blue >= 9 && blue <= 19)))) // RED
-    {
-      counter++;
-      // RedCount = 1;
-      if (counter == 10)
-        color = 8;
-    }
-    else if (((red >= 19 && red <= 29) && (green >= 220 && green <= 230) && (blue >= 19 && blue <= 29)) || ((red >= 3 && red <= 13) && (green >= 41 && green <= 51) && (blue >= 3 && blue <= 13))) // GREEN
-    {
-      counter++;
-      // GreenCount = 1;
-      if (counter == 10)
-        color = 9;
-    }
-    else if (((red >= 161 && red <= 171) && (green >= 127 && green <= 137) && (blue >= 69 && blue <= 79)) || ((red >= 27 && red <= 37) && (green >= 22 && green <= 32) && (blue >= 13 && blue <= 23))) // SWAMP
-    {
-      counter++;
-      isBeforeSwamp = false;
-      if (counter == 10)
-        color = 3;
-    }
-    printf("COUNTER: %d\n", counter);
-    // else if ((red > 30 && red < 60) && (green > 30 && green < 60) && (blue > 50 && blue < 60)) // GRAY
-    // {
-    //   color = 4;
-    // }
-  }
-
-  for (xh2 = 24; xh2 <= 44; xh2++)
-  {
-    red = wb_camera_image_get_red(image, width, xh, 7);
-    green = wb_camera_image_get_green(image, width, xh, 7);
-    blue = wb_camera_image_get_blue(image, width, xh, 7);
-    // printf("___________________________________________ \n");
-    // printf("  red = %3d     green = %3d     blue = %3d     \n", red, green, blue);
-
-    if (color == 3)
-    {
-      if ((red >= 161 && red <= 171) && (green >= 127 && green <= 137) && (blue >= 69 && blue <= 79)) // SWAMP
+      red = wb_camera_image_get_red(image, width, xh, 25);
+      green = wb_camera_image_get_green(image, width, xh, 25);
+      blue = wb_camera_image_get_blue(image, width, xh, 25);
+      // printf("  red = %3d     green = %3d     blue = %3d     \n", red, green, blue);
+      if (((red >= 41 && red <= 51) && (green >= 41 && green <= 51) && (blue >= 227 && blue <= 237)) || ((red >= 9 && red <= 19) && (green >= 9 && green <= 19) && (blue >= 45 && blue <= 55))) // BLUE
       {
-        color = 0;
-        isBeforeSwamp = true;
-        if (isBeforeSwamp && isMovingForward)
-        {
+        counter++;
+        // BlueCount = 1;
+        if (counter == 30)
+          color = 6;
+      }
+      else if (((red >= 102 && red < 112) && (green >= 41 && green <= 51) && (blue >= 180 && blue <= 190)) || ((red >= 18 && red <= 28) && (green >= 9 && green <= 19) && (blue >= 31 && blue <= 41))) // PURPLE
+      {
+        counter++;
+        // PurpleCount = 1;
+        if (counter == 30)
+          color = 7;
+      }
+      else if (((red >= 228 && red <= 238) && (green >= 41 && green < 51) && (blue >= 41 && blue < 51)) || (((red >= 44 && red <= 54) && (green >= 9 && green <= 19) && (blue >= 9 && blue <= 19)))) // RED
+      {
+        counter++;
+        // RedCount = 1;
+        if (counter == 30)
+          color = 8;
+      }
+      else if (((red >= 19 && red <= 29) && (green >= 220 && green <= 230) && (blue >= 19 && blue <= 29)) || ((red >= 3 && red <= 13) && (green >= 41 && green <= 51) && (blue >= 3 && blue <= 13))) // GREEN
+      {
+        counter++;
+        // GreenCount = 1;
+        if (counter == 30)
+          color = 9;
+      }
+      else if (((red >= 161 && red <= 171) && (green >= 127 && green <= 137) && (blue >= 69 && blue <= 79)) || ((red >= 27 && red <= 37) && (green >= 22 && green <= 32) && (blue >= 13 && blue <= 23))) // SWAMP
+      {
+        counter++;
+        if (counter == 30)
           color = 3;
-          printf("COLOR = %3d\n", color);
-        }
-        break;
       }
-    }
-    // else if (color == 4)
-    // {
-    //   if ((red > 30 && red < 60) && (green > 30 && green < 60) && (blue > 50 && blue < 60)) // GRAY
-    //   {
-    //     color = 0;
-    //     break;
-    //   }
-    // }
-    else if (color == 6)
-    {
-      if ((red >= 41 && red <= 51) && (green >= 41 && green <= 51) && (blue >= 227 && blue <= 237)) // BLUE
+
+      else if (red != green && red != blue && color == 0) // GRAY
       {
-        color = 0;
-        break;
-      }
-    }
-    else if (color == 7)
-    {
-      if ((red >= 102 && red < 112) && (green >= 41 && green <= 51) && (blue >= 180 && blue <= 190))
-      {
-        color = 0;
-        break;
-      }
-    }
-    else if (color == 8)
-    {
-      if ((red >= 228 && red <= 238) && (green >= 41 && green < 51) && (blue >= 41 && blue < 51)) // RED
-      {
-        color = 0;
-        break;
-      }
-    }
-    else if (color == 9)
-    {
-      if ((red >= 19 && red <= 29) && (green >= 220 && green <= 230) && (blue >= 19 && blue <= 29)) // GREEN
-      {
-        color = 0;
-        break;
+        color = 4;
       }
     }
   }
+
+  // for (xh2 = 24; xh2 <= 44; xh2++)
+  // {
+  //   red = wb_camera_image_get_red(image, width, xh, 7);
+  //   green = wb_camera_image_get_green(image, width, xh, 7);
+  //   blue = wb_camera_image_get_blue(image, width, xh, 7);
+
+  //   if (color == 3)
+  //   {
+  //     if ((red >= 161 && red <= 171) && (green >= 127 && green <= 137) && (blue >= 69 && blue <= 79)) // SWAMP
+  //     {
+  //       color = 0;
+  //       isBeforeSwamp = true;
+  //       if (isBeforeSwamp && isMovingForward)
+  //       {
+  //         color = 3;
+  //         printf("COLOR = %3d\n", color);
+  //       }
+  //       break;
+  //     }
+  //   }
+  //   // else if (color == 4)
+  //   // {
+  //   //   if ((red > 30 && red < 60) && (green > 30 && green < 60) && (blue > 50 && blue < 60)) // GRAY
+  //   //   {
+  //   //     color = 0;
+  //   //     break;
+  //   //   }
+  //   // }
+  //   else if (color == 6)
+  //   {
+  //     if ((red >= 41 && red <= 51) && (green >= 41 && green <= 51) && (blue >= 227 && blue <= 237)) // BLUE
+  //     {
+  //       color = 0;
+  //       break;
+  //     }
+  //   }
+  //   else if (color == 7)
+  //   {
+  //     if ((red >= 102 && red < 112) && (green >= 41 && green <= 51) && (blue >= 180 && blue <= 190))
+  //     {
+  //       color = 0;
+  //       break;
+  //     }
+  //   }
+  //   else if (color == 8)
+  //   {
+  //     if ((red >= 228 && red <= 238) && (green >= 41 && green < 51) && (blue >= 41 && blue < 51)) // RED
+  //     {
+  //       color = 0;
+  //       break;
+  //     }
+  //   }
+  //   else if (color == 9)
+  //   {
+  //     if ((red >= 19 && red <= 29) && (green >= 220 && green <= 230) && (blue >= 19 && blue <= 29)) // GREEN
+  //     {
+  //       color = 0;
+  //       break;
+  //     }
+  //   }
+  // }
 
   if (color != 0)
   {
@@ -1535,5 +1733,4 @@ int colors()
   }
 
   printf(" cooooooooolooooooooooooor == %d   \n", color);
-  return color;
 }
