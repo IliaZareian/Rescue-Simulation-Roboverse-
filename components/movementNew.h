@@ -227,6 +227,7 @@ void stright()
       {
         picture(cameraR);
       }
+      printf(" DL2=%3d    DL1=%3d   DL0 = %3d  DF=%3d   DR0 =%3d   DR1=%3d    DR2=%3d \n", DL2, DL1, DL0, DF, DR0, DR1, DR2);
       printf("DR4=%d   DL4=%d   DR3=%d   DL3=%d\n", DR4, DL4, DR3, DL3);
       read_gps();
 
@@ -341,4 +342,39 @@ void stright()
     //   break;
     // }
   }
+}
+
+void roll_str(int z)
+{
+  printf(" STRAIGHT CALLDE WITH MODE 2 (BACKWARDS) \n");
+  int sp_left = z * 50;
+  int sp_right = z * 50;
+
+  loop
+  {
+    if (((dir == 2 || dir == 4) && abs(gpsx - gpsx_roll) < 2) || ((dir == 1 || dir == 3) && abs(gpsy - gpsy_roll) < 2))
+    {
+      printf("str breaked gps (backward straight)\n");
+      go(0, 0);
+      break;
+    }
+    else if (dir > 4 && (abs(gpsx - gpsx_roll) < 2 || abs(gpsy - gpsy_roll) < 2))
+    {
+      printf("str breaked gps \n");
+      go(0, 0);
+      break;
+    }
+    else
+    {
+
+      go(sp_left, sp_right);
+      read_gps();
+      printf(" gpsx = %3d   gpsy = %3d     gpsx_roll = %3d    gpsy_roll = %3d    \n", gpsx, gpsy, gpsx_roll, gpsy_roll);
+    }
+  }
+
+  read_gps();
+  x = ((gpsx - gps_x_start + 15) / 30.001) + xs;
+  y = ((gpsy - gps_y_start + 15) / 30.001) + ys;
+  read_gps();
 }

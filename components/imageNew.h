@@ -1,5 +1,7 @@
 WbDeviceTag cameraL, cameraR, cameraF;
 
+void roll_str();
+
 #define white (red == 0xCF && green == 0xCF && blue == 0xCF)
 #define black (red == 0 && green == 0 && blue == 0)
 #define darkblue (red == 0x12 && green == 0x1E && blue == 0x20)
@@ -711,13 +713,24 @@ void picture(int camera)
 int c_hole(int mode)
 {
   int answer = 0;
+  const unsigned char *image = wb_camera_get_image(cameraF);
+  int width = wb_camera_get_width(cameraF);
+  // for (int ix = x - 2; ix < x + 3; ix++)
+  // {
+  //   for (int iy = y - 2; iy < y + 3; iy++)
+  //   {
+  //     if (fm[ix][iy] == 11)
+  //     {
+  //       return 0;
+  //     }
+  //   }
+  // }
+
   // printf("==========im entering c_hole==========   \n");
   b_recL = 0;
   b_recR = 0;
   b_recM = 0;
 
-  const unsigned char *image = wb_camera_get_image(cameraF);
-  int width = wb_camera_get_width(cameraF);
   for (xh = 0; xh < 64; xh++)
   {
     red = wb_camera_image_get_red(image, width, xh, 0);
@@ -735,99 +748,23 @@ int c_hole(int mode)
     }
   }
   // printf("DR1=%3d DL1=%3d \n", DR1, DL1);
-  if (mode == 2)
-  {
-    int b_rec45 = 0;
-    for (xh = 0; xh < 64; xh++)
-    {
-      red = wb_camera_image_get_red(image, width, xh, 10);
-      green = wb_camera_image_get_green(image, width, xh, 10);
-      blue = wb_camera_image_get_blue(image, width, xh, 10);
-      if (b_hole_shadow || b_hole_org || b_hole_new)
-      {
-        b_rec45++;
-        printf(" b_rec45=%3d  \n", b_rec45);
-        if (b_rec45 >= 40)
-        {
-          printf("brec45 injaaaaa  dir=%3d  \n", dir);
-          if (dir == 5)
-          {
 
-            for (int iy = y - 6; iy <= y - 2; iy++)
-            {
-              for (int ix = x + 2; ix <= x + 6; ix++)
-              {
-                if ((ix == x + 3 || ix == x + 5) && (iy == y - 3 || iy == y - 5))
-                {
-                  fm[ix][iy] = 2;
-                }
-                else if (fm[ix][iy] == 0 && fm[ix][iy] != 1)
-                  fm[ix][iy] = 11;
-              }
-            }
-          }
-          else if (dir == 6)
-          {
-
-            for (int iy = y + 2; iy <= y + 6; iy++)
-            {
-              for (int ix = x + 2; ix <= x + 6; ix++)
-              {
-                if ((ix == x + 3 || ix == x + 5) && (iy == y + 3 || iy == y + 5))
-                {
-                  fm[ix][iy] = 2;
-                }
-                else if (fm[ix][iy] == 0 && fm[ix][iy] != 1)
-                  fm[ix][iy] = 11;
-              }
-            }
-          }
-          else if (dir == 7)
-          {
-
-            for (int iy = y + 2; iy <= y + 6; iy++)
-            {
-              for (int ix = x - 6; ix <= x - 2; ix++)
-              {
-                if ((ix == x - 3 || ix == x - 5) && (iy == y + 3 || iy == y + 5))
-                {
-                  fm[ix][iy] = 2;
-                }
-                else if (fm[ix][iy] == 0 && fm[ix][iy] != 1)
-                  fm[ix][iy] = 11;
-              }
-            }
-          }
-          else if (dir == 8)
-          {
-            printf("hhhhhhHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHFFFFFFFFFFFFFFFRRRR");
-            for (int iy = y - 6; iy <= y - 2; iy++)
-            {
-              for (int ix = x - 6; ix <= x - 2; ix++)
-              {
-                if ((ix == x - 3 || ix == x - 5) && (iy == y - 3 || iy == y - 5))
-                {
-                  fm[ix][iy] = 2;
-                }
-                else if (fm[ix][iy] == 0 && fm[ix][iy] != 1)
-                  fm[ix][iy] = 11;
-              }
-            }
-          }
-          answer = 2;
-          break;
-        }
-      }
-    }
-  }
-
-  if (mode == 1 && x % 2 == 0 && y % 2 == 0)
+  if (mode == 1 && x % 2 == 0 && y % 2 == 0 && dir <= 4)
   {
     if (b_recL > 0 && b_recM > 0 && b_recR > 0) // check
     {
       printf("there is a black hole in front\n");
       if (dir == 1)
       {
+        for (int iy = y - 6; iy <= y - 2; iy++)
+        {
+          for (int ix = x - 2; ix <= x + 2; ix++)
+          {
+            if (fm[ix][iy] == 2 || fm[ix][iy] == 11)
+              return 1;
+          }
+        }
+
         for (int iy = y - 6; iy <= y - 2; iy++)
         {
           for (int ix = x - 2; ix <= x + 2; ix++)
@@ -910,6 +847,14 @@ int c_hole(int mode)
         {
           for (int ix = x + 2; ix <= x + 6; ix++)
           {
+            if (fm[ix][iy] == 2 || fm[ix][iy] == 11)
+              return 1;
+          }
+        }
+        for (int iy = y - 2; iy <= y + 2; iy++)
+        {
+          for (int ix = x + 2; ix <= x + 6; ix++)
+          {
             if ((ix == x + 3 || ix == x + 5) && (iy == y - 1 || iy == y + 1))
             {
               fm[ix][iy] = 2;
@@ -988,6 +933,14 @@ int c_hole(int mode)
         {
           for (int ix = x - 2; ix <= x + 2; ix++)
           {
+            if (fm[ix][iy] == 2 || fm[ix][iy] == 11)
+              return 1;
+          }
+        }
+        for (int iy = y + 2; iy <= y + 6; iy++)
+        {
+          for (int ix = x - 2; ix <= x + 2; ix++)
+          {
             if ((ix == x + 1 || ix == x - 1) && (iy == y + 3 || iy == y + 5))
             {
               fm[ix][iy] = 2;
@@ -1062,6 +1015,717 @@ int c_hole(int mode)
       }
       else if (dir == 4)
       {
+        for (int iy = y - 2; iy <= y + 2; iy++)
+        {
+          for (int ix = x - 6; ix <= x - 2; ix++)
+          {
+            if (fm[ix][iy] == 2 || fm[ix][iy] == 11)
+              return 1;
+          }
+        }
+
+        for (int iy = y - 2; iy <= y + 2; iy++)
+        {
+          for (int ix = x - 6; ix <= x - 2; ix++)
+          {
+            if ((ix == x - 3 || ix == x - 5) && (iy == y - 1 || iy == y + 1))
+            {
+              fm[ix][iy] = 2;
+            }
+            else if (fm[ix][iy] == 0 && fm[ix][iy] != 1)
+              fm[ix][iy] = 11;
+          }
+        }
+
+        if (DF < 182 && DL0 < 182 && DR0 < 182)
+        {
+          fm[x - 6][y] = 1;
+          fm[x - 6][y - 1] = 1;
+          fm[x - 6][y - 2] = 1;
+          fm[x - 6][y + 1] = 1;
+          fm[x - 6][y + 2] = 1;
+        }
+        if (DL0 < 182 && DR0 > 182)
+        {
+          fm[x - 6][y] = 1;
+          fm[x - 6][y + 1] = 1;
+          fm[x - 6][y + 2] = 1;
+        }
+        if (DR0 < 182 && DL0 > 182)
+        {
+          fm[x - 6][y] = 1;
+          fm[x - 6][y - 1] = 1;
+          fm[x - 6][y - 2] = 1;
+        }
+
+        if (DR001 < 160 && DR102 < 160)
+        {
+          fm[x - 2][y - 2] = 1;
+          fm[x - 3][y - 2] = 1;
+          fm[x - 4][y - 2] = 1;
+          fm[x - 5][y - 2] = 1;
+          fm[x - 6][y - 2] = 1;
+        }
+        if (DR001 < 160 && DR102 > 160)
+        {
+          fm[x - 4][y - 2] = 1;
+          fm[x - 5][y - 2] = 1;
+          fm[x - 6][y - 2] = 1;
+        }
+        if (DR001 > 160 && DR102 < 160)
+        {
+          fm[x - 2][y - 2] = 1;
+          fm[x - 3][y - 2] = 1;
+          fm[x - 4][y - 2] = 1;
+        }
+
+        if (DL001 < 160 && DL102 < 160)
+        {
+          fm[x - 2][y + 2] = 1;
+          fm[x - 3][y + 2] = 1;
+          fm[x - 4][y + 2] = 1;
+          fm[x - 5][y + 2] = 1;
+          fm[x - 6][y + 2] = 1;
+        }
+        if (DL001 < 160 && DL102 > 160)
+        {
+          fm[x - 4][y + 2] = 1;
+          fm[x - 5][y + 2] = 1;
+          fm[x - 6][y + 2] = 1;
+        }
+        if (DL001 > 160 && DL102 < 160)
+        {
+          fm[x - 2][y + 2] = 1;
+          fm[x - 3][y + 2] = 1;
+          fm[x - 4][y + 2] = 1;
+        }
+      }
+      answer = 1;
+    }
+    else if (b_recL > 0 && b_recM >= 0 && b_recR == 0 && DR0 < 65)
+    {
+      printf("there is a black hole in front & there is a wall on right\n");
+      if (dir == 1)
+      {
+        for (int iy = y - 6; iy <= y - 2; iy++)
+        {
+          for (int ix = x - 2; ix <= x + 2; ix++)
+          {
+            if (fm[ix][iy] == 2 || fm[ix][iy] == 11)
+              return 1;
+          }
+        }
+
+        for (int iy = y - 6; iy <= y - 2; iy++)
+        {
+          for (int ix = x - 2; ix <= x + 2; ix++)
+          {
+            if ((ix == x - 1 || ix == x + 1) && (iy == y - 3 || iy == y - 5))
+            {
+              fm[ix][iy] = 2;
+            }
+            else if (fm[ix][iy] == 0 && fm[ix][iy] != 1)
+              fm[ix][iy] = 11;
+          }
+        }
+
+        if (DF < 182 && DL0 < 182 && DR0 < 182)
+        {
+          fm[x][y - 6] = 1;
+          fm[x - 1][y - 6] = 1;
+          fm[x - 2][y - 6] = 1;
+          fm[x + 1][y - 6] = 1;
+          fm[x + 2][y - 6] = 1;
+        }
+        if (DL0 < 182 && DR0 > 182)
+        {
+          fm[x][y - 6] = 1;
+          fm[x - 1][y - 6] = 1;
+          fm[x - 2][y - 6] = 1;
+        }
+        if (DR0 < 182 && DL0 > 182)
+        {
+          fm[x][y - 6] = 1;
+          fm[x + 1][y - 6] = 1;
+          fm[x + 2][y - 6] = 1;
+        }
+
+        if (DR001 < 160 && DR102 < 160)
+        {
+          fm[x + 2][y - 2] = 1;
+          fm[x + 2][y - 3] = 1;
+          fm[x + 2][y - 4] = 1;
+          fm[x + 2][y - 5] = 1;
+          fm[x + 2][y - 6] = 1;
+        }
+        if (DR001 < 160 && DR102 > 160)
+        {
+          fm[x + 2][y - 4] = 1;
+          fm[x + 2][y - 5] = 1;
+          fm[x + 2][y - 6] = 1;
+        }
+        if (DR001 > 160 && DR102 < 160)
+        {
+          fm[x + 2][y - 2] = 1;
+          fm[x + 2][y - 3] = 1;
+          fm[x + 2][y - 4] = 1;
+        }
+
+        if (DL001 < 160 && DL102 < 160)
+        {
+          fm[x - 2][y - 2] = 1;
+          fm[x - 2][y - 3] = 1;
+          fm[x - 2][y - 4] = 1;
+          fm[x - 2][y - 5] = 1;
+          fm[x - 2][y - 6] = 1;
+        }
+        if (DL001 < 160 && DL102 > 160)
+        {
+          fm[x - 2][y - 4] = 1;
+          fm[x - 2][y - 5] = 1;
+          fm[x - 2][y - 6] = 1;
+        }
+        if (DL001 > 160 && DL102 < 160)
+        {
+          fm[x - 2][y - 2] = 1;
+          fm[x - 2][y - 3] = 1;
+          fm[x - 2][y - 4] = 1;
+        }
+      }
+      else if (dir == 2)
+      {
+        for (int iy = y - 2; iy <= y + 2; iy++)
+        {
+          for (int ix = x + 2; ix <= x + 6; ix++)
+          {
+            if (fm[ix][iy] == 2 || fm[ix][iy] == 11)
+              return 1;
+          }
+        }
+        for (int iy = y - 2; iy <= y + 2; iy++)
+        {
+          for (int ix = x + 2; ix <= x + 6; ix++)
+          {
+            if ((ix == x + 3 || ix == x + 5) && (iy == y - 1 || iy == y + 1))
+            {
+              fm[ix][iy] = 2;
+            }
+            else if (fm[ix][iy] == 0 && fm[ix][iy] != 1)
+              fm[ix][iy] = 11;
+          }
+        }
+
+        if (DF < 182 && DL0 < 182 && DR0 < 182)
+        {
+          fm[x + 6][y] = 1;
+          fm[x + 6][y - 1] = 1;
+          fm[x + 6][y - 2] = 1;
+          fm[x + 6][y + 1] = 1;
+          fm[x + 6][y + 2] = 1;
+        }
+        if (DL0 < 182 && DR0 > 182)
+        {
+          fm[x + 6][y] = 1;
+          fm[x + 6][y - 1] = 1;
+          fm[x + 6][y - 2] = 1;
+        }
+        if (DR0 < 182 && DL0 > 182)
+        {
+          fm[x + 6][y] = 1;
+          fm[x + 6][y + 1] = 1;
+          fm[x + 6][y + 2] = 1;
+        }
+
+        if (DR001 < 160 && DR102 < 160)
+        {
+          fm[x + 2][y + 2] = 1;
+          fm[x + 3][y + 2] = 1;
+          fm[x + 4][y + 2] = 1;
+          fm[x + 5][y + 2] = 1;
+          fm[x + 6][y + 2] = 1;
+        }
+        if (DR001 < 160 && DR102 > 160)
+        {
+          fm[x + 4][y + 2] = 1;
+          fm[x + 5][y + 2] = 1;
+          fm[x + 6][y + 2] = 1;
+        }
+        if (DR001 > 160 && DR102 < 160)
+        {
+          fm[x + 2][y + 2] = 1;
+          fm[x + 3][y + 2] = 1;
+          fm[x + 4][y + 2] = 1;
+        }
+
+        if (DL001 < 160 && DL102 < 160)
+        {
+          fm[x + 2][y - 2] = 1;
+          fm[x + 3][y - 2] = 1;
+          fm[x + 4][y - 2] = 1;
+          fm[x + 5][y - 2] = 1;
+          fm[x + 6][y - 2] = 1;
+        }
+        if (DL001 < 160 && DL102 > 160)
+        {
+          fm[x + 4][y - 2] = 1;
+          fm[x + 5][y - 2] = 1;
+          fm[x + 6][y - 2] = 1;
+        }
+        if (DL001 > 160 && DL102 < 160)
+        {
+          fm[x + 2][y - 2] = 1;
+          fm[x + 3][y - 2] = 1;
+          fm[x + 4][y - 2] = 1;
+        }
+      }
+      else if (dir == 3)
+      {
+        for (int iy = y + 2; iy <= y + 6; iy++)
+        {
+          for (int ix = x - 2; ix <= x + 2; ix++)
+          {
+            if (fm[ix][iy] == 2 || fm[ix][iy] == 11)
+              return 1;
+          }
+        }
+        for (int iy = y + 2; iy <= y + 6; iy++)
+        {
+          for (int ix = x - 2; ix <= x + 2; ix++)
+          {
+            if ((ix == x + 1 || ix == x - 1) && (iy == y + 3 || iy == y + 5))
+            {
+              fm[ix][iy] = 2;
+            }
+            else if (fm[ix][iy] == 0 && fm[ix][iy] != 1)
+              fm[ix][iy] = 11;
+          }
+        }
+
+        if (DF < 182 && DL0 < 182 && DR0 < 182)
+        {
+          fm[x][y + 6] = 1;
+          fm[x - 1][y + 6] = 1;
+          fm[x - 2][y + 6] = 1;
+          fm[x + 1][y + 6] = 1;
+          fm[x + 2][y + 6] = 1;
+        }
+        if (DL0 < 182 && DR0 > 182)
+        {
+          fm[x][y + 6] = 1;
+          fm[x + 1][y + 6] = 1;
+          fm[x + 2][y + 6] = 1;
+        }
+        if (DR0 < 182 && DL0 > 182)
+        {
+          fm[x][y + 6] = 1;
+          fm[x - 1][y + 6] = 1;
+          fm[x - 2][y + 6] = 1;
+        }
+
+        if (DR001 < 160 && DR102 < 160)
+        {
+          fm[x - 2][y + 2] = 1;
+          fm[x - 2][y + 3] = 1;
+          fm[x - 2][y + 4] = 1;
+          fm[x - 2][y + 5] = 1;
+          fm[x - 2][y + 6] = 1;
+        }
+        if (DR001 < 160 && DR102 > 160)
+        {
+          fm[x - 2][y + 4] = 1;
+          fm[x - 2][y + 5] = 1;
+          fm[x - 2][y + 6] = 1;
+        }
+        if (DR001 > 160 && DR102 < 160)
+        {
+          fm[x - 2][y + 2] = 1;
+          fm[x - 2][y + 3] = 1;
+          fm[x - 2][y + 4] = 1;
+        }
+
+        if (DL001 < 160 && DL102 < 160)
+        {
+          fm[x + 2][y + 2] = 1;
+          fm[x + 2][y + 3] = 1;
+          fm[x + 2][y + 4] = 1;
+          fm[x + 2][y + 5] = 1;
+          fm[x + 2][y + 6] = 1;
+        }
+        if (DL001 < 160 && DL102 > 160)
+        {
+          fm[x + 2][y + 4] = 1;
+          fm[x + 2][y + 5] = 1;
+          fm[x + 2][y + 6] = 1;
+        }
+        if (DL001 > 160 && DL102 < 160)
+        {
+          fm[x + 2][y + 2] = 1;
+          fm[x + 2][y + 3] = 1;
+          fm[x + 2][y + 4] = 1;
+        }
+      }
+      else if (dir == 4)
+      {
+        for (int iy = y - 2; iy <= y + 2; iy++)
+        {
+          for (int ix = x - 6; ix <= x - 2; ix++)
+          {
+            if (fm[ix][iy] == 2 || fm[ix][iy] == 11)
+              return 1;
+          }
+        }
+
+        for (int iy = y - 2; iy <= y + 2; iy++)
+        {
+          for (int ix = x - 6; ix <= x - 2; ix++)
+          {
+            if ((ix == x - 3 || ix == x - 5) && (iy == y - 1 || iy == y + 1))
+            {
+              fm[ix][iy] = 2;
+            }
+            else if (fm[ix][iy] == 0 && fm[ix][iy] != 1)
+              fm[ix][iy] = 11;
+          }
+        }
+
+        if (DF < 182 && DL0 < 182 && DR0 < 182)
+        {
+          fm[x - 6][y] = 1;
+          fm[x - 6][y - 1] = 1;
+          fm[x - 6][y - 2] = 1;
+          fm[x - 6][y + 1] = 1;
+          fm[x - 6][y + 2] = 1;
+        }
+        if (DL0 < 182 && DR0 > 182)
+        {
+          fm[x - 6][y] = 1;
+          fm[x - 6][y + 1] = 1;
+          fm[x - 6][y + 2] = 1;
+        }
+        if (DR0 < 182 && DL0 > 182)
+        {
+          fm[x - 6][y] = 1;
+          fm[x - 6][y - 1] = 1;
+          fm[x - 6][y - 2] = 1;
+        }
+
+        if (DR001 < 160 && DR102 < 160)
+        {
+          fm[x - 2][y - 2] = 1;
+          fm[x - 3][y - 2] = 1;
+          fm[x - 4][y - 2] = 1;
+          fm[x - 5][y - 2] = 1;
+          fm[x - 6][y - 2] = 1;
+        }
+        if (DR001 < 160 && DR102 > 160)
+        {
+          fm[x - 4][y - 2] = 1;
+          fm[x - 5][y - 2] = 1;
+          fm[x - 6][y - 2] = 1;
+        }
+        if (DR001 > 160 && DR102 < 160)
+        {
+          fm[x - 2][y - 2] = 1;
+          fm[x - 3][y - 2] = 1;
+          fm[x - 4][y - 2] = 1;
+        }
+
+        if (DL001 < 160 && DL102 < 160)
+        {
+          fm[x - 2][y + 2] = 1;
+          fm[x - 3][y + 2] = 1;
+          fm[x - 4][y + 2] = 1;
+          fm[x - 5][y + 2] = 1;
+          fm[x - 6][y + 2] = 1;
+        }
+        if (DL001 < 160 && DL102 > 160)
+        {
+          fm[x - 4][y + 2] = 1;
+          fm[x - 5][y + 2] = 1;
+          fm[x - 6][y + 2] = 1;
+        }
+        if (DL001 > 160 && DL102 < 160)
+        {
+          fm[x - 2][y + 2] = 1;
+          fm[x - 3][y + 2] = 1;
+          fm[x - 4][y + 2] = 1;
+        }
+      }
+      answer = 1;
+    }
+    else if (b_recL == 0 && b_recM >= 0 && b_recR > 0 && DL0 < 65)
+    {
+      printf("there is a black hole in front & there is a wall on left\n");
+      if (dir == 1)
+      {
+        for (int iy = y - 6; iy <= y - 2; iy++)
+        {
+          for (int ix = x - 2; ix <= x + 2; ix++)
+          {
+            if (fm[ix][iy] == 2 || fm[ix][iy] == 11)
+              return 1;
+          }
+        }
+
+        for (int iy = y - 6; iy <= y - 2; iy++)
+        {
+          for (int ix = x - 2; ix <= x + 2; ix++)
+          {
+            if ((ix == x - 1 || ix == x + 1) && (iy == y - 3 || iy == y - 5))
+            {
+              fm[ix][iy] = 2;
+            }
+            else if (fm[ix][iy] == 0 && fm[ix][iy] != 1)
+              fm[ix][iy] = 11;
+          }
+        }
+
+        if (DF < 182 && DL0 < 182 && DR0 < 182)
+        {
+          fm[x][y - 6] = 1;
+          fm[x - 1][y - 6] = 1;
+          fm[x - 2][y - 6] = 1;
+          fm[x + 1][y - 6] = 1;
+          fm[x + 2][y - 6] = 1;
+        }
+        if (DL0 < 182 && DR0 > 182)
+        {
+          fm[x][y - 6] = 1;
+          fm[x - 1][y - 6] = 1;
+          fm[x - 2][y - 6] = 1;
+        }
+        if (DR0 < 182 && DL0 > 182)
+        {
+          fm[x][y - 6] = 1;
+          fm[x + 1][y - 6] = 1;
+          fm[x + 2][y - 6] = 1;
+        }
+
+        if (DR001 < 160 && DR102 < 160)
+        {
+          fm[x + 2][y - 2] = 1;
+          fm[x + 2][y - 3] = 1;
+          fm[x + 2][y - 4] = 1;
+          fm[x + 2][y - 5] = 1;
+          fm[x + 2][y - 6] = 1;
+        }
+        if (DR001 < 160 && DR102 > 160)
+        {
+          fm[x + 2][y - 4] = 1;
+          fm[x + 2][y - 5] = 1;
+          fm[x + 2][y - 6] = 1;
+        }
+        if (DR001 > 160 && DR102 < 160)
+        {
+          fm[x + 2][y - 2] = 1;
+          fm[x + 2][y - 3] = 1;
+          fm[x + 2][y - 4] = 1;
+        }
+
+        if (DL001 < 160 && DL102 < 160)
+        {
+          fm[x - 2][y - 2] = 1;
+          fm[x - 2][y - 3] = 1;
+          fm[x - 2][y - 4] = 1;
+          fm[x - 2][y - 5] = 1;
+          fm[x - 2][y - 6] = 1;
+        }
+        if (DL001 < 160 && DL102 > 160)
+        {
+          fm[x - 2][y - 4] = 1;
+          fm[x - 2][y - 5] = 1;
+          fm[x - 2][y - 6] = 1;
+        }
+        if (DL001 > 160 && DL102 < 160)
+        {
+          fm[x - 2][y - 2] = 1;
+          fm[x - 2][y - 3] = 1;
+          fm[x - 2][y - 4] = 1;
+        }
+      }
+      else if (dir == 2)
+      {
+        for (int iy = y - 2; iy <= y + 2; iy++)
+        {
+          for (int ix = x + 2; ix <= x + 6; ix++)
+          {
+            if (fm[ix][iy] == 2 || fm[ix][iy] == 11)
+              return 1;
+          }
+        }
+        for (int iy = y - 2; iy <= y + 2; iy++)
+        {
+          for (int ix = x + 2; ix <= x + 6; ix++)
+          {
+            if ((ix == x + 3 || ix == x + 5) && (iy == y - 1 || iy == y + 1))
+            {
+              fm[ix][iy] = 2;
+            }
+            else if (fm[ix][iy] == 0 && fm[ix][iy] != 1)
+              fm[ix][iy] = 11;
+          }
+        }
+
+        if (DF < 182 && DL0 < 182 && DR0 < 182)
+        {
+          fm[x + 6][y] = 1;
+          fm[x + 6][y - 1] = 1;
+          fm[x + 6][y - 2] = 1;
+          fm[x + 6][y + 1] = 1;
+          fm[x + 6][y + 2] = 1;
+        }
+        if (DL0 < 182 && DR0 > 182)
+        {
+          fm[x + 6][y] = 1;
+          fm[x + 6][y - 1] = 1;
+          fm[x + 6][y - 2] = 1;
+        }
+        if (DR0 < 182 && DL0 > 182)
+        {
+          fm[x + 6][y] = 1;
+          fm[x + 6][y + 1] = 1;
+          fm[x + 6][y + 2] = 1;
+        }
+
+        if (DR001 < 160 && DR102 < 160)
+        {
+          fm[x + 2][y + 2] = 1;
+          fm[x + 3][y + 2] = 1;
+          fm[x + 4][y + 2] = 1;
+          fm[x + 5][y + 2] = 1;
+          fm[x + 6][y + 2] = 1;
+        }
+        if (DR001 < 160 && DR102 > 160)
+        {
+          fm[x + 4][y + 2] = 1;
+          fm[x + 5][y + 2] = 1;
+          fm[x + 6][y + 2] = 1;
+        }
+        if (DR001 > 160 && DR102 < 160)
+        {
+          fm[x + 2][y + 2] = 1;
+          fm[x + 3][y + 2] = 1;
+          fm[x + 4][y + 2] = 1;
+        }
+
+        if (DL001 < 160 && DL102 < 160)
+        {
+          fm[x + 2][y - 2] = 1;
+          fm[x + 3][y - 2] = 1;
+          fm[x + 4][y - 2] = 1;
+          fm[x + 5][y - 2] = 1;
+          fm[x + 6][y - 2] = 1;
+        }
+        if (DL001 < 160 && DL102 > 160)
+        {
+          fm[x + 4][y - 2] = 1;
+          fm[x + 5][y - 2] = 1;
+          fm[x + 6][y - 2] = 1;
+        }
+        if (DL001 > 160 && DL102 < 160)
+        {
+          fm[x + 2][y - 2] = 1;
+          fm[x + 3][y - 2] = 1;
+          fm[x + 4][y - 2] = 1;
+        }
+      }
+      else if (dir == 3)
+      {
+        for (int iy = y + 2; iy <= y + 6; iy++)
+        {
+          for (int ix = x - 2; ix <= x + 2; ix++)
+          {
+            if (fm[ix][iy] == 2 || fm[ix][iy] == 11)
+              return 1;
+          }
+        }
+        for (int iy = y + 2; iy <= y + 6; iy++)
+        {
+          for (int ix = x - 2; ix <= x + 2; ix++)
+          {
+            if ((ix == x + 1 || ix == x - 1) && (iy == y + 3 || iy == y + 5))
+            {
+              fm[ix][iy] = 2;
+            }
+            else if (fm[ix][iy] == 0 && fm[ix][iy] != 1)
+              fm[ix][iy] = 11;
+          }
+        }
+
+        if (DF < 182 && DL0 < 182 && DR0 < 182)
+        {
+          fm[x][y + 6] = 1;
+          fm[x - 1][y + 6] = 1;
+          fm[x - 2][y + 6] = 1;
+          fm[x + 1][y + 6] = 1;
+          fm[x + 2][y + 6] = 1;
+        }
+        if (DL0 < 182 && DR0 > 182)
+        {
+          fm[x][y + 6] = 1;
+          fm[x + 1][y + 6] = 1;
+          fm[x + 2][y + 6] = 1;
+        }
+        if (DR0 < 182 && DL0 > 182)
+        {
+          fm[x][y + 6] = 1;
+          fm[x - 1][y + 6] = 1;
+          fm[x - 2][y + 6] = 1;
+        }
+
+        if (DR001 < 160 && DR102 < 160)
+        {
+          fm[x - 2][y + 2] = 1;
+          fm[x - 2][y + 3] = 1;
+          fm[x - 2][y + 4] = 1;
+          fm[x - 2][y + 5] = 1;
+          fm[x - 2][y + 6] = 1;
+        }
+        if (DR001 < 160 && DR102 > 160)
+        {
+          fm[x - 2][y + 4] = 1;
+          fm[x - 2][y + 5] = 1;
+          fm[x - 2][y + 6] = 1;
+        }
+        if (DR001 > 160 && DR102 < 160)
+        {
+          fm[x - 2][y + 2] = 1;
+          fm[x - 2][y + 3] = 1;
+          fm[x - 2][y + 4] = 1;
+        }
+
+        if (DL001 < 160 && DL102 < 160)
+        {
+          fm[x + 2][y + 2] = 1;
+          fm[x + 2][y + 3] = 1;
+          fm[x + 2][y + 4] = 1;
+          fm[x + 2][y + 5] = 1;
+          fm[x + 2][y + 6] = 1;
+        }
+        if (DL001 < 160 && DL102 > 160)
+        {
+          fm[x + 2][y + 4] = 1;
+          fm[x + 2][y + 5] = 1;
+          fm[x + 2][y + 6] = 1;
+        }
+        if (DL001 > 160 && DL102 < 160)
+        {
+          fm[x + 2][y + 2] = 1;
+          fm[x + 2][y + 3] = 1;
+          fm[x + 2][y + 4] = 1;
+        }
+      }
+      else if (dir == 4)
+      {
+        for (int iy = y - 2; iy <= y + 2; iy++)
+        {
+          for (int ix = x - 6; ix <= x - 2; ix++)
+          {
+            if (fm[ix][iy] == 2 || fm[ix][iy] == 11)
+              return 1;
+          }
+        }
+
         for (int iy = y - 2; iy <= y + 2; iy++)
         {
           for (int ix = x - 6; ix <= x - 2; ix++)
@@ -1150,6 +1814,16 @@ int c_hole(int mode)
         {
           for (int ix = x - 4; ix <= x; ix++)
           {
+            printf("ENTERING THE NEW FOR   \n");
+            if (fm[ix][iy] == 2 || fm[ix][iy] == 11)
+              return 1;
+          }
+        }
+        for (int iy = y - 6; iy <= y - 2; iy++)
+        {
+          for (int ix = x - 4; ix <= x; ix++)
+          {
+            printf("ENTERING THE OLD FOR   \n");
             if ((ix == x - 1 || ix == x - 3) && (iy == y - 3 || iy == y - 5))
             {
               fm[ix][iy] = 2;
@@ -1202,6 +1876,15 @@ int c_hole(int mode)
       }
       else if (dir == 2)
       {
+        for (int iy = y - 4; iy <= y; iy++)
+        {
+          for (int ix = x + 2; ix <= x + 6; ix++)
+          {
+            if (fm[ix][iy] == 2 || fm[ix][iy] == 11)
+              return 1;
+          }
+        }
+
         for (int iy = y - 4; iy <= y; iy++)
         {
           for (int ix = x + 2; ix <= x + 6; ix++)
@@ -1262,6 +1945,15 @@ int c_hole(int mode)
         {
           for (int ix = x; ix <= x + 4; ix++)
           {
+            if (fm[ix][iy] == 2 || fm[ix][iy] == 11)
+              return 1;
+          }
+        }
+
+        for (int iy = y + 2; iy <= y + 6; iy++)
+        {
+          for (int ix = x; ix <= x + 4; ix++)
+          {
             if ((ix == x + 1 || ix == x + 3) && (iy == y + 3 || iy == y + 5))
             {
               fm[ix][iy] = 2;
@@ -1314,6 +2006,15 @@ int c_hole(int mode)
       }
       else if (dir == 4)
       {
+        for (int iy = y; iy <= y + 4; iy++)
+        {
+          for (int ix = x - 6; ix <= x - 2; ix++)
+          {
+            if (fm[ix][iy] == 2 || fm[ix][iy] == 11)
+              return 1;
+          }
+        }
+
         for (int iy = y; iy <= y + 4; iy++)
         {
           for (int ix = x - 6; ix <= x - 2; ix++)
@@ -1380,6 +2081,15 @@ int c_hole(int mode)
         {
           for (int ix = x; ix <= x + 4; ix++)
           {
+            if (fm[ix][iy] == 2 || fm[ix][iy] == 11)
+              return 1;
+          }
+        }
+
+        for (int iy = y - 6; iy <= y - 2; iy++)
+        {
+          for (int ix = x; ix <= x + 4; ix++)
+          {
             if ((ix == x + 1 || ix == x + 3) && (iy == y - 3 || iy == y - 5))
             {
               fm[ix][iy] = 2;
@@ -1432,6 +2142,15 @@ int c_hole(int mode)
       }
       else if (dir == 2)
       {
+        for (int iy = y; iy <= y + 4; iy++)
+        {
+          for (int ix = x + 2; ix <= x + 6; ix++)
+          {
+            if (fm[ix][iy] == 2 || fm[ix][iy] == 11)
+              return 1;
+          }
+        }
+
         for (int iy = y; iy <= y + 4; iy++)
         {
           for (int ix = x + 2; ix <= x + 6; ix++)
@@ -1493,6 +2212,15 @@ int c_hole(int mode)
         {
           for (int ix = x - 4; ix <= x; ix++)
           {
+            if (fm[ix][iy] == 2 || fm[ix][iy] == 11)
+              return 1;
+          }
+        }
+
+        for (int iy = y + 2; iy <= y + 6; iy++)
+        {
+          for (int ix = x - 4; ix <= x; ix++)
+          {
             if ((ix == x - 3 || ix == x - 1) && (iy == y + 3 || iy == y + 5))
             {
               fm[ix][iy] = 2;
@@ -1550,6 +2278,15 @@ int c_hole(int mode)
         {
           for (int ix = x - 6; ix <= x - 2; ix++)
           {
+            if (fm[ix][iy] == 2 || fm[ix][iy] == 11)
+              return 1;
+          }
+        }
+
+        for (int iy = y; iy <= y - 4; iy++)
+        {
+          for (int ix = x - 6; ix <= x - 2; ix++)
+          {
             if ((ix == x - 3 || ix == x - 5) && (iy == y - 1 || iy == y - 3))
             {
               fm[ix][iy] = 2;
@@ -1603,6 +2340,99 @@ int c_hole(int mode)
       answer = 1;
     }
   }
+
+  if (mode == 2 && dir > 4)
+  {
+    int b_rec45r = 0, b_rec45l = 0;
+
+    for (xh = 0; xh < 64; xh++)
+    {
+      red = wb_camera_image_get_red(image, width, xh, 10);
+      green = wb_camera_image_get_green(image, width, xh, 10);
+      blue = wb_camera_image_get_blue(image, width, xh, 10);
+      if (b_hole_shadow || b_hole_org || b_hole_new)
+      {
+        if (xh <= 32)
+          b_rec45l++;
+        else if (xh >= 32)
+          b_rec45r++;
+
+        printf(" b_rec45l=%3d  b_rec45r=%3d\n", b_rec45l, b_rec45r);
+        if ((b_rec45l > b_rec45r && DR1 < 65) || (b_rec45l < b_rec45r && DL1 < 65) || (b_rec45r + b_rec45l >= 40))
+        {
+          roll_str(-1);
+          printf("brec45 injaaaaa  dir=%3d  \n", dir);
+          if (dir == 5)
+          {
+
+            for (int iy = y - 6; iy <= y - 2; iy++)
+            {
+              for (int ix = x + 2; ix <= x + 6; ix++)
+              {
+                if ((ix == x + 3 || ix == x + 5) && (iy == y - 3 || iy == y - 5))
+                {
+                  fm[ix][iy] = 2;
+                }
+                else if (fm[ix][iy] == 0 && fm[ix][iy] != 1)
+                  fm[ix][iy] = 11;
+              }
+            }
+          }
+          else if (dir == 6)
+          {
+
+            for (int iy = y + 2; iy <= y + 6; iy++)
+            {
+              for (int ix = x + 2; ix <= x + 6; ix++)
+              {
+                if ((ix == x + 3 || ix == x + 5) && (iy == y + 3 || iy == y + 5))
+                {
+                  fm[ix][iy] = 2;
+                }
+                else if (fm[ix][iy] == 0 && fm[ix][iy] != 1)
+                  fm[ix][iy] = 11;
+              }
+            }
+          }
+          else if (dir == 7)
+          {
+
+            for (int iy = y + 2; iy <= y + 6; iy++)
+            {
+              for (int ix = x - 6; ix <= x - 2; ix++)
+              {
+                if ((ix == x - 3 || ix == x - 5) && (iy == y + 3 || iy == y + 5))
+                {
+                  fm[ix][iy] = 2;
+                }
+                else if (fm[ix][iy] == 0 && fm[ix][iy] != 1)
+                  fm[ix][iy] = 11;
+              }
+            }
+          }
+          else if (dir == 8)
+          {
+            printf("hhhhhhHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHFFFFFFFFFFFFFFFRRRR");
+            for (int iy = y - 6; iy <= y - 2; iy++)
+            {
+              for (int ix = x - 6; ix <= x - 2; ix++)
+              {
+                if ((ix == x - 3 || ix == x - 5) && (iy == y - 3 || iy == y - 5))
+                {
+                  fm[ix][iy] = 2;
+                }
+                else if (fm[ix][iy] == 0 && fm[ix][iy] != 1)
+                  fm[ix][iy] = 11;
+              }
+            }
+          }
+          answer = 2;
+          break;
+        }
+      }
+    }
+  }
+
   return answer;
 }
 
@@ -1655,7 +2485,7 @@ void colors()
           color = 3;
       }
 
-      else if (red != green && red != blue && color == 0) // GRAY
+      else if (red != green && red != blue && color == 0 && !darkblue) // GRAY
       {
         color = 4;
       }

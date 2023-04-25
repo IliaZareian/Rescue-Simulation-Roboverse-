@@ -1,4 +1,5 @@
 //   main code
+
 #include <math.h>
 #include <webots/robot.h>
 #include <webots/motor.h>
@@ -87,6 +88,8 @@ char mapS[200][200];
 int x = xs, y = ys;
 int gps_x_start, gps_y_start; // gps start
 int gpsx, gpsy;
+int gpsx_roll, gpsy_roll;
+int xRoll, yRoll;
 int A[200][200];
 int B[200][200];
 int x_end = 0;
@@ -1297,550 +1300,356 @@ void wall_set()
         }
       }
     }
+
+    fm[x][y] = 10;
   }
 
   else
   {
     if (dir == 1)
     {
-      if (DF < 100 && (fm[x][y - 2] == 0 || fm[x][y - 2] == 11)) // in jadid ast (Map)
+      if (DF < 85 && (fm[x][y - 2] == 0 || fm[x][y - 2] == 11)) // in jadid ast (Map)
       {
         fm[x][y - 2] = 1;
       }
-      if (DL4 < 100 && (fm[x - 2][y] == 0 || fm[x - 2][y] == 11)) // in jadid ast(Map)
+      if (DL4 < 85 && (fm[x - 2][y] == 0 || fm[x - 2][y] == 11)) // in jadid ast(Map)
       {
         fm[x - 2][y] = 1;
       }
-      if (DR4 < 100 && (fm[x + 2][y] == 0 || fm[x + 2][y] == 11)) // in jadid ast (Map)
+      if (DR4 < 85 && (fm[x + 2][y] == 0 || fm[x + 2][y] == 11)) // in jadid ast (Map)
       {
         fm[x + 2][y] = 1;
       }
-      if (DB < 100 && (fm[x][y + 2] == 0 || fm[x][y + 2] == 11)) // in jadid ast (Map)
+      if (DB < 85 && (fm[x][y + 2] == 0 || fm[x][y + 2] == 11)) // in jadid ast (Map)
       {
         fm[x][y + 2] = 1;
       }
     }
     if (dir == 2)
     {
-      if (DF < 100 && (fm[x + 2][y] == 0 || fm[x + 2][y] == 11)) // in jadid ast (Map)
+      if (DF < 85 && (fm[x + 2][y] == 0 || fm[x + 2][y] == 11)) // in jadid ast (Map)
       {
         fm[x + 2][y] = 1;
       }
-      if (DL4 < 100 && (fm[x][y - 2] == 0 || fm[x][y - 2] == 11)) // in jadid ast (Map)
+      if (DL4 < 85 && (fm[x][y - 2] == 0 || fm[x][y - 2] == 11)) // in jadid ast (Map)
       {
         fm[x][y - 2] = 1;
       }
-      if (DR4 < 100 && (fm[x][y + 2] == 0 || fm[x][y + 2] == 11)) // in jadid ast (Map)
+      if (DR4 < 85 && (fm[x][y + 2] == 0 || fm[x][y + 2] == 11)) // in jadid ast (Map)
       {
         fm[x][y + 2] = 1;
       }
-      if (DB < 100 && (fm[x - 2][y] == 0 || fm[x - 2][y] == 11)) // in jadid ast (Map)
+      if (DB < 85 && (fm[x - 2][y] == 0 || fm[x - 2][y] == 11)) // in jadid ast (Map)
       {
         fm[x - 2][y] = 1;
       }
     }
     if (dir == 3)
     {
-      if (DF < 100 && (fm[x][y + 2] == 0 || fm[x][y + 2] == 11)) // in jadid ast (Map)
+      if (DF < 85 && (fm[x][y + 2] == 0 || fm[x][y + 2] == 11)) // in jadid ast (Map)
       {
         fm[x][y + 2] = 1;
       }
-      if (DL4 < 100 && (fm[x + 2][y] == 0 || fm[x + 2][y] == 11)) // in jadid ast (Map)
+      if (DL4 < 85 && (fm[x + 2][y] == 0 || fm[x + 2][y] == 11)) // in jadid ast (Map)
       {
         fm[x + 2][y] = 1;
       }
-      if (DR4 < 100 && (fm[x - 2][y] == 0 || fm[x - 2][y] == 11)) // in jadid ast (Map)
+      if (DR4 < 85 && (fm[x - 2][y] == 0 || fm[x - 2][y] == 11)) // in jadid ast (Map)
       {
         fm[x - 2][y] = 1;
       }
-      if (DB < 100 && (fm[x][y - 2] == 0 || fm[x][y - 2] == 11)) // in jadid ast (Map)
+      if (DB < 85 && (fm[x][y - 2] == 0 || fm[x][y - 2] == 11)) // in jadid ast (Map)
       {
         fm[x][y - 2] = 1;
       }
     }
     if (dir == 4)
     {
-      if (DF < 100 && (fm[x - 2][y] == 0 || fm[x - 2][y] == 11)) // in jadid ast (Map)
+      if (DF < 85 && (fm[x - 2][y] == 0 || fm[x - 2][y] == 11)) // in jadid ast (Map)
       {
         fm[x - 2][y] = 1;
       }
-      if (DL4 < 100 && (fm[x][y + 2] == 0 || fm[x][y + 2] == 11)) // in jadid ast (Map)
+      if (DL4 < 85 && (fm[x][y + 2] == 0 || fm[x][y + 2] == 11)) // in jadid ast (Map)
       {
         fm[x][y + 2] = 1;
       }
-      if (DR4 < 100 && (fm[x][y - 2] == 0 || fm[x][y - 2] == 11)) // in jadid ast (Map)
+      if (DR4 < 85 && (fm[x][y - 2] == 0 || fm[x][y - 2] == 11)) // in jadid ast (Map)
       {
         fm[x][y - 2] = 1;
       }
-      if (DB < 100 && (fm[x + 2][y] == 0 || fm[x + 2][y] == 11)) // in jadid ast (Map)
+      if (DB < 85 && (fm[x + 2][y] == 0 || fm[x + 2][y] == 11)) // in jadid ast (Map)
       {
         fm[x + 2][y] = 1;
       }
     }
   }
-  fm[x][y + 1] = 0;
-  fm[x][y - 1] = 0;
-  fm[x + 1][y] = 0;
-  fm[x - 1][y] = 0;
-
-  fm[x][y] = 10;
 }
 
 void roll_back()
 {
-  printf("***********************Entering Roll_Back   \n");
   if (x % 2 != 0 || y % 2 != 0)
   {
+    printf("***********************Entering Roll_Back   \n");
     printf(" DL2=%3d    DL1=%3d     DF=%3d     DR1=%3d    DR2=%3d \n", DL2, DL1, DF, DR1, DR2);
     printf(" DL3=%3d                                      DR3=%3d \n", DL3, DR3);
     printf(" DL4=%3d                                      DR4=%3d \n", DL4, DR4);
     printf(" DL5=%3d                                      DR5=%3d \n", DL5, DR5);
     printf(" DL6=%3d    DL7=%3d     DB=%3d     DR7=%3d    DR6=%3d \n", DL6, DL7, DB, DR7, DR6);
     printf("whatsup= %d   \n", whatsup);
+
     if (whatsup == 1 || whatsup == 4 || whatsup == 5 || whatsup == 8)
     {
-      if (dir == 1 && x % 2 == 0 && (y - 1) % 2 == 0 && DF > 100)
+      if (dir == 1 && x % 2 == 0 && (y - 1) % 2 == 0 && DF > 85 && (fm[x][y - 1] == 0 || fm[x][y - 1] == 10))
       {
-        while (x % 2 != 0 || y % 2 != 0)
-        {
-          go(50, 50);
-          delay(400);
-          go(0, 0);
-          read_gps();
-          x = ((gpsx - gps_x_start + 15) / 30.001) + xs;
-          y = ((gpsy - gps_y_start + 15) / 30.001) + ys;
-          read_gps();
-        }
+        gpsy_roll = gpsy_roll - 60;
+        roll_str(1);
       }
-      else if (dir == 2 && (x + 1) % 2 == 0 && y % 2 == 0 && DF > 100)
+      else if (dir == 2 && (x + 1) % 2 == 0 && y % 2 == 0 && DF > 85 && (fm[x + 1][y] == 0 || fm[x + 1][y] == 10))
       {
-        while (x % 2 != 0 || y % 2 != 0)
-        {
-          go(50, 50);
-          delay(400);
-          go(0, 0);
-          read_gps();
-          x = ((gpsx - gps_x_start + 15) / 30.001) + xs;
-          y = ((gpsy - gps_y_start + 15) / 30.001) + ys;
-          read_gps();
-        }
+        gpsx_roll = gpsx_roll + 60;
+        roll_str(1);
       }
-      else if (dir == 3 && x % 2 == 0 && (y + 1) % 2 == 0 && DF > 100)
+      else if (dir == 3 && x % 2 == 0 && (y + 1) % 2 == 0 && DF > 85 && (fm[x][y + 1] == 0 || fm[x][y + 1] == 10))
       {
-        while (x % 2 != 0 || y % 2 != 0)
-        {
-          go(50, 50);
-          delay(400);
-          go(0, 0);
-          read_gps();
-          x = ((gpsx - gps_x_start + 15) / 30.001) + xs;
-          y = ((gpsy - gps_y_start + 15) / 30.001) + ys;
-          read_gps();
-        }
+        gpsy_roll = gpsy_roll - 60;
+        roll_str(1);
       }
-      else if (dir == 4 && (x - 1) % 2 == 0 && y % 2 == 0 && DF > 100)
+      else if (dir == 4 && (x - 1) % 2 == 0 && y % 2 == 0 && DF > 85 && (fm[x - 1][y] == 0 || fm[x - 1][y] == 10))
       {
-        while (x % 2 != 0 || y % 2 != 0)
-        {
-          go(50, 50);
-          delay(400);
-          go(0, 0);
-          read_gps();
-          x = ((gpsx - gps_x_start + 15) / 30.001) + xs;
-          y = ((gpsy - gps_y_start + 15) / 30.001) + ys;
-          read_gps();
-        }
+        gpsx_roll = gpsx_roll - 60;
+        roll_str(1);
       }
       else
       {
-        // fm[x][y] = 14;
-        printf("ENTERING YOUR IF   x = %3d     y = %3d   fm[x][y] = %3d   DF = %3d\n", x, y, fm[x][y],DF);
-        while (x % 2 != 0 || y % 2 != 0)
+        if (dir == 1)
         {
-          go(-50, -50);
-          delay(400);
-          go(0, 0);
-          read_gps();
-          x = ((gpsx - gps_x_start + 15) / 30.001) + xs;
-          y = ((gpsy - gps_y_start + 15) / 30.001) + ys;
-          read_gps();
+          yRoll = yRoll - 2;
         }
+        if (dir == 2)
+        {
+          xRoll = xRoll + 2;
+        }
+        if (dir == 3)
+        {
+          yRoll = yRoll + 2;
+        }
+        if (dir == 4)
+        {
+          xRoll = xRoll - 2;
+        }
+        fm[xRoll][yRoll] = 14;
+        roll_str(-1);
       }
     }
 
     if (whatsup == 3 || whatsup == 6)
     {
-      if (dir == 1 && x % 2 == 0 && (y - 1) % 2 == 0 && DF > 100)
+      if (dir == 1 && x % 2 == 0 && (y - 1) % 2 == 0 && DF > 85 && (fm[x][y - 1] == 0 || fm[x][y - 1] == 10))
       {
-        while (x % 2 != 0 || y % 2 != 0)
-        {
-          go(50, 50);
-          delay(400);
-          go(0, 0);
-          read_gps();
-          x = ((gpsx - gps_x_start + 15) / 30.001) + xs;
-          y = ((gpsy - gps_y_start + 15) / 30.001) + ys;
-          read_gps();
-        }
+        gpsy_roll = gpsy_roll - 60;
+        roll_str(1);
       }
-      else if (dir == 2 && (x + 1) % 2 == 0 && y % 2 == 0 && DF > 100)
+      else if (dir == 2 && (x + 1) % 2 == 0 && y % 2 == 0 && DF > 85 && (fm[x + 1][y] == 0 || fm[x + 1][y] == 10))
       {
-        while (x % 2 != 0 || y % 2 != 0)
-        {
-          go(50, 50);
-          delay(400);
-          go(0, 0);
-          read_gps();
-          x = ((gpsx - gps_x_start + 15) / 30.001) + xs;
-          y = ((gpsy - gps_y_start + 15) / 30.001) + ys;
-          read_gps();
-        }
+        gpsx_roll = gpsx_roll + 60;
+        roll_str(1);
       }
-      else if (dir == 3 && x % 2 == 0 && (y + 1) % 2 == 0 && DF > 100)
+      else if (dir == 3 && x % 2 == 0 && (y + 1) % 2 == 0 && DF > 85 && (fm[x][y + 1] == 0 || fm[x][y + 1] == 10))
       {
-        while (x % 2 != 0 || y % 2 != 0)
-        {
-          go(50, 50);
-          delay(400);
-          go(0, 0);
-          read_gps();
-          x = ((gpsx - gps_x_start + 15) / 30.001) + xs;
-          y = ((gpsy - gps_y_start + 15) / 30.001) + ys;
-          read_gps();
-        }
+        gpsy_roll = gpsy_roll + 60;
+        roll_str(1);
       }
-      else if (dir == 4 && (x - 1) % 2 == 0 && y % 2 == 0 && DF > 100)
+      else if (dir == 4 && (x - 1) % 2 == 0 && y % 2 == 0 && DF > 85 && (fm[x - 1][y] == 0 || fm[x - 1][y] == 10))
       {
-        while (x % 2 != 0 || y % 2 != 0)
-        {
-          go(50, 50);
-          delay(400);
-          go(0, 0);
-          read_gps();
-          x = ((gpsx - gps_x_start + 15) / 30.001) + xs;
-          y = ((gpsy - gps_y_start + 15) / 30.001) + ys;
-          read_gps();
-        }
+        gpsx_roll = gpsx_roll - 60;
+        roll_str(1);
       }
 
-      else if (dir == 1 && (x - 1) % 2 == 0 && y % 2 == 0 && DL4 > 100)
+      else if (dir == 1 && (x - 1) % 2 == 0 && y % 2 == 0 && DL4 > 85 && (fm[x - 1][y] == 0 || fm[x - 1][y] == 10))
       {
         turn(-90);
-        while (x % 2 != 0 || y % 2 != 0)
-        {
-          go(50, 50);
-          delay(400);
-          go(0, 0);
-          read_gps();
-          x = ((gpsx - gps_x_start + 15) / 30.001) + xs;
-          y = ((gpsy - gps_y_start + 15) / 30.001) + ys;
-          read_gps();
-        }
+        gpsx_roll = gpsx_roll - 60;
+        roll_str(1);
       }
-      else if (dir == 2 && x % 2 == 0 && (y - 1) % 2 == 0 && DL4 > 100)
+      else if (dir == 2 && x % 2 == 0 && (y - 1) % 2 == 0 && DL4 > 85 && (fm[x][y - 1] == 0 || fm[x][y - 1] == 10))
       {
         turn(-90);
-        while (x % 2 != 0 || y % 2 != 0)
-        {
-          go(50, 50);
-          delay(400);
-          go(0, 0);
-          read_gps();
-          x = ((gpsx - gps_x_start + 15) / 30.001) + xs;
-          y = ((gpsy - gps_y_start + 15) / 30.001) + ys;
-          read_gps();
-        }
+        gpsy_roll = gpsy_roll - 60;
+        roll_str(1);
       }
-      else if (dir == 3 && (x + 1) % 2 == 0 && y % 2 == 0 && DL4 > 100)
+      else if (dir == 3 && (x + 1) % 2 == 0 && y % 2 == 0 && DL4 > 85 && (fm[x + 1][y] == 0 || fm[x + 1][y] == 10))
       {
         turn(-90);
-        while (x % 2 != 0 || y % 2 != 0)
-        {
-          go(50, 50);
-          delay(400);
-          go(0, 0);
-          read_gps();
-          x = ((gpsx - gps_x_start + 15) / 30.001) + xs;
-          y = ((gpsy - gps_y_start + 15) / 30.001) + ys;
-          read_gps();
-        }
+        gpsx_roll = gpsx_roll + 60;
+        roll_str(1);
       }
-      else if (dir == 4 && x % 2 == 0 && (y + 1) % 2 == 0 && DL4 > 100)
+      else if (dir == 4 && x % 2 == 0 && (y + 1) % 2 == 0 && DL4 > 85 && (fm[x][y + 1] == 0 || fm[x][y + 1] == 10))
       {
         turn(-90);
-        while (x % 2 != 0 || y % 2 != 0)
-        {
-          go(50, 50);
-          delay(400);
-          go(0, 0);
-          read_gps();
-          x = ((gpsx - gps_x_start + 15) / 30.001) + xs;
-          y = ((gpsy - gps_y_start + 15) / 30.001) + ys;
-          read_gps();
-        }
+        gpsy_roll = gpsy_roll + 60;
+        roll_str(1);
       }
 
-      else if (dir == 1 && (x + 1) % 2 == 0 && y % 2 == 0 && DR4 > 100)
+      else if (dir == 1 && (x + 1) % 2 == 0 && y % 2 == 0 && DR4 > 85 && (fm[x + 1][y] == 0 || fm[x + 1][y] == 10))
       {
         turn(90);
-        while (x % 2 != 0 || y % 2 != 0)
-        {
-          go(50, 50);
-          delay(400);
-          go(0, 0);
-          read_gps();
-          x = ((gpsx - gps_x_start + 15) / 30.001) + xs;
-          y = ((gpsy - gps_y_start + 15) / 30.001) + ys;
-          read_gps();
-        }
+        gpsx_roll = gpsx_roll + 60;
+        roll_str(1);
       }
-      else if (dir == 2 && x % 2 == 0 && (y + 1) % 2 == 0 && DR4 > 100)
+      else if (dir == 2 && x % 2 == 0 && (y + 1) % 2 == 0 && DR4 > 85 && (fm[x][y + 1] == 0 || fm[x][y + 1] == 10))
       {
         turn(90);
-        while (x % 2 != 0 || y % 2 != 0)
-        {
-          go(50, 50);
-          delay(400);
-          go(0, 0);
-          read_gps();
-          x = ((gpsx - gps_x_start + 15) / 30.001) + xs;
-          y = ((gpsy - gps_y_start + 15) / 30.001) + ys;
-          read_gps();
-        }
+        gpsy_roll = gpsy_roll + 60;
+        roll_str(1);
       }
-      else if (dir == 3 && (x - 1) % 2 == 0 && y % 2 == 0 && DR4 > 100)
+      else if (dir == 3 && (x - 1) % 2 == 0 && y % 2 == 0 && DR4 > 85 && (fm[x - 1][y] == 0 || fm[x - 1][y] == 10))
       {
         turn(90);
-        while (x % 2 != 0 || y % 2 != 0)
-        {
-          go(50, 50);
-          delay(400);
-          go(0, 0);
-          read_gps();
-          x = ((gpsx - gps_x_start + 15) / 30.001) + xs;
-          y = ((gpsy - gps_y_start + 15) / 30.001) + ys;
-          read_gps();
-        }
+        gpsx_roll = gpsx_roll - 60;
+        roll_str(1);
       }
-      else if (dir == 4 && x % 2 == 0 && (y - 1) % 2 == 0 && DR4 > 100)
+      else if (dir == 4 && x % 2 == 0 && (y - 1) % 2 == 0 && DR4 > 85 && (fm[x][y - 1] == 0 || fm[x][y - 1] == 10))
       {
         turn(90);
-        while (x % 2 != 0 || y % 2 != 0)
-        {
-          go(50, 50);
-          delay(400);
-          go(0, 0);
-          read_gps();
-          x = ((gpsx - gps_x_start + 15) / 30.001) + xs;
-          y = ((gpsy - gps_y_start + 15) / 30.001) + ys;
-          read_gps();
-        }
+        gpsy_roll = gpsy_roll - 60;
+        roll_str(1);
       }
 
       else
       {
-        // fm[x][y] = 14;
         turn(45);
-        while (x % 2 != 0 || y % 2 != 0)
+        if (dir == 5)
         {
-          go(-50, -50);
-          delay(400);
-          go(0, 0);
-          read_gps();
-          x = ((gpsx - gps_x_start + 15) / 30.001) + xs;
-          y = ((gpsy - gps_y_start + 15) / 30.001) + ys;
-          read_gps();
+          xRoll = xRoll + 2;
+          yRoll = yRoll - 2;
         }
+        if (dir == 7)
+        {
+          xRoll = xRoll - 2;
+          yRoll = yRoll + 2;
+        }
+        fm[xRoll][yRoll] = 14;
+        for (int iy = minyMap; iy <= maxyMap; iy++)
+        {
+          for (int ix = minxMap; ix <= maxxMap; ix++)
+          {
+            if (ix == x && iy == y)
+              printf("%s %2d%s", ANSI_COLOR_GREEN, fm[ix][iy], ANSI_COLOR_RESET);
+            else if (fm[ix][iy] == 0)
+              printf("%s  .%s", ANSI_COLOR_GRAY, ANSI_COLOR_RESET);
+            else
+              printf(" %2d", fm[ix][iy]);
+          }
+          printf("\n");
+        }
+        printf("ENTERING THE ELSE OF ROLL BACK     xRoll = %3d    yRoll = %3d \n", xRoll, yRoll);
+
+        roll_str(-1);
         turn(-45);
       }
     }
 
     if (whatsup == 2 || whatsup == 7)
     {
-      if (dir == 1 && x % 2 == 0 && (y - 1) % 2 == 0 && DF > 100)
+      if (dir == 1 && x % 2 == 0 && (y - 1) % 2 == 0 && DF > 85 && (fm[x][y] == 0 || fm[x][y] == 10))
       {
-        while (x % 2 != 0 || y % 2 != 0)
-        {
-          go(50, 50);
-          delay(400);
-          go(0, 0);
-          read_gps();
-          x = ((gpsx - gps_x_start + 15) / 30.001) + xs;
-          y = ((gpsy - gps_y_start + 15) / 30.001) + ys;
-          read_gps();
-        }
+        gpsy_roll = gpsy_roll - 60;
+        roll_str(1);
       }
-      else if (dir == 2 && (x + 1) % 2 == 0 && y % 2 == 0 && DF > 100)
+      else if (dir == 2 && (x + 1) % 2 == 0 && y % 2 == 0 && DF > 85 && (fm[x][y] == 0 || fm[x][y] == 10))
       {
-        while (x % 2 != 0 || y % 2 != 0)
-        {
-          go(50, 50);
-          delay(400);
-          go(0, 0);
-          read_gps();
-          x = ((gpsx - gps_x_start + 15) / 30.001) + xs;
-          y = ((gpsy - gps_y_start + 15) / 30.001) + ys;
-          read_gps();
-        }
+        gpsx_roll = gpsx_roll + 60;
+        roll_str(1);
       }
-      else if (dir == 3 && x % 2 == 0 && (y + 1) % 2 == 0 && DF > 100)
+      else if (dir == 3 && x % 2 == 0 && (y + 1) % 2 == 0 && DF > 85 && (fm[x][y] == 0 || fm[x][y] == 10))
       {
-        while (x % 2 != 0 || y % 2 != 0)
-        {
-          go(50, 50);
-          delay(400);
-          go(0, 0);
-          read_gps();
-          x = ((gpsx - gps_x_start + 15) / 30.001) + xs;
-          y = ((gpsy - gps_y_start + 15) / 30.001) + ys;
-          read_gps();
-        }
-        printf("ENTERING THE DIR 3 IF OF ROLL BACK DF\n");
+        gpsy_roll = gpsy_roll + 60;
+        roll_str(1);
       }
-      else if (dir == 4 && (x - 1) % 2 == 0 && y % 2 == 0 && DF > 100)
+      else if (dir == 4 && (x - 1) % 2 == 0 && y % 2 == 0 && DF > 85 && (fm[x][y] == 0 || fm[x][y] == 10))
       {
-        while (x % 2 != 0 || y % 2 != 0)
-        {
-          go(50, 50);
-          delay(400);
-          go(0, 0);
-          read_gps();
-          x = ((gpsx - gps_x_start + 15) / 30.001) + xs;
-          y = ((gpsy - gps_y_start + 15) / 30.001) + ys;
-          read_gps();
-        }
+        gpsx_roll = gpsx_roll + 60;
+        roll_str(1);
       }
 
-      else if (dir == 1 && (x - 1) % 2 == 0 && y % 2 == 0 && DL4 > 100)
+      else if (dir == 1 && (x - 1) % 2 == 0 && y % 2 == 0 && DL4 > 85 && (fm[x][y] == 0 || fm[x][y] == 10))
       {
         turn(-90);
-        while (x % 2 != 0 || y % 2 != 0)
-        {
-          go(50, 50);
-          delay(400);
-          go(0, 0);
-          read_gps();
-          x = ((gpsx - gps_x_start + 15) / 30.001) + xs;
-          y = ((gpsy - gps_y_start + 15) / 30.001) + ys;
-          read_gps();
-        }
+        gpsx_roll = gpsx_roll - 60;
+        roll_str(1);
       }
-      else if (dir == 2 && x % 2 == 0 && (y - 1) % 2 == 0 && DL4 > 100)
+      else if (dir == 2 && x % 2 == 0 && (y - 1) % 2 == 0 && DL4 > 85 && (fm[x][y] == 0 || fm[x][y] == 10))
       {
         turn(-90);
-        while (x % 2 != 0 || y % 2 != 0)
-        {
-          go(50, 50);
-          delay(400);
-          go(0, 0);
-          read_gps();
-          x = ((gpsx - gps_x_start + 15) / 30.001) + xs;
-          y = ((gpsy - gps_y_start + 15) / 30.001) + ys;
-          read_gps();
-        }
+        gpsy_roll = gpsy_roll - 60;
+        roll_str(1);
       }
-      else if (dir == 3 && (x + 1) % 2 == 0 && y % 2 == 0 && DL4 > 100)
+      else if (dir == 3 && (x + 1) % 2 == 0 && y % 2 == 0 && DL4 > 85 && (fm[x][y] == 0 || fm[x][y] == 10))
       {
-        printf("ENTERING THE DIR 3 IF OF ROLL BACK DL\n");
         turn(-90);
-        while (x % 2 != 0 || y % 2 != 0)
-        {
-          go(50, 50);
-          delay(400);
-          go(0, 0);
-          read_gps();
-          x = ((gpsx - gps_x_start + 15) / 30.001) + xs;
-          y = ((gpsy - gps_y_start + 15) / 30.001) + ys;
-          read_gps();
-        }
+        gpsx_roll = gpsx_roll + 60;
+        roll_str(1);
       }
-      else if (dir == 4 && x % 2 == 0 && (y + 1) % 2 == 0 && DL4 > 100)
+      else if (dir == 4 && x % 2 == 0 && (y + 1) % 2 == 0 && DL4 > 85 && (fm[x][y] == 0 || fm[x][y] == 10))
       {
         turn(-90);
-        while (x % 2 != 0 || y % 2 != 0)
-        {
-          go(50, 50);
-          delay(400);
-          go(0, 0);
-          read_gps();
-          x = ((gpsx - gps_x_start + 15) / 30.001) + xs;
-          y = ((gpsy - gps_y_start + 15) / 30.001) + ys;
-          read_gps();
-        }
+        gpsy_roll = gpsy_roll + 60;
+        roll_str(1);
       }
 
-      else if (dir == 1 && (x + 1) % 2 == 0 && y % 2 == 0 && DR4 > 100)
+      else if (dir == 1 && (x + 1) % 2 == 0 && y % 2 == 0 && DR4 > 85 && (fm[x][y] == 0 || fm[x][y] == 10))
       {
         turn(90);
-        while (x % 2 != 0 || y % 2 != 0)
-        {
-          go(50, 50);
-          delay(400);
-          go(0, 0);
-          read_gps();
-          x = ((gpsx - gps_x_start + 15) / 30.001) + xs;
-          y = ((gpsy - gps_y_start + 15) / 30.001) + ys;
-          read_gps();
-        }
+        gpsx_roll = gpsx_roll + 60;
+        roll_str(1);
       }
-      else if (dir == 2 && x % 2 == 0 && (y + 1) % 2 == 0 && DR4 > 100)
+      else if (dir == 2 && x % 2 == 0 && (y + 1) % 2 == 0 && DR4 > 85 && (fm[x][y] == 0 || fm[x][y] == 10))
       {
         turn(90);
-        while (x % 2 != 0 || y % 2 != 0)
-        {
-          go(50, 50);
-          delay(400);
-          go(0, 0);
-          read_gps();
-          x = ((gpsx - gps_x_start + 15) / 30.001) + xs;
-          y = ((gpsy - gps_y_start + 15) / 30.001) + ys;
-          read_gps();
-        }
+        gpsy_roll = gpsy_roll + 60;
+        roll_str(1);
       }
-      else if (dir == 3 && (x - 1) % 2 == 0 && y % 2 == 0 && DR4 > 100)
+      else if (dir == 3 && (x - 1) % 2 == 0 && y % 2 == 0 && DR4 > 85 && (fm[x][y] == 0 || fm[x][y] == 10))
       {
-        printf("ENTERING THE DIR 3 IF OF ROLL BACK DR\n");
         turn(90);
-        while (x % 2 != 0 || y % 2 != 0)
-        {
-          go(50, 50);
-          delay(400);
-          go(0, 0);
-          read_gps();
-          x = ((gpsx - gps_x_start + 15) / 30.001) + xs;
-          y = ((gpsy - gps_y_start + 15) / 30.001) + ys;
-          read_gps();
-        }
+        gpsx_roll = gpsx_roll - 60;
+        roll_str(1);
       }
-      else if (dir == 4 && x % 2 == 0 && (y - 1) % 2 == 0 && DR4 > 100)
+      else if (dir == 4 && x % 2 == 0 && (y - 1) % 2 == 0 && DR4 > 85 && (fm[x][y] == 0 || fm[x][y] == 10))
       {
         turn(90);
-        while (x % 2 != 0 || y % 2 != 0)
-        {
-          go(50, 50);
-          delay(400);
-          go(0, 0);
-          read_gps();
-          x = ((gpsx - gps_x_start + 15) / 30.001) + xs;
-          y = ((gpsy - gps_y_start + 15) / 30.001) + ys;
-          read_gps();
-        }
+        gpsy_roll = gpsy_roll - 60;
+        roll_str(1);
       }
       else
       {
-        printf("ENTERING THE ELSE OF ROLL BACK \n");
-        // fm[x][y] = 14;
         turn(-45);
-        while (x % 2 != 0 || y % 2 != 0)
+        if (dir == 6)
         {
-          go(-50, -50);
-          delay(400);
-          go(0, 0);
-          read_gps();
-          x = ((gpsx - gps_x_start + 15) / 30.001) + xs;
-          y = ((gpsy - gps_y_start + 15) / 30.001) + ys;
-          read_gps();
+          xRoll = xRoll + 2;
+          yRoll = yRoll + 2;
         }
+        if (dir == 8)
+        {
+          xRoll = xRoll - 2;
+          yRoll = yRoll - 2;
+        }
+        printf("ENTERING THE ELSE OF ROLL BACK     xRoll = %3d    yRoll = %3d \n", xRoll, yRoll);
+        fm[xRoll][yRoll] = 14;
+        for (int iy = minyMap; iy <= maxyMap; iy++)
+        {
+          for (int ix = minxMap; ix <= maxxMap; ix++)
+          {
+            if (ix == x && iy == y)
+              printf("%s %2d%s", ANSI_COLOR_GREEN, fm[ix][iy], ANSI_COLOR_RESET);
+            else if (fm[ix][iy] == 0)
+              printf("%s  .%s", ANSI_COLOR_GRAY, ANSI_COLOR_RESET);
+            else
+              printf(" %2d", fm[ix][iy]);
+          }
+          printf("\n");
+        }
+        roll_str(-1);
         turn(45);
       }
     }
@@ -2253,9 +2062,9 @@ void time_g()
     //   old_score = score;
     // }
 
-    // time_t t = time(NULL);
-    // struct tm tm = *localtime(&t);
-    // real_time = 600 - (((tm.tm_min * 60) + tm.tm_sec) - start_time);
+    time_t t = time(NULL);
+    struct tm tm = *localtime(&t);
+    real_time = 600 - (((tm.tm_min * 60) + tm.tm_sec) - start_time);
 
     // printf("  start_dis = %3d  timeh = %2d : %2d       real time = %2d : %2d    \n", start_dis(), timeh / 60, timeh % 60, real_time / 60, real_time % 60);
     if (timeh <= start_dis() + 5)
@@ -2360,18 +2169,18 @@ void Map_make()
     {
       if (mapS[ix][iy] == 11)
       {
-        //   if (mapS[ix + 1][iy] == 1 && mapS[ix - 1][iy] == 1)
-        //     mapS[ix][iy] = 1;
-        //   if (mapS[ix][iy + 1] == 1 && mapS[ix][iy - 1] == 1)
-        //     mapS[ix][iy] = 1;
-        //   if (mapS[ix - 1][iy] == 1 && mapS[ix][iy + 1] == 1 && ix % 2 == 0)
-        //     mapS[ix][iy] = 1;
-        //   if (mapS[ix + 1][iy] == 1 && mapS[ix][iy - 1] == 1 && ix % 2 == 0)
-        //     mapS[ix][iy] = 1;
-        //   if (mapS[ix - 1][iy] == 1 && mapS[ix][iy - 1] == 1 && ix % 2 == 0)
-        //     mapS[ix][iy] = 1;
-        //   if (mapS[ix + 1][iy] == 1 && mapS[ix][iy + 1] == 1 && ix % 2 == 0)
-        //     mapS[ix][iy] = 1;
+        if (mapS[ix + 1][iy] == 1 && mapS[ix - 1][iy] == 1)
+          mapS[ix][iy] = 1;
+        if (mapS[ix][iy + 1] == 1 && mapS[ix][iy - 1] == 1)
+          mapS[ix][iy] = 1;
+        if (mapS[ix - 1][iy] == 1 && mapS[ix][iy + 1] == 1 && ix % 2 == 0)
+          mapS[ix][iy] = 1;
+        if (mapS[ix + 1][iy] == 1 && mapS[ix][iy - 1] == 1 && ix % 2 == 0)
+          mapS[ix][iy] = 1;
+        if (mapS[ix - 1][iy] == 1 && mapS[ix][iy - 1] == 1 && ix % 2 == 0)
+          mapS[ix][iy] = 1;
+        if (mapS[ix + 1][iy] == 1 && mapS[ix][iy + 1] == 1 && ix % 2 == 0)
+          mapS[ix][iy] = 1;
       }
       if (mapS[ix][iy] == 10 || mapS[ix][iy] == 11 || mapS[ix][iy] == 12 || mapS[ix][iy] == 13 || mapS[ix][iy] == 14 || mapS[ix][iy] == 15)
         mapS[ix][iy] = 0;
@@ -2519,6 +2328,34 @@ int main(int argc, char **argv)
 
   loop
   {
+    for (int ix = 0; ix < 200; ix++)
+    {
+      for (int iy = 0; iy < 200; iy++)
+      {
+        if ((ix % 2 != 0 || iy % 2 != 0) && fm[ix][iy] == 10)
+        {
+          fm[ix][iy] = 0;
+        }
+        if (fm[ix][iy] == 10)
+        {
+          fm[ix][iy + 1] = 0;
+          fm[ix][iy - 1] = 0;
+          fm[ix + 1][iy] = 0;
+          fm[ix - 1][iy] = 0;
+        }
+      }
+    }
+
+    if (x % 2 == 0 && y % 2 == 0) //&& (DR1 <= 45 || DL1 <= 45 || DF < 45)
+    {
+      read_gps();
+      gpsx_roll = gpsx;
+      gpsy_roll = gpsy;
+      xRoll = ((gpsx_roll - gps_x_start + 15) / 30.001) + xs;
+      yRoll = ((gpsy_roll - gps_y_start + 15) / 30.001) + ys;
+      printf("xRoll (just set): %3d    yRoll (just set): %3d\n", xRoll, yRoll);
+    }
+
     if (wall_read(1) == 0 && x % 2 == 0 && y % 2 == 0) // front
     {
       whatsup = 1;
@@ -2566,10 +2403,14 @@ int main(int argc, char **argv)
       whatsup = 6;
       colors();
       turn(-90);
-      turn(-45);
+      turn(-90);
+      if (c_hole(1) == 0)
+      {
+        turn(45);
 
-      stright();
-      turn(-45);
+        stright();
+        turn(-45);
+      }
       way_finder_cnt = 0;
     }
     else if (wall_read(7) == 0 && x % 2 == 0 && y % 2 == 0) // back right
@@ -2577,9 +2418,13 @@ int main(int argc, char **argv)
       whatsup = 7;
       colors();
       turn(90);
-      turn(45);
-      stright();
-      turn(45);
+      turn(90);
+      if (c_hole(1) == 0)
+      {
+        turn(-45);
+        stright();
+        turn(45);
+      }
       way_finder_cnt = 0;
     }
     else if (wall_read(8) == 0 && x % 2 == 0 && y % 2 == 0) // back
@@ -2596,11 +2441,14 @@ int main(int argc, char **argv)
       go(0, 0);
       roll_back();
       printf("way finder started   \n");
-      way_finder();
-      if (way_finder_cnt++ > 5)
+      if (x % 2 == 0 && y % 2 == 0)
       {
-        printf("something went wrong  \n");
-        delay(1000);
+        way_finder();
+        if (way_finder_cnt++ > 5)
+        {
+          printf("something went wrong  \n");
+          delay(1000);
+        }
       }
     }
 
@@ -2645,16 +2493,16 @@ int main(int argc, char **argv)
     //   }
     // }
 
-    fm[x][y] = 10;
+    // fm[x][y] = 10;
 
     // Prints
     {
       printf("%s                                              \n", ANSI_COLOR_GREEN);
-      printf(" DL2=%3d    DL1=%3d   DL0 = %3d  DF=%3d   DR0 =%3d   DR1=%3d    DR2=%3d \n", DL2, DL1, DL0, DF, DR0, DR1, DR2);
-      printf(" DL3=%3d                                                        DR3=%3d \n", DL3, DR3);
-      printf(" DL4=%3d                                                        DR4=%3d \n", DL4, DR4);
-      printf(" DL5=%3d                                                        DR5=%3d \n", DL5, DR5);
-      printf(" DL6=%3d    DL7=%3d              DB=%3d              DR7=%3d    DR6=%3d \n", DL6, DL7, DB, DR7, DR6);
+      printf(" DL2=%3d  DL102=%3d  DL1=%3d   DL0 = %3d  DF=%3d   DR0 =%3d   DR1=%3d  DR102=%3d  DR2=%3d \n", DL2, DL102, DL1, DL0, DF, DR0, DR1, DR102, DR2);
+      printf(" DL3=%3d                                                                          DR3=%3d \n", DL3, DR3);
+      printf(" DL4=%3d                                                                          DR4=%3d \n", DL4, DR4);
+      printf(" DL5=%3d                                                                          DR5=%3d \n", DL5, DR5);
+      printf(" DL6=%3d    DL7=%3d                       DB=%3d                       DR7=%3d    DR6=%3d \n", DL6, DL7, DB, DR7, DR6);
 
       printf("   \n");
       printf("   \n");
@@ -2694,7 +2542,7 @@ int main(int argc, char **argv)
       Map_make();
     }
     // p_modes();
-    printf("start dst %d", start_dis());
+    printf("start dst %d \n", start_dis());
   }
   wb_robot_cleanup();
   return 0;
