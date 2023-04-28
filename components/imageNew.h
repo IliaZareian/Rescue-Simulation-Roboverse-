@@ -1,17 +1,17 @@
 WbDeviceTag cameraL, cameraR, cameraF;
 
-void roll_str();
-
 #define white (red == 0xCF && green == 0xCF && blue == 0xCF)
 #define black (red == 0 && green == 0 && blue == 0)
 #define darkblue (red == 0x12 && green == 0x1E && blue == 0x20)
+#define dark_f !(red == 0x12 && green == 0x1E && blue == 0x20)
+#define wall_f !(red == 0x3D && green == 0x7F && blue == 0x8B)
 #define lightblue (red > 51 && red < 71 && green > 113 && green < 133 && blue > 124 && blue < 144)
 #define gray (red == green && red == blue && red > 0x64)
 
 #define yellow (red == 0xCF && green == 0xC1 && blue == 0x00)
 #define redc (red == 0xC5 && green == 0 && blue == 0x4f)
 #define khukastary (red == 0xA8 && green == 0xA8 && blue == 0xA8)
-#define whitenew (red == green && red == blue && red > 100)
+#define whitenew (red == green && red == blue && red > 130)
 #define blacknew (red == green && red == blue && red < 90)
 #define b_hole_shadow (red == 0x0A && green == 0x0A && blue == 0x0A)
 #define b_hole_org (red == 0x18 && green == 0x18 && blue == 0x18)
@@ -67,6 +67,7 @@ void send_supervisor(char type_of_victim)
 {
 
   read_gps();
+
   WbDeviceTag data_emitter;
   data_emitter = wb_robot_get_device("emitter");
   char message[10];
@@ -81,9 +82,9 @@ void send_supervisor(char type_of_victim)
   x = ((gpsx - gps_x_start + 15) / 30.001) + xs;
   y = ((gpsy - gps_y_start + 15) / 30.001) + ys;
   read_gps();
-  printf("==========dir == %3d ==========    \n", dir);
-  printf("==========degree == %3d ==========    \n", degree);
-  printf("==========x == %3d      y = %3d  ==========    \n", x, y);
+  // printf("==========dir == %3d ==========    \n", dir);
+  // printf("==========degree == %3d ==========    \n", degree);
+  // printf("==========x == %3d      y = %3d  ==========    \n", x, y);
   if (turn_deg == 0)
   {
     if (dir == 1)
@@ -250,7 +251,7 @@ void send_supervisor(char type_of_victim)
     }
   }
 
-  printf("%s\n", message);
+  // printf("%s\n", message);
   go(0, 0);
   delay(2000);
   wb_emitter_send(data_emitter, message, 9);
@@ -275,7 +276,7 @@ void min_max_xy(int camera)
       red = wb_camera_image_get_red(image, width, xh, yh);
       green = wb_camera_image_get_green(image, width, xh, yh);
       blue = wb_camera_image_get_blue(image, width, xh, yh);
-      if (whitenew)
+      if (whitenew && red != 137 && red != 192 && red != 207)
       {
         if (xh < minx_b)
         {
@@ -306,10 +307,15 @@ void min_max_xy(int camera)
 
 char fopc_type(int camera)
 {
-  if (camera == 11)
-    printf("***   fops detected  on Right camera *** \n");
-  else if (camera == 14)
-    printf("***   fops detected  on Left camera ***** \n");
+  // if (camera == 11)
+  // {
+
+  //   printf("***   fops detected  on Right camera *** \n");
+  // }
+  // else if (camera == 14)
+  // {
+  //   printf("***   fops detected  on Left camera ***** \n");
+  // }
 
   const unsigned char *image = wb_camera_get_image(camera);
   int width = wb_camera_get_width(camera);
@@ -320,6 +326,11 @@ char fopc_type(int camera)
   // int yellow_p = 0;
   // printf("fopc detected \n");
   founded = 0;
+
+  break_loop = 0;
+
+  int reddss = 0;
+  int yellowss = 0;
 
   break_loop = 0;
 
@@ -334,7 +345,17 @@ char fopc_type(int camera)
       {
         break;
       }
-      if ((red == 0xCF) && (green == 0xC1) && (blue == 0x00) && vicData[x][y] == 0)
+      if (red == 0xCF && green == 0xC1 && blue == 0x00)
+      {
+        reddss++;
+        printf("red=%d \n", reddss);
+      }
+      if (red == 0xC5 && green == 0 && blue == 0x4f)
+      {
+        yellowss++;
+        printf("yellow=%d \n", yellowss);
+      }
+      if (reddss >= 15 && vicData[x][y] == 0)
       {
         // output = YELLOW;
         founded = 1;
@@ -349,7 +370,7 @@ char fopc_type(int camera)
         break_45 = 1;
         break;
       }
-      else if ((red == 0xC5) && (green == 0) && (blue == 0x4f) && vicData[x][y] == 0)
+      else if (yellowss >= 15 && vicData[x][y] == 0)
       {
         founded = 1;
         // output = RED;
@@ -368,10 +389,11 @@ char fopc_type(int camera)
     }
   }
 
-  printf("fopc is complete \n");
+  // printf("fopc is complete \n");
   min_max_xy(camera);
-  printf("blacknew=%3d   white=%3d \n", black_pixel, white_pixel);
-  printf("xh=%d  yh=%d  centerx=%3d center_y=%3d  miny=%3d maxy=%3d _minx=%3d maxx=%3d whites=%3d blacks=%3d \n", xh, yh, center_x_b, center_y_b, miny_b, maxy_b, minx_b, maxx_b, white_pixel, black_pixel);
+  // printf("blacknew=%3d   white=%3d \n", black_pixel, white_pixel);
+  // printf("xh=%d  yh=%d  centerx=%3d center_y=%3d  min_of_y=%3d max_of_y=%3d _min_of_x=%3d max_of_x=%3d whites=%3d blacks=%3d \n", xh, yh, center_x_b, center_y_b, min_of_y_b, max_of_y_b, min_of_x_b, max_of_x_b, white_pixel, black_pixel);
+
   for (yh = center_y_b + 4; yh < maxy_b; yh++)
   {
     red = wb_camera_image_get_red(image, width, center_x_b, yh);
@@ -385,14 +407,15 @@ char fopc_type(int camera)
     {
       white_pixel++;
     }
+    // printf("blacknew=%3d   white=%3d \n", black_pixel, white_pixel);
   }
-  //  printf("blacknew=%3d   white=%3d \n", black_pixel, white_pixel);
+
   if (minx_b != 0 && minx_b != 63 && maxx_b != 0 && maxx_b != 63)
   {
     if (black_pixel > white_pixel && vicData[x][y] == 0 && black_pixel > 3)
     {
       go(0, 0);
-      printf("injured by COROISIVE  \n");
+      // printf("injured by COROISIVE  \n");
       send_supervisor('C');
 
       vicData[x][y] = 1;
@@ -406,7 +429,7 @@ char fopc_type(int camera)
     {
       if (vicData[x][y] == 0)
       {
-        printf("injured by poison \n");
+        // printf("injured by poison \n");
         send_supervisor('P');
 
         vicData[x][y] = 1;
@@ -418,12 +441,12 @@ char fopc_type(int camera)
     }
     else
     {
-      printf("nothing \n");
+      // printf("nothing \n");
     }
   }
   else
   {
-    printf("not complete\n");
+    // printf("not complete\n");
     break_loop = 1;
   }
   return output;
@@ -449,10 +472,10 @@ char word_victim(int camera)
   p_center_x = 0;
   p_center_y = 0;
   break_loop = 0;
-  if (camera == 11)
-    printf(">>>>>>>>>>>>>   HSU detected  on Right camera  *****\n");
-  else // if (camera == 20)
-    printf(">>>>>>>>>>>>>    HSU detected  on Left camera  \n****");
+  // if (camera == 11)
+  //   printf(">>>>>>>>>>>>>   HSU detected  on Right camera  *****\n");
+  // else // if (camera == 20)
+  //   printf(">>>>>>>>>>>>>    HSU detected  on Left camera  \n****");
 
   int output = 0;
   const unsigned char *image = wb_camera_get_image(camera);
@@ -469,7 +492,7 @@ char word_victim(int camera)
       {
         if (xh < p_minx)
         {
-          printf("camera=%d first pix x=%d , %d   color=%d  %d  %d  \n", camera, xh, yh, red, green, blue);
+          // printf("camera=%d first pix x=%d , %d   color=%d  %d  %d  \n", camera, xh, yh, red, green, blue);
           p_minx = xh;
         }
         if (xh > p_maxx)
@@ -486,7 +509,7 @@ char word_victim(int camera)
         }
         if (red == 41 && green == 41 && red == 41)
         {
-          printf("got it\n");
+          // printf("got it\n");
         }
       }
     }
@@ -567,13 +590,13 @@ char word_victim(int camera)
 
   //
   //
-  printf("camera=%d  \n", camera);
-  printf("p_center_x=%3d  p_center_y=%3d \n", p_center_x, p_center_y);
-  printf("p_minx=%3d  p_maxx=%3d  p_miny=%3d  p_maxy=%3d   \n", p_minx, p_maxx, p_miny, p_maxy);
-  printf("hor_black_blocks=%3d  hor_white_blocks=%3d  vr_white=%3d  vr_black=%3d  whitepixels=%d  black pixels=%d  \n", hor_black_blocks, hor_white_blocks, vr_white_blocks, vr_black_blocks, white_pixel, black_pixel);
+  // printf("camera=%d  \n", camera);
+  // printf("p_center_x=%3d  p_center_y=%3d \n", p_center_x, p_center_y);
+  // printf("p_min_of_x=%3d  p_max_of_x=%3d  p_min_of_y=%3d  p_max_of_y=%3d   \n", p_min_of_x, p_max_of_x, p_min_of_y, p_max_of_y);
+  // printf("hor_black_blocks=%3d  hor_white_blocks=%3d  vr_white=%3d  vr_black=%3d  whitepixels=%d  black pixels=%d  \n", hor_black_blocks, hor_white_blocks, vr_white_blocks, vr_black_blocks, white_pixel, black_pixel);
   if (p_minx != 0 && p_minx != 63 && p_maxx != 0 && p_maxx != 63) // picture is complete
   {
-    printf("picture is complete\n");
+    // printf("picture is complete\n");
 
     //
     //
@@ -601,7 +624,7 @@ char word_victim(int camera)
     {
       // go(0, 0);
 
-      printf("U is victim \n");
+      // printf("U is victim \n");
       send_supervisor('U');
 
       vicData[x][y] = 1;
@@ -617,7 +640,7 @@ char word_victim(int camera)
     //* h detection ////
     else if (vr_black_blocks == 1 && vr_white_blocks == 2 && vicData[x][y] == 0 && blue != 0x99)
     {
-      printf("H is victim \n");
+      // printf("H is victim \n");
       send_supervisor('H');
 
       vicData[x][y] = 1;
@@ -633,10 +656,10 @@ char word_victim(int camera)
   }
   else
   {
-    printf("half of picture \n");
+    // printf("half of picture \n");
     break_loop = 1;
   }
-  printf("break_loop=%3d \n", break_loop);
+  // printf("break_loop=%3d \n", break_loop);
   return output;
 }
 
@@ -654,7 +677,7 @@ void picture(int camera)
   else if (camera == 14)
     cameraA = 'L';
 
-  for (pixely = 0; pixely <= 25; pixely += 2) // if robot speed become low we can increase 3
+  for (pixely = 0; pixely <= 26; pixely += 2) // if robot speed become low we can increase 3
   {
     whited = 0;
     black_pixel = 0;
@@ -690,13 +713,13 @@ void picture(int camera)
     // printf("other_color_pic=%d   whited_pic=%d    int_blue_pic=%d      int_yellow_pic=%d  black_pixel_pic=%d  \n", other_color, whited, int_blue, int_yellow, black_pixel);
     if (red == green && red == blue && red == 0x99) // gray
     {
-      printf("this is a saved victim \n");
+      // printf("this is a saved victim \n");
       break;
     }
-    if (whited >= 2 && int_blue >= 2 && int_blue <= 50 && other_color == 0 && maximum_bw >= 6) //&& black_pixel > 0)
+    if (whited >= 2 && int_blue >= 2 && int_blue <= 50 && int_blue >= 15 && other_color == 0 && maximum_bw >= 6) //&& black_pixel > 0)
     {
       char_hsu = true;
-      printf("victim detected");
+      // printf("victim detected");
       break;
     }
   }
@@ -704,7 +727,7 @@ void picture(int camera)
   {
     word_victim(camera);
   }
-  else if ((other_color >= 0 && whited >= 2 && int_blue <= 50) || (int_yellow > 0 && int_blue <= 50))
+  else if (((other_color >= 0 && int_blue <= 50 && int_blue >= 15)) || (int_yellow > 0 && int_blue <= 50))
   {
     fopc_type(camera);
   }
@@ -715,16 +738,6 @@ int c_hole(int mode)
   int answer = 0;
   const unsigned char *image = wb_camera_get_image(cameraF);
   int width = wb_camera_get_width(cameraF);
-  // for (int ix = x - 2; ix < x + 3; ix++)
-  // {
-  //   for (int iy = y - 2; iy < y + 3; iy++)
-  //   {
-  //     if (fm[ix][iy] == 11)
-  //     {
-  //       return 0;
-  //     }
-  //   }
-  // }
 
   // printf("==========im entering c_hole==========   \n");
   b_recL = 0;
@@ -753,7 +766,7 @@ int c_hole(int mode)
   {
     if (b_recL > 0 && b_recM > 0 && b_recR > 0) // check
     {
-      printf("there is a black hole in front\n");
+      // printf("there is a black hole in front\n");
       if (dir == 1)
       {
         for (int iy = y - 6; iy <= y - 2; iy++)
@@ -1102,9 +1115,9 @@ int c_hole(int mode)
       }
       answer = 1;
     }
-    else if (b_recL > 0 && b_recM >= 0 && b_recR == 0 && DR0 < 65)
+    else if (b_recL > 0 && b_recM >= 0 && b_recR == 0 && DR0 < 65 && x % 4 == 0 && y % 4 == 0)
     {
-      printf("there is a black hole in front & there is a wall on right\n");
+      // printf("there is a black hole in front & there is a wall on right\n");
       if (dir == 1)
       {
         for (int iy = y - 6; iy <= y - 2; iy++)
@@ -1453,9 +1466,9 @@ int c_hole(int mode)
       }
       answer = 1;
     }
-    else if (b_recL == 0 && b_recM >= 0 && b_recR > 0 && DL0 < 65)
+    else if (b_recL == 0 && b_recM >= 0 && b_recR > 0 && DL0 < 65 && x % 4 == 0 && y % 4 == 0)
     {
-      printf("there is a black hole in front & there is a wall on left\n");
+      // printf("there is a black hole in front & there is a wall on left\n");
       if (dir == 1)
       {
         for (int iy = y - 6; iy <= y - 2; iy++)
@@ -1806,15 +1819,14 @@ int c_hole(int mode)
     }
     else if (b_recL > 0 && b_recM >= 0 && b_recR == 0) // check
     {
-      printf("DL102=%3d   DL203=%3d   DR102=%3d   DR203=%3d \n", DL102, DL203, DR102, DR203);
-      printf("there is a black hole in left side\n");
+      // printf("DL102=%3d   DL203=%3d   DR102=%3d   DR203=%3d \n", DL102, DL203, DR102, DR203);
+      // printf("there is a black hole in left side\n");
       if (dir == 1)
       {
         for (int iy = y - 6; iy <= y - 2; iy++)
         {
           for (int ix = x - 4; ix <= x; ix++)
           {
-            printf("ENTERING THE NEW FOR   \n");
             if (fm[ix][iy] == 2 || fm[ix][iy] == 11)
               return 1;
           }
@@ -1823,7 +1835,6 @@ int c_hole(int mode)
         {
           for (int ix = x - 4; ix <= x; ix++)
           {
-            printf("ENTERING THE OLD FOR   \n");
             if ((ix == x - 1 || ix == x - 3) && (iy == y - 3 || iy == y - 5))
             {
               fm[ix][iy] = 2;
@@ -2073,8 +2084,8 @@ int c_hole(int mode)
     }
     else if (b_recL == 0 && b_recM >= 0 && b_recR > 0) // check
     {
-      printf("there is a black hole in right side\n");
-      printf("DL102=%3d   DL203=%3d   DR102=%3d   DR203=%3d \n", DL102, DL203, DR102, DR203);
+      // printf("there is a black hole in right side\n");
+      // printf("DL102=%3d   DL203=%3d   DR102=%3d   DR203=%3d \n", DL102, DL203, DR102, DR203);
       if (dir == 1)
       {
         for (int iy = y - 6; iy <= y - 2; iy++)
@@ -2357,11 +2368,12 @@ int c_hole(int mode)
         else if (xh >= 32)
           b_rec45r++;
 
-        printf(" b_rec45l=%3d  b_rec45r=%3d\n", b_rec45l, b_rec45r);
-        if ((b_rec45l > b_rec45r && DR1 < 65) || (b_rec45l < b_rec45r && DL1 < 65) || (b_rec45r + b_rec45l >= 40))
+        // printf(" b_rec45l=%3d  b_rec45r=%3d\n", b_rec45l, b_rec45r);
+        if (((b_rec45l > b_rec45r && DR1 < 65) || (b_rec45l < b_rec45r && DL1 < 65) || (b_rec45r + b_rec45l >= 40)) && ((b_rec45l + 5 >= b_rec45r) || (b_rec45r + 5 >= b_rec45l)))
         {
           roll_str(-1);
-          printf("brec45 injaaaaa  dir=%3d  \n", dir);
+          // printf(" b_rec45l=%3d  b_rec45r=%3d\n", b_rec45l, b_rec45r);
+          // printf("brec45 injaaaaa  dir=%3d  \n", dir);
           if (dir == 5)
           {
 
@@ -2412,7 +2424,7 @@ int c_hole(int mode)
           }
           else if (dir == 8)
           {
-            printf("hhhhhhHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHFFFFFFFFFFFFFFFRRRR");
+            // printf("hhhhhhHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHFFFFFFFFFFFFFFFRRRR");
             for (int iy = y - 6; iy <= y - 2; iy++)
             {
               for (int ix = x - 6; ix <= x - 2; ix++)
@@ -2429,10 +2441,142 @@ int c_hole(int mode)
           answer = 2;
           break;
         }
+        else if (b_rec45r + 5 < b_rec45l)
+        {
+          roll_str(-1);
+          // printf(" entering the new if of 45  \n");
+          if (dir == 5)
+          {
+            for (int iy = yRoll - 6; iy <= yRoll - 2; iy++)
+            {
+              for (int ix = xRoll; ix <= xRoll + 4; ix++)
+              {
+                if ((ix == xRoll + 1 || ix == xRoll + 3) && (iy == yRoll - 3 || iy == yRoll - 5))
+                {
+                  fm[ix][iy] = 2;
+                }
+                else if (fm[ix][iy] == 0 && fm[ix][iy] != 1)
+                  fm[ix][iy] = 11;
+              }
+            }
+          }
+          else if (dir == 6)
+          {
+            for (int iy = yRoll; iy <= yRoll + 4; iy++)
+            {
+              for (int ix = xRoll + 2; ix <= xRoll + 6; ix++)
+              {
+                if ((ix == xRoll + 3 || ix == xRoll + 5) && (iy == yRoll + 1 || iy == yRoll + 3))
+                {
+                  fm[ix][iy] = 2;
+                }
+                else if (fm[ix][iy] == 0 && fm[ix][iy] != 1)
+                  fm[ix][iy] = 11;
+              }
+            }
+          }
+          else if (dir == 7)
+          {
+            for (int iy = yRoll + 2; iy <= yRoll + 6; iy++)
+            {
+              for (int ix = xRoll - 4; ix <= xRoll; ix++)
+              {
+                if ((ix == xRoll - 1 || ix == xRoll - 3) && (iy == yRoll + 3 || iy == yRoll + 5))
+                {
+                  fm[ix][iy] = 2;
+                }
+                else if (fm[ix][iy] == 0 && fm[ix][iy] != 1)
+                  fm[ix][iy] = 11;
+              }
+            }
+          }
+          else if (dir == 8)
+          {
+            for (int iy = yRoll - 4; iy <= yRoll; iy++)
+            {
+              for (int ix = xRoll - 6; ix <= xRoll - 2; ix++)
+              {
+                if ((ix == xRoll - 5 || ix == xRoll - 3) && (iy == yRoll - 3 || iy == yRoll - 1))
+                {
+                  fm[ix][iy] = 2;
+                }
+                else if (fm[ix][iy] == 0 && fm[ix][iy] != 1)
+                  fm[ix][iy] = 11;
+              }
+            }
+          }
+          answer = 2;
+          break;
+        }
+        else if (b_rec45l + 5 < b_rec45r)
+        {
+          roll_str(-1);
+          if (dir == 5)
+          {
+            for (int iy = yRoll - 4; iy <= yRoll; iy++)
+            {
+              for (int ix = xRoll + 2; ix <= xRoll + 6; ix++)
+              {
+                if ((ix == xRoll + 3 || ix == xRoll + 5) && (iy == yRoll - 1 || iy == yRoll - 3))
+                {
+                  fm[ix][iy] = 2;
+                }
+                else if (fm[ix][iy] == 0 && fm[ix][iy] != 1)
+                  fm[ix][iy] = 11;
+              }
+            }
+          }
+          else if (dir == 6)
+          {
+            for (int iy = yRoll + 2; iy <= yRoll + 6; iy++)
+            {
+              for (int ix = xRoll; ix <= xRoll + 4; ix++)
+              {
+                if ((ix == xRoll + 1 || ix == xRoll + 3) && (iy == yRoll + 3 || iy == yRoll + 5))
+                {
+                  fm[ix][iy] = 2;
+                }
+                else if (fm[ix][iy] == 0 && fm[ix][iy] != 1)
+                  fm[ix][iy] = 11;
+              }
+            }
+          }
+          else if (dir == 7)
+          {
+            for (int iy = yRoll; iy <= yRoll + 4; iy++)
+            {
+              for (int ix = xRoll - 6; ix <= xRoll - 2; ix++)
+              {
+                if ((ix == xRoll - 5 || ix == xRoll - 3) && (iy == yRoll + 1 || iy == yRoll + 3))
+                {
+                  fm[ix][iy] = 2;
+                }
+                else if (fm[ix][iy] == 0 && fm[ix][iy] != 1)
+                  fm[ix][iy] = 11;
+              }
+            }
+          }
+          else if (dir == 8)
+          {
+            for (int iy = yRoll - 2; iy <= yRoll - 6; iy++)
+            {
+              for (int ix = xRoll - 4; ix <= xRoll; ix++)
+              {
+                if ((ix == xRoll - 1 || ix == xRoll - 3) && (iy == yRoll - 3 || iy == yRoll - 5))
+                {
+                  fm[ix][iy] = 2;
+                }
+                else if (fm[ix][iy] == 0 && fm[ix][iy] != 1)
+                  fm[ix][iy] = 11;
+              }
+            }
+          }
+          answer = 2;
+          break;
+        }
       }
     }
   }
-
   return answer;
 }
 
@@ -2562,5 +2706,5 @@ void colors()
     fm[x + 1][y + 1] = color;
   }
 
-  printf(" cooooooooolooooooooooooor == %d   \n", color);
+  // printf(" cooooooooolooooooooooooor == %d   \n", color);
 }

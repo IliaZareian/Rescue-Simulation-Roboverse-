@@ -45,7 +45,7 @@ void go(double speed_left, double speed_right)
 void turn(int direction)
 {
   turn_deg = direction;
-  printf("void turn started !!! \n");
+  // printf("void turn started !!! \n");
   if (dir == 1)
   {
     turnto(direction);
@@ -98,7 +98,7 @@ void turnto(int destination)
   }
   loop
   {
-    printf(" degree = %3d  \n", degree);
+    // printf(" degree = %3d  \n", degree);
     if (DL4 < 91)
     {
       picture(cameraL);
@@ -108,7 +108,7 @@ void turnto(int destination)
       picture(cameraR);
     }
     err = degree - destination;
-    printf("DR4=%d   DL4=%d   DR3=%d   DL3=%d\n", DR4, DL4, DR3, DL3);
+    // printf("DR4=%d   DL4=%d   DR3=%d   DL3=%d\n", DR4, DL4, DR3, DL3);
     // printf("degree=%d  err=%d \n", degree, err);
     if (abs(err) > 10)
       speed = 100;
@@ -197,7 +197,7 @@ void stright()
   // int gpsy_t1 = 0;
   // int time = 0;
   int speed = 100;
-  printf("going forward: DR1 = %4d   DL1 = %4d  dir=%d \n", DR1, DL1, dir);
+  // printf("going forward: DR1 = %4d   DL1 = %4d  dir=%d \n", DR1, DL1, dir);
 
   if (DR1 >= 50 && DL1 >= 50 && c_hole(1) == 0) // use &&
   {
@@ -212,9 +212,9 @@ void stright()
       {
         break;
       }
-      printf("============DR001 = %3d=============== \n", DR001);
-      printf("============DL102 = %3d=============== \n", DL102);
-      printf("============DL203 = %3d=============== \n", DL203);
+      // printf("============DR001 = %3d=============== \n", DR001);
+      // printf("============DL102 = %3d=============== \n", DL102);
+      // printf("============DL203 = %3d=============== \n", DL203);
       if (c_hole(2) == 2)
       {
         break;
@@ -227,20 +227,20 @@ void stright()
       {
         picture(cameraR);
       }
-      printf(" DL2=%3d    DL1=%3d   DL0 = %3d  DF=%3d   DR0 =%3d   DR1=%3d    DR2=%3d \n", DL2, DL1, DL0, DF, DR0, DR1, DR2);
-      printf("DR4=%d   DL4=%d   DR3=%d   DL3=%d\n", DR4, DL4, DR3, DL3);
+      // printf(" DL2=%3d    DL1=%3d   DL0 = %3d  DF=%3d   DR0 =%3d   DR1=%3d    DR2=%3d \n", DL2, DL1, DL0, DF, DR0, DR1, DR2);
+      // printf("DR4=%d   DL4=%d   DR3=%d   DL3=%d\n", DR4, DL4, DR3, DL3);
       read_gps();
 
       // if (abs(gpsx - gpsx0) >= 59 || abs(gpsy - gpsy0) >= 59)
       if (((dir == 2 || dir == 4) && abs(gpsx - gpsx_next) < 2) || ((dir == 1 || dir == 3) && abs(gpsy - gpsy_next) < 2))
       {
-        printf("str breaked gps \n");
+        // printf("str breaked gps \n");
         go(0, 0);
         break;
       }
       else if (dir > 4 && (abs(gpsx - gpsx_next) < 2 || abs(gpsy - gpsy_next) < 2))
       {
-        printf("str breaked gps \n");
+        // printf("str breaked gps \n");
         go(0, 0);
         break;
       }
@@ -248,7 +248,7 @@ void stright()
       if (DR1 <= 45 || DL1 <= 45 || DF < 45)
       {
         go(0, 0);
-        printf("str breaked DR1<34 \n");
+        // printf("str breaked DR1<34 \n");
         break;
       }
 
@@ -346,7 +346,7 @@ void stright()
 
 void roll_str(int z)
 {
-  printf(" STRAIGHT CALLDE WITH MODE 2 (BACKWARDS) \n");
+  // printf(" STRAIGHT CALLDE WITH MODE 2 (BACKWARDS) \n");
   int sp_left = z * 50;
   int sp_right = z * 50;
 
@@ -354,13 +354,13 @@ void roll_str(int z)
   {
     if (((dir == 2 || dir == 4) && abs(gpsx - gpsx_roll) < 2) || ((dir == 1 || dir == 3) && abs(gpsy - gpsy_roll) < 2))
     {
-      printf("str breaked gps (backward straight)\n");
+      // printf("str breaked gps (backward straight)\n");
       go(0, 0);
       break;
     }
     else if (dir > 4 && (abs(gpsx - gpsx_roll) < 2 || abs(gpsy - gpsy_roll) < 2))
     {
-      printf("str breaked gps \n");
+      // printf("str breaked gps \n");
       go(0, 0);
       break;
     }
@@ -369,7 +369,7 @@ void roll_str(int z)
 
       go(sp_left, sp_right);
       read_gps();
-      printf(" gpsx = %3d   gpsy = %3d     gpsx_roll = %3d    gpsy_roll = %3d    \n", gpsx, gpsy, gpsx_roll, gpsy_roll);
+      // printf(" gpsx = %3d   gpsy = %3d     gpsx_roll = %3d    gpsy_roll = %3d    \n", gpsx, gpsy, gpsx_roll, gpsy_roll);
     }
   }
 
