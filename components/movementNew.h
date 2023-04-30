@@ -352,6 +352,12 @@ void roll_str(int z)
 
   loop
   {
+    // printf("IN THE ROLL STR     lack of progress = %3d   \n",lack_of_progress());
+    // if (lack_of_progress() == 1)
+    // {
+    //   printf("I GOT A LACK OF PROGRESS   \n");
+    //   break;
+    // }
     if (((dir == 2 || dir == 4) && abs(gpsx - gpsx_roll) < 2) || ((dir == 1 || dir == 3) && abs(gpsy - gpsy_roll) < 2))
     {
       // printf("str breaked gps (backward straight)\n");

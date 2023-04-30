@@ -1525,10 +1525,20 @@ void roll_back()
           xRoll = xRoll + 2;
           yRoll = yRoll - 2;
         }
-        if (dir == 7)
+        else if (dir == 6)
+        {
+          xRoll = xRoll + 2;
+          yRoll = yRoll + 2;
+        }
+        else if (dir == 7)
         {
           xRoll = xRoll - 2;
           yRoll = yRoll + 2;
+        }
+        else if (dir == 8)
+        {
+          xRoll = xRoll - 2;
+          yRoll = yRoll - 2;
         }
         fm[xRoll][yRoll] = 14;
         // for (int iy = minyMap; iy <= maxyMap; iy++)
@@ -1626,12 +1636,22 @@ void roll_back()
       else
       {
         turn(-45);
-        if (dir == 6)
+        if(dir == 5)
+        {
+          xRoll = xRoll + 2;
+          yRoll = yRoll - 2;
+        }
+        else if (dir == 6)
         {
           xRoll = xRoll + 2;
           yRoll = yRoll + 2;
         }
-        if (dir == 8)
+        else if (dir == 7)
+        {
+          xRoll = xRoll - 2;
+          yRoll = yRoll + 2;
+        }
+        else if (dir == 8)
         {
           xRoll = xRoll - 2;
           yRoll = yRoll - 2;
@@ -2069,7 +2089,7 @@ void time_g()
     real_time = 600 - (((tm.tm_min * 60) + tm.tm_sec) - start_time);
 
     // printf("  start_dis = %3d  timeh = %2d : %2d       real time = %2d : %2d    \n", start_dis(), timeh / 60, timeh % 60, real_time / 60, real_time % 60);
-    if (timeh <= start_dis() + 5)
+    if (timeh <= start_dis() + 10)
     {
       // printf("  start_dis = %3d  timeh = %2d : %2d       real time = %2d : %2d    \n", start_dis(), timeh / 60, timeh % 60, real_time / 60, real_time % 60);
       // printf("ENTERING THIS IF !@#$!@#$!@#$!@#$   \n");
