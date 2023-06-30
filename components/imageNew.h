@@ -447,8 +447,13 @@ char fopc_type(int camera)
   else
   {
     printf("not complete\n");
+    printf("==========VIC_DATA=%3d    \n",vicData[x][y]);
     break_loop = 1;
   }
+
+  // if(vicData[x][y] == 1)
+  //   break;
+  
   return output;
 }
 
@@ -677,6 +682,11 @@ void picture(int camera)
   else if (camera == 14)
     cameraA = 'L';
 
+  read_gps();
+  x = ((gpsx - gps_x_start + 15) / 30.001) + xs;
+  y = ((gpsy - gps_y_start + 15) / 30.001) + ys;
+  read_gps();
+  
   for (pixely = 0; pixely <= 26; pixely += 2) // if robot speed become low we can increase 3
   {
     whited = 0;
@@ -729,6 +739,7 @@ void picture(int camera)
   }
   else if (((other_color >= 0 && int_blue <= 50 && int_blue >= 15)) || (int_yellow > 0 && int_blue <= 50))
   {
+    printf("SAAAAAAAAAAAAAAAAAALLLLLLLLLLLLLLLLLLLLAAAAAAAAAAAAAAAMMMMMMMMMMMMMMMM \n");
     fopc_type(camera);
   }
 }

@@ -2098,6 +2098,16 @@ void time_g()
       y_end = y;
       magh_x = 100;
       magh_y = 100;
+      for (int ix = 0; ix < 200; ix++)
+      {
+        for (int iy = 0; iy < 200; iy++)
+        {
+          if (fm[ix][iy] == 0 && y % 2 == 0 && x % 2 == 0)
+          {
+            fm[ix][iy] = 10;
+          }
+        }
+      }
       fastest_way(xs, ys);
     }
   }
