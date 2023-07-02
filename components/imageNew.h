@@ -83,9 +83,14 @@ void send_supervisor(char type_of_victim)
   x = ((gpsx - gps_x_start + 15) / 30.001) + xs;
   y = ((gpsy - gps_y_start + 15) / 30.001) + ys;
   read_gps();
-  // printf("==========dir == %3d ==========    \n", dir);
-  // printf("==========degree == %3d ==========    \n", degree);
-  // printf("==========x == %3d      y = %3d  ==========    \n", x, y);
+
+  if (printPriority == 3)
+  {
+    printf("==========dir == %3d ==========    \n", dir);
+    printf("==========degree == %3d ==========    \n", degree);
+    printf("==========x == %3d      y = %3d  ==========    \n", x, y);
+  }
+
   if (turn_deg == 0)
   {
     if (dir == 1)
@@ -180,36 +185,36 @@ void send_supervisor(char type_of_victim)
 
   else if (turn_deg == 90)
   {
-    if ((dir == 1 || dir == 5) && degree <= 30)
+    if ((dir == 1 || dir == 5) && abs(degree) <= 30) // checked
     {
       fm[x - 2][y - 1] = type_of_victim;
     }
-    else if ((dir == 2 || dir == 6) && degree <= 120)
+    else if ((dir == 2 || dir == 6) && abs(degree) <= 120)
     {
       fm[x + 1][y - 2] = type_of_victim;
     }
-    else if ((dir == 3 || dir == 7) && degree <= -150)
+    else if ((dir == 3 || dir == 7) && abs(degree) >= 150)
     {
       fm[x + 2][y + 1] = type_of_victim;
     }
-    else if ((dir == 4 || dir == 8) && degree <= -60)
+    else if ((dir == 4 || dir == 8) && abs(degree) >= 60)
     {
       fm[x - 1][y + 2] = type_of_victim;
     }
 
-    else if ((dir == 1 || dir == 5) && degree > 30)
+    else if ((dir == 1 || dir == 5) && abs(degree) > 30 && abs(degree) < 80)
     {
       fm[x - 1][y - 2] = type_of_victim;
     }
-    else if ((dir == 2 || dir == 6) && degree > 120)
+    else if ((dir == 2 || dir == 6) && abs(degree) > 120 && abs(degree) < 170)
     {
       fm[x + 2][y - 1] = type_of_victim;
     }
-    else if ((dir == 3 || dir == 7) && degree > -150)
+    else if ((dir == 3 || dir == 7) && abs(degree) < 150 && abs(degree) > 100)
     {
       fm[x + 1][y + 2] = type_of_victim;
     }
-    else if ((dir == 4 || dir == 8) && degree > -60)
+    else if ((dir == 4 || dir == 8) && abs(degree) < 60 && abs(degree) > 10)
     {
       fm[x - 2][y + 1] = type_of_victim;
     }
@@ -217,42 +222,42 @@ void send_supervisor(char type_of_victim)
 
   else if (turn_deg == -90)
   {
-    if ((dir == 1 || dir == 8) && degree >= -30)
+    if ((dir == 1 || dir == 8) && abs(degree) <= 30)
     {
       fm[x + 2][y - 1] = type_of_victim;
     }
-    else if ((dir == 2 || dir == 5) && degree >= 60)
+    else if ((dir == 2 || dir == 5) && abs(degree) >= 60)
     {
       fm[x + 1][y + 2] = type_of_victim;
     }
-    else if ((dir == 3 || dir == 6) && degree >= 150)
+    else if ((dir == 3 || dir == 6) && abs(degree) >= 150)
     {
       fm[x - 2][y + 1] = type_of_victim;
     }
-    else if ((dir == 4 || dir == 7) && degree <= -120)
+    else if ((dir == 4 || dir == 7) && abs(degree) <= 120)
     {
       fm[x - 1][y - 2] = type_of_victim;
     }
 
-    else if ((dir == 1 || dir == 8) && degree < -30)
+    else if ((dir == 1 || dir == 8) && abs(degree) > 30 && abs(degree) < 80)
     {
       fm[x + 1][y - 2] = type_of_victim;
     }
-    else if ((dir == 2 || dir == 5) && degree > 60)
+    else if ((dir == 2 || dir == 5) && abs(degree) < 60 && abs(degree) > 10)
     {
       fm[x + 2][y + 1] = type_of_victim;
     }
-    else if ((dir == 3 || dir == 6) && degree < -150)
+    else if ((dir == 3 || dir == 6) && abs(degree) > 150 && abs(degree) > 100)
     {
       fm[x - 1][y + 2] = type_of_victim;
     }
-    else if ((dir == 4 || dir == 7) && degree > -120)
+    else if ((dir == 4 || dir == 7) && abs(degree) > 120 && abs(degree) < 170)
     {
       fm[x - 2][y - 1] = type_of_victim;
     }
   }
 
-  // printf("%s\n", message);
+  // abs(printf("%s\n", message);
   go(0, 0);
   delay(2000);
   wb_emitter_send(data_emitter, message, 9);
@@ -301,7 +306,8 @@ void min_max_xy(int camera)
       // break;
     }
   }
-  // printf("maxy_b=%3d  miny_b=%3d  maxx_b=%3d  minx_b=%3d \n", maxy_b, miny_b, maxx_b, minx_b);
+  if (printPriority == 3)
+    printf("maxy_b=%3d  miny_b=%3d  maxx_b=%3d  minx_b=%3d \n", maxy_b, miny_b, maxx_b, minx_b);
   center_x_b = (minx_b + maxx_b) / 2;
   center_y_b = (miny_b + maxy_b) / 2;
 }
@@ -310,12 +316,13 @@ char fopc_type(int camera)
 {
   if (camera == 11)
   {
-
-    printf("***   fops detected  on Right camera *** \n");
+    if (printPriority == 2 || printPriority == 3)
+      printf("***   fops detected  on Right camera *** \n");
   }
   else if (camera == 14)
   {
-    printf("***   fops detected  on Left camera ***** \n");
+    if (printPriority == 2 || printPriority == 3)
+      printf("***   fops detected  on Left camera ***** \n");
   }
 
   const unsigned char *image = wb_camera_get_image(camera);
@@ -323,9 +330,9 @@ char fopc_type(int camera)
   int pixely = 0;
   white_pixel = 0;
   black_pixel = 0;
-    int red_p = 0;
-  int yellow_p = 0;
-  printf("fopc detected \n");
+
+  if (printPriority == 3)
+    printf("fopc detected \n");
   founded = 0;
 
   break_loop = 0;
@@ -345,15 +352,23 @@ char fopc_type(int camera)
       if (red == 0xCF && green == 0xC1 && blue == 0x00)
       {
         yellowss++;
-        printf("yellow=%d \n", yellowss);
+        if (printPriority == 3)
+        {
 
-        printf("pixelx=%d pixely=%d \n", pixelx, pixely);
+          printf("yellow=%d \n", yellowss);
+
+          printf("pixelx=%d pixely=%d \n", pixelx, pixely);
+        }
       }
       if ((red == 0xC5 && green == 0 && blue == 0x4f) || pink)
       {
         reddss++;
-        printf("red=%d \n", reddss);
-        printf("pixelx=%d pixely=%d \n", pixelx, pixely);
+        if (printPriority == 3)
+        {
+
+          printf("red=%d \n", reddss);
+          printf("pixelx=%d pixely=%d \n", pixelx, pixely);
+        }
       }
       if (yellowss >= 15 && vicData[x][y] == 0)
       {
@@ -361,7 +376,8 @@ char fopc_type(int camera)
         founded = 1;
         if (break_loop == 1)
           break;
-        printf("injured by ORGANIC PEROXIDE  \n");
+        if (printPriority == 2 || printPriority == 3)
+          printf("injured by ORGANIC PEROXIDE  \n");
         send_supervisor('O');
 
         vicData[x][y] = 1;
@@ -376,7 +392,8 @@ char fopc_type(int camera)
         // output = RED;
         if (break_loop == 1)
           break;
-        printf("injured by flammable gas   \n");
+        if (printPriority == 2 || printPriority == 3)
+          printf("injured by flammable gas   \n");
 
         send_supervisor('F');
 
@@ -389,11 +406,15 @@ char fopc_type(int camera)
     }
   }
 
-  printf("fopc is complete \n");
+  if (printPriority == 2 || printPriority == 3)
+    printf("fopc is complete \n");
   min_max_xy(camera);
 
-  printf("blacknew=%3d   white=%3d \n", black_pixel, white_pixel);
-  printf("xh=%d  yh=%d  centerx=%3d center_y=%3d  miny=%3d maxy=%3d _minx=%3d maxx=%3d whites=%3d blacks=%3d \n", xh, yh, center_x_b, center_y_b, miny_b, maxy_b, minx_b, maxx_b, white_pixel, black_pixel);
+  if (printPriority == 2 || printPriority == 3)
+  {
+    printf("blacknew=%3d   white=%3d \n", black_pixel, white_pixel);
+    printf("xh=%d  yh=%d  centerx=%3d center_y=%3d  miny=%3d maxy=%3d _minx=%3d maxx=%3d whites=%3d blacks=%3d \n", xh, yh, center_x_b, center_y_b, miny_b, maxy_b, minx_b, maxx_b, white_pixel, black_pixel);
+  }
   for (yh = center_y_b + 4; yh < maxy_b; yh++)
   {
     red = wb_camera_image_get_red(image, width, center_x_b, yh);
@@ -407,7 +428,8 @@ char fopc_type(int camera)
     {
       white_pixel++;
     }
-    printf("blacknew=%3d   white=%3d \n", black_pixel, white_pixel);
+    if (printPriority == 2 || printPriority == 3)
+      printf("blacknew=%3d   white=%3d \n", black_pixel, white_pixel);
   }
 
   if (minx_b != 0 && minx_b != 63 && maxx_b != 0 && maxx_b != 63 && (red < 145 || red > 170) && red != 207)
@@ -415,7 +437,8 @@ char fopc_type(int camera)
     if (black_pixel > white_pixel && vicData[x][y] == 0 && black_pixel > 3)
     {
       go(0, 0);
-      printf("injured by COROISIVE  \n");
+      if (printPriority == 2 || printPriority == 3)
+        printf("injured by COROISIVE  \n");
       send_supervisor('C');
 
       vicData[x][y] = 1;
@@ -429,7 +452,8 @@ char fopc_type(int camera)
     {
       if (vicData[x][y] == 0)
       {
-        printf("injured by poison \n");
+        if (printPriority == 2 || printPriority == 3)
+          printf("injured by poison \n");
         send_supervisor('P');
 
         vicData[x][y] = 1;
@@ -446,14 +470,18 @@ char fopc_type(int camera)
   }
   else
   {
-    printf("not complete\n");
-    printf("==========VIC_DATA=%3d    \n",vicData[x][y]);
+    if (printPriority == 2 || printPriority == 3)
+    {
+      printf("not complete\n");
+      printf("==========VIC_DATA=%3d    \n", vicData[x][y]);
+    }
+
     break_loop = 1;
   }
 
   // if(vicData[x][y] == 1)
   //   break;
-  
+
   return output;
 }
 
@@ -477,10 +505,15 @@ char word_victim(int camera)
   p_center_x = 0;
   p_center_y = 0;
   break_loop = 0;
-  if (camera == 11)
-    printf(">>>>>>>>>>>>>   HSU detected  on Right camera  *****\n");
-  else // if (camera == 20)
-    printf(">>>>>>>>>>>>>    HSU detected  on Left camera  \n****");
+
+  if (printPriority == 2 || printPriority == 3)
+  {
+
+    if (camera == 11)
+      printf(">>>>>>>>>>>>>   HSU detected  on Right camera  *****\n");
+    else // if (camera == 20)
+      printf(">>>>>>>>>>>>>    HSU detected  on Left camera  \n****");
+  }
 
   int output = 0;
   const unsigned char *image = wb_camera_get_image(camera);
@@ -497,7 +530,8 @@ char word_victim(int camera)
       {
         if (xh < p_minx)
         {
-          printf("camera=%d first pix x=%d , %d   color=%d  %d  %d  \n", camera, xh, yh, red, green, blue);
+          if (printPriority == 3)
+            printf("camera=%d first pix x=%d , %d   color=%d  %d  %d  \n", camera, xh, yh, red, green, blue);
           p_minx = xh;
         }
         if (xh > p_maxx)
@@ -514,7 +548,8 @@ char word_victim(int camera)
         }
         if (red == 41 && green == 41 && red == 41)
         {
-          printf("got it\n");
+          if (printPriority == 3)
+            printf("got it\n");
         }
       }
     }
@@ -595,10 +630,13 @@ char word_victim(int camera)
 
   //
   //
-  printf("camera=%d  \n", camera);
-  printf("p_center_x=%3d  p_center_y=%3d \n", p_center_x, p_center_y);
-  printf("p_min_of_x=%3d  p_max_of_x=%3d  p_min_of_y=%3d  p_max_of_y=%3d   \n", p_minx, p_maxx, p_miny, p_maxy);
-  printf("hor_black_blocks=%3d  hor_white_blocks=%3d  vr_white=%3d  vr_black=%3d  whitepixels=%d  black pixels=%d  \n", hor_black_blocks, hor_white_blocks, vr_white_blocks, vr_black_blocks, white_pixel, black_pixel);
+  if (printPriority == 2 || printPriority == 3)
+  {
+    printf("camera=%d  \n", camera);
+    printf("p_center_x=%3d  p_center_y=%3d \n", p_center_x, p_center_y);
+    printf("p_min_of_x=%3d  p_max_of_x=%3d  p_min_of_y=%3d  p_max_of_y=%3d   \n", p_minx, p_maxx, p_miny, p_maxy);
+    printf("hor_black_blocks=%3d  hor_white_blocks=%3d  vr_white=%3d  vr_black=%3d  whitepixels=%d  black pixels=%d  \n", hor_black_blocks, hor_white_blocks, vr_white_blocks, vr_black_blocks, white_pixel, black_pixel);
+  }
   if (p_minx != 0 && p_minx != 63 && p_maxx != 0 && p_maxx != 63) // picture is complete
   {
     // printf("picture is complete\n");
@@ -686,7 +724,7 @@ void picture(int camera)
   x = ((gpsx - gps_x_start + 15) / 30.001) + xs;
   y = ((gpsy - gps_y_start + 15) / 30.001) + ys;
   read_gps();
-  
+
   for (pixely = 0; pixely <= 26; pixely += 2) // if robot speed become low we can increase 3
   {
     whited = 0;
@@ -720,16 +758,19 @@ void picture(int camera)
       }
       maximum_bw = black_pixel + whited;
     }
-    // printf("other_color_pic=%d   whited_pic=%d    int_blue_pic=%d      int_yellow_pic=%d  black_pixel_pic=%d  \n", other_color, whited, int_blue, int_yellow, black_pixel);
+    if (printPriority == 3)
+      printf("other_color_pic=%d   whited_pic=%d    int_blue_pic=%d      int_yellow_pic=%d  black_pixel_pic=%d  \n", other_color, whited, int_blue, int_yellow, black_pixel);
     if (red == green && red == blue && (red >= 145 && red <= 170)) // gray
     {
-      printf("this is a saved victim \n");
+      if (printPriority == 3)
+        printf("this is a saved victim \n");
       break;
     }
     if (whited >= 2 && int_blue >= 2 && int_blue <= 50 && int_blue >= 15 && other_color == 0 && maximum_bw >= 6) //&& black_pixel > 0)
     {
       char_hsu = true;
-      printf("victim detected");
+      if (printPriority == 3)
+        printf("victim detected");
       break;
     }
   }
@@ -739,7 +780,6 @@ void picture(int camera)
   }
   else if (((other_color >= 0 && int_blue <= 50 && int_blue >= 15)) || (int_yellow > 0 && int_blue <= 50))
   {
-    printf("SAAAAAAAAAAAAAAAAAALLLLLLLLLLLLLLLLLLLLAAAAAAAAAAAAAAAMMMMMMMMMMMMMMMM \n");
     fopc_type(camera);
   }
 }
@@ -777,11 +817,12 @@ int c_hole(int mode)
   {
     if (b_recL > 0 && b_recM > 0 && b_recR > 0) // check
     {
-      printf("there is a black hole in front\n");
+      if (printPriority == 2 || printPriority == 3)
+        printf("there is a black hole in front\n");
       if (dir == 1)
       {
-       //   for (int iy = y - 6; iy <= y - 2; iy++)
-       //   {
+        //   for (int iy = y - 6; iy <= y - 2; iy++)
+        //   {
         //     for (int ix = x - 2; ix <= x + 2; ix++)
         //     {
         //       if (fm[ix][iy] == 2 || fm[ix][iy] == 11)
@@ -1128,7 +1169,8 @@ int c_hole(int mode)
     }
     else if (b_recL > 0 && b_recM >= 0 && b_recR == 0 && DR0 < 65 && x % 4 == 0 && y % 4 == 0)
     {
-      printf("there is a black hole in front & there is a wall on right\n");
+      if (printPriority == 2 || printPriority == 3)
+        printf("there is a black hole in front & there is a wall on right\n");
       if (dir == 1)
       {
         // for (int iy = y - 6; iy <= y - 2; iy++)
@@ -1152,7 +1194,12 @@ int c_hole(int mode)
               fm[ix][iy] = 11;
           }
         }
-
+        if (DL0 < 190 && DL1 < 190)
+        {
+          fm[x][y - 6] = 1;
+          fm[x - 1][y - 6] = 1;
+          fm[x - 2][y - 6] = 1;
+        }
         if (DL001 < 160 && DL102 < 160)
         {
           fm[x - 2][y - 2] = 1;
@@ -1196,7 +1243,12 @@ int c_hole(int mode)
               fm[ix][iy] = 11;
           }
         }
-
+        if (DL0 < 190 && DL1 < 190)
+        {
+          fm[x + 6][y] = 1;
+          fm[x + 6][y - 1] = 1;
+          fm[x + 6][y - 2] = 1;
+        }
         if (DL001 < 160 && DL102 < 160)
         {
           fm[x + 2][y - 2] = 1;
@@ -1240,7 +1292,12 @@ int c_hole(int mode)
               fm[ix][iy] = 11;
           }
         }
-
+        if (DL0 < 190 && DL1 < 190)
+        {
+          fm[x][y + 6] = 1;
+          fm[x + 1][y + 6] = 1;
+          fm[x + 2][y + 6] = 1;
+        }
         if (DL001 < 160 && DL102 < 160)
         {
           fm[x + 2][y + 2] = 1;
@@ -1285,7 +1342,12 @@ int c_hole(int mode)
               fm[ix][iy] = 11;
           }
         }
-
+        if (DL0 < 190 && DL1 < 190)
+        {
+          fm[x - 6][y] = 1;
+          fm[x - 6][y + 1] = 1;
+          fm[x - 6][y + 2] = 1;
+        }
         if (DL001 < 160 && DL102 < 160)
         {
           fm[x - 2][y + 2] = 1;
@@ -1311,7 +1373,8 @@ int c_hole(int mode)
     }
     else if (b_recL == 0 && b_recM >= 0 && b_recR > 0 && DL0 < 65 && x % 4 == 0 && y % 4 == 0)
     {
-      printf("there is a black hole in front & there is a wall on left\n");
+      if (printPriority == 2 || printPriority == 3)
+        printf("there is a black hole in front & there is a wall on left\n");
       if (dir == 1)
       {
         // for (int iy = y - 6; iy <= y - 2; iy++)
@@ -1335,7 +1398,12 @@ int c_hole(int mode)
               fm[ix][iy] = 11;
           }
         }
-
+        if (DR0 < 190 && DR1 < 190)
+        {
+          fm[x][y - 6] = 1;
+          fm[x + 1][y - 6] = 1;
+          fm[x + 2][y - 6] = 1;
+        }
         if (DR001 < 160 && DR102 < 160)
         {
           fm[x + 2][y - 2] = 1;
@@ -1379,7 +1447,12 @@ int c_hole(int mode)
               fm[ix][iy] = 11;
           }
         }
-
+        if (DR0 < 190 && DR1 < 190)
+        {
+          fm[x + 6][y] = 1;
+          fm[x + 6][y + 1] = 1;
+          fm[x + 6][y + 2] = 1;
+        }
         if (DR001 < 160 && DR102 < 160)
         {
           fm[x + 2][y + 2] = 1;
@@ -1423,7 +1496,12 @@ int c_hole(int mode)
               fm[ix][iy] = 11;
           }
         }
-
+        if (DR0 < 190 && DR1 < 190)
+        {
+          fm[x][y + 6] = 1;
+          fm[x - 1][y + 6] = 1;
+          fm[x - 2][y + 6] = 1;
+        }
         if (DR001 < 160 && DR102 < 160)
         {
           fm[x - 2][y + 2] = 1;
@@ -1468,7 +1546,12 @@ int c_hole(int mode)
               fm[ix][iy] = 11;
           }
         }
-
+        if (DR0 < 190 && DR1 < 190)
+        {
+          fm[x - 6][y] = 1;
+          fm[x - 6][y - 1] = 1;
+          fm[x - 6][y - 2] = 1;
+        }
         if (DR001 < 160 && DR102 < 160)
         {
           fm[x - 2][y - 2] = 1;
@@ -1495,7 +1578,8 @@ int c_hole(int mode)
     else if (b_recL > 0 && b_recM >= 0 && b_recR == 0) // check
     {
       // printf("DL102=%3d   DL203=%3d   DR102=%3d   DR203=%3d \n", DL102, DL203, DR102, DR203);
-      printf("there is a black hole in left side\n");
+      if (printPriority == 2 || printPriority == 3)
+        printf("there is a black hole in left side\n");
       if (dir == 1)
       {
         // for (int iy = y - 6; iy <= y - 2; iy++)
@@ -1759,7 +1843,8 @@ int c_hole(int mode)
     }
     else if (b_recL == 0 && b_recM >= 0 && b_recR > 0) // check
     {
-      printf("there is a black hole in right side\n");
+      if (printPriority == 2 || printPriority == 3)
+        printf("there is a black hole in right side\n");
       // printf("DL102=%3d   DL203=%3d   DR102=%3d   DR203=%3d \n", DL102, DL203, DR102, DR203);
       if (dir == 1)
       {

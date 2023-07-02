@@ -98,7 +98,7 @@ void turnto(int destination)
   }
   loop
   {
-    // printf(" degree = %3d  \n", degree);
+
     if (DL4 < 91)
     {
       picture(cameraL);
@@ -206,8 +206,17 @@ void stright()
       // read_gps();
       // int gpsx_middle = gpsx;
       // int gpsy_middle = gpsy;
-
+      get_degree();
+      // if (magh_x != 100 && magh_y != 100)
       time_g();
+
+      if ((x == xs && y == ys && magh_x == xs && magh_y == ys) || lack_counter == 4 || timeh <= 2)
+      {
+        go(0, 0);
+        // printf("finished \n");
+        finish_interface = 1;
+        break;
+      }
       if (lack_of_progress() == 1)
       {
         break;
@@ -227,12 +236,13 @@ void stright()
       {
         picture(cameraR);
       }
+      get_degree();
       // printf(" DL2=%3d    DL1=%3d   DL0 = %3d  DF=%3d   DR0 =%3d   DR1=%3d    DR2=%3d \n", DL2, DL1, DL0, DF, DR0, DR1, DR2);
       // printf("DR4=%d   DL4=%d   DR3=%d   DL3=%d\n", DR4, DL4, DR3, DL3);
       read_gps();
 
       // if (abs(gpsx - gpsx0) >= 59 || abs(gpsy - gpsy0) >= 59)
-      if (((dir == 2 || dir == 4) && abs(gpsx - gpsx_next) < 2) || ((dir == 1 || dir == 3) && abs(gpsy - gpsy_next) < 2))
+      if ((dir == 2 && (gpsx_next - gpsx) < 2) || (dir == 4 && (gpsx - gpsx_next) < 2) || (dir == 1 && (gpsy - gpsy_next) < 2) || (dir == 3 && (gpsy_next - gpsy) < 2))
       {
         // printf("str breaked gps \n");
         go(0, 0);

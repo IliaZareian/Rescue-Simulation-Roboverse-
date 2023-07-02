@@ -96,12 +96,13 @@ int A[200][200];
 int B[200][200];
 int x_end = 0;
 int y_end = 0;
+int printPriority = 2; // info: 1 For Essentials, 2 For more Stuff, 3 For everything
 int ix, iy;
 int minx = xs, miny = ys, maxx = xs, maxy = ys;
 int magh_x, magh_y, magh_n;
 int finish_interface;
 int dvr_f = 0;
-int timeh = 0;
+int timeh = 10;
 int int_blue = 0;
 int other_color = 0;
 int vicData[200][200];
@@ -113,6 +114,7 @@ float old_score = 0.0;
 int whatsup = 0;
 int start_time = 0, real_time = 0;
 int turn_deg = 0;
+int lack_counter = 0;
 //
 void fastest_way(int ix, int iy);
 char dir_update();
@@ -153,7 +155,24 @@ unsigned int lidar_update(int deg)
   int minimum = 4000;
   const float *lidar_values = NULL;
   lidar_values = wb_lidar_get_layer_range_image(lidar, 3);
-  for (int i = deg - 5; i < deg + 5; i++)
+  // if (deg == 256)
+  // {
+  //   for (int i = deg - 8; i < deg + 7; i++)
+  //   {
+  //     output = lidar_values[i] * 1000;
+  //     if (output < 0)
+  //     {
+  //       output = 4000;
+  //     }
+  //     else if (output < minimum)
+  //     {
+  //       minimum = output;
+  //     }
+  //   }
+  // }
+  // else
+  // {
+  for (int i = deg - 5; i <= deg + 5; i++)
   {
     output = lidar_values[i] * 1000;
     if (output < 0)
@@ -165,6 +184,7 @@ unsigned int lidar_update(int deg)
       minimum = output;
     }
   }
+  // }
   if (minimum > 4000)
     minimum = 4000;
   return minimum;
@@ -477,7 +497,8 @@ int wall_read(char desired_dir)
         out = 1;
     }
   }
-  // printf("dir=%d  desired dir=%d  out=%d  \n", dir, desired_dir, out);
+  if (printPriority == 3)
+    printf("dir=%d  desired dir=%d  out=%d  \n", dir, desired_dir, out);
 
   // if (dir == 1)
   //   printf("fm[x - 1][y - 2] == %d  && fm[x + 1][y -2] == %d  && fm[x ][y-2] == %d  \n", fm[x - 1][y - 2], fm[x + 1][y - 2], fm[x][y - 2]);
@@ -1392,14 +1413,16 @@ void roll_back()
 {
   if (x % 2 != 0 || y % 2 != 0)
   {
-    printf("***********************Entering Roll_Back   \n");
-    printf(" DL2=%3d    DL1=%3d     DF=%3d     DR1=%3d    DR2=%3d \n", DL2, DL1, DF, DR1, DR2);
-    printf(" DL3=%3d                                      DR3=%3d \n", DL3, DR3);
-    printf(" DL4=%3d                                      DR4=%3d \n", DL4, DR4);
-    printf(" DL5=%3d                                      DR5=%3d \n", DL5, DR5);
-    printf(" DL6=%3d    DL7=%3d     DB=%3d     DR7=%3d    DR6=%3d \n", DL6, DL7, DB, DR7, DR6);
-    printf("whatsup= %d   \n", whatsup);
-
+    if (printPriority == 2 || printPriority == 3)
+    {
+      printf("***********************Entering Roll_Back   \n");
+      printf(" DL2=%3d    DL1=%3d     DF=%3d     DR1=%3d    DR2=%3d \n", DL2, DL1, DF, DR1, DR2);
+      printf(" DL3=%3d                                      DR3=%3d \n", DL3, DR3);
+      printf(" DL4=%3d                                      DR4=%3d \n", DL4, DR4);
+      printf(" DL5=%3d                                      DR5=%3d \n", DL5, DR5);
+      printf(" DL6=%3d    DL7=%3d     DB=%3d     DR7=%3d    DR6=%3d \n", DL6, DL7, DB, DR7, DR6);
+      printf("whatsup= %d   \n", whatsup);
+    }
     if (whatsup == 1 || whatsup == 4 || whatsup == 5 || whatsup == 8)
     {
       if (dir == 1 && x % 2 == 0 && (y - 1) % 2 == 0 && DF > 85 && DL1 > 85 && DR1 > 85 && (fm[x][y - 1] == 0 || fm[x][y - 1] == 10))
@@ -1555,7 +1578,8 @@ void roll_back()
         //   }
         //   printf("\n");
         // }
-        // printf("ENTERING THE ELSE OF ROLL BACK     xRoll = %3d    yRoll = %3d \n", xRoll, yRoll);
+        if (printPriority == 3)
+          printf("ENTERING THE ELSE OF ROLL BACK     xRoll = %3d    yRoll = %3d \n", xRoll, yRoll);
 
         roll_str(-1);
         turn(-45);
@@ -1897,7 +1921,8 @@ void way_finder()
             magh_y = iy;
             magh_n = n;
 
-            // printf("=========fastest_way(%3d,%3d) - Robot doesn't even know =========   \n", magh_x, magh_y);
+            if (printPriority == 3)
+              printf("=========fastest_way(%3d,%3d) - Robot doesn't even know =========   \n", magh_x, magh_y);
             // delay(300);
             break_enable = 1;
             break;
@@ -1923,14 +1948,16 @@ void way_finder()
     magh_y = ys;
     fm[xs][ys] = 0;
     magh_n = A[xs][ys];
-    // printf("==================== going back to start tile ==================\n");
+    if (printPriority == 3)
+      printf("==================== going back to start tile ==================\n");
   }
   fastest_way(magh_x, magh_y);
 }
 
 void fastest_way(int ix, int iy) // faghat hesab kardan kotah tarin masir{{{fast ilia}}}
 {
-  // printf("Im entering the fastest way[%3d][%3d]    going fast to (%3d , %3d) \n", x, y, ix, iy);
+  if (printPriority == 3)
+    printf("Im entering the fastest way[%3d][%3d]    going fast to (%3d , %3d) \n", x, y, ix, iy);
 
   for (int n = magh_n; n > 0; n--)
   {
@@ -2089,11 +2116,13 @@ void time_g()
     struct tm tm = *localtime(&t);
     real_time = 600 - (((tm.tm_min * 60) + tm.tm_sec) - start_time);
 
-    // printf("  start_dis = %3d  timeh = %2d : %2d       real time = %2d : %2d    \n", start_dis(), timeh / 60, timeh % 60, real_time / 60, real_time % 60);
-    if (timeh <= start_dis() + 10)
-    {
+    if (printPriority == 3)
       printf("  start_dis = %3d  timeh = %2d : %2d       real time = %2d : %2d    \n", start_dis(), timeh / 60, timeh % 60, real_time / 60, real_time % 60);
-      // printf("ENTERING THIS IF !@#$!@#$!@#$!@#$   \n");
+    if ((timeh <= start_dis() + 10) && x % 2 == 0 && y % 2 == 0)
+    {
+
+      if (printPriority == 3)
+        printf("ENTERING THIS IF !@#$!@#$!@#$!@#$   \n");
       x_end = x;
       y_end = y;
       magh_x = 100;
@@ -2108,6 +2137,8 @@ void time_g()
           }
         }
       }
+      if (printPriority == 3)
+        printf(" ** robot khune haro 10 kardo dare mire khune shoro   \n");
       fastest_way(xs, ys);
     }
   }
@@ -2121,7 +2152,9 @@ int lack_of_progress()
 
     if (receivedData1[0] == 'L')
     {
-      // printf("I got a lack of progress  \n");
+      lack_counter++;
+      if (printPriority == 3)
+        printf("I got a lack of progress  \n");
       read_gps();
       x = ((gpsx - gps_x_start + 15) / 30.001) + xs;
       y = ((gpsy - gps_y_start + 15) / 30.001) + ys;
@@ -2200,21 +2233,21 @@ void Map_make()
   {
     for (int iy = 0; iy < 200; iy++)
     {
-      if (mapS[ix][iy] == 11)
-      {
-        if (mapS[ix + 1][iy] == 1 && mapS[ix - 1][iy] == 1)
-          mapS[ix][iy] = 1;
-        if (mapS[ix][iy + 1] == 1 && mapS[ix][iy - 1] == 1)
-          mapS[ix][iy] = 1;
-        if (mapS[ix - 1][iy] == 1 && mapS[ix][iy + 1] == 1 && ix % 2 == 0)
-          mapS[ix][iy] = 1;
-        if (mapS[ix + 1][iy] == 1 && mapS[ix][iy - 1] == 1 && ix % 2 == 0)
-          mapS[ix][iy] = 1;
-        if (mapS[ix - 1][iy] == 1 && mapS[ix][iy - 1] == 1 && ix % 2 == 0)
-          mapS[ix][iy] = 1;
-        if (mapS[ix + 1][iy] == 1 && mapS[ix][iy + 1] == 1 && ix % 2 == 0)
-          mapS[ix][iy] = 1;
-      }
+      // if (mapS[ix][iy] == 11)
+      // {
+      //   if (mapS[ix + 1][iy] == 1 && mapS[ix - 1][iy] == 1)
+      //     mapS[ix][iy] = 1;
+      //   if (mapS[ix][iy + 1] == 1 && mapS[ix][iy - 1] == 1)
+      //     mapS[ix][iy] = 1;
+      //   if (mapS[ix - 1][iy] == 1 && mapS[ix][iy + 1] == 1 && ix % 2 == 0)
+      //     mapS[ix][iy] = 1;
+      //   if (mapS[ix + 1][iy] == 1 && mapS[ix][iy - 1] == 1 && ix % 2 == 0)
+      //     mapS[ix][iy] = 1;
+      //   if (mapS[ix - 1][iy] == 1 && mapS[ix][iy - 1] == 1 && ix % 2 == 0)
+      //     mapS[ix][iy] = 1;
+      //   if (mapS[ix + 1][iy] == 1 && mapS[ix][iy + 1] == 1 && ix % 2 == 0)
+      //     mapS[ix][iy] = 1;
+      // }
       if (mapS[ix][iy] == 10 || mapS[ix][iy] == 11 || mapS[ix][iy] == 12 || mapS[ix][iy] == 13 || mapS[ix][iy] == 14 || mapS[ix][iy] == 15)
         mapS[ix][iy] = 0;
     }
@@ -2254,31 +2287,36 @@ void Map_make()
     }
   }
 
-  printf("// printting Map make(mapS) \n");
-  for (int iy = minyMap; iy <= maxyMap; iy++)
+  if (printPriority == 3)
+    printf("// printting Map make(mapS) \n");
+  if (printPriority == 1 || printPriority == 2 || printPriority == 3)
   {
-    for (int ix = minxMap; ix <= maxxMap; ix++)
+
+    for (int iy = minyMap; iy <= maxyMap; iy++)
     {
-      if (mapS[ix][iy] == 0)
-        printf("%s .%s", ANSI_COLOR_GRAY, ANSI_COLOR_RESET);
-      else if (mapS[ix][iy] == 5 || mapS[ix][iy] == 9)
-        printf("%s %d%s", ANSI_COLOR_GREEN, mapS[ix][iy], ANSI_COLOR_RESET);
-      else if (mapS[ix][iy] == 2)
-        printf("%s %d%s", ANSI_COLOR_BLACK, mapS[ix][iy], ANSI_COLOR_RESET);
-      else if (mapS[ix][iy] == 7)
-        printf("%s %d%s", ANSI_COLOR_MAGENTA, mapS[ix][iy], ANSI_COLOR_RESET);
-      else if (mapS[ix][iy] == 8)
-        printf("%s %d%s", ANSI_COLOR_RED, mapS[ix][iy], ANSI_COLOR_RESET);
-      else if (mapS[ix][iy] == 3)
-        printf("%s %d%s", ANSI_COLOR_YELLOW, mapS[ix][iy], ANSI_COLOR_RESET);
-      else if (mapS[ix][iy] == 4)
-        printf("%s %d%s", ANSI_COLOR_GRAY, mapS[ix][iy], ANSI_COLOR_RESET);
-      else if (mapS[ix][iy] == 6 || mapS[ix][iy] == 1)
-        printf("%s %d%s", ANSI_COLOR_BLUE, mapS[ix][iy], ANSI_COLOR_RESET);
-      else
-        printf("%s %c%s", ANSI_COLOR_BLUE, mapS[ix][iy], ANSI_COLOR_RESET);
+      for (int ix = minxMap; ix <= maxxMap; ix++)
+      {
+        if (mapS[ix][iy] == 0)
+          printf("%s .%s", ANSI_COLOR_GRAY, ANSI_COLOR_RESET);
+        else if (mapS[ix][iy] == 5 || mapS[ix][iy] == 9)
+          printf("%s %d%s", ANSI_COLOR_GREEN, mapS[ix][iy], ANSI_COLOR_RESET);
+        else if (mapS[ix][iy] == 2)
+          printf("%s %d%s", ANSI_COLOR_BLACK, mapS[ix][iy], ANSI_COLOR_RESET);
+        else if (mapS[ix][iy] == 7)
+          printf("%s %d%s", ANSI_COLOR_MAGENTA, mapS[ix][iy], ANSI_COLOR_RESET);
+        else if (mapS[ix][iy] == 8)
+          printf("%s %d%s", ANSI_COLOR_RED, mapS[ix][iy], ANSI_COLOR_RESET);
+        else if (mapS[ix][iy] == 3)
+          printf("%s %d%s", ANSI_COLOR_YELLOW, mapS[ix][iy], ANSI_COLOR_RESET);
+        else if (mapS[ix][iy] == 4)
+          printf("%s %d%s", ANSI_COLOR_GRAY, mapS[ix][iy], ANSI_COLOR_RESET);
+        else if (mapS[ix][iy] == 6 || mapS[ix][iy] == 1)
+          printf("%s %d%s", ANSI_COLOR_BLUE, mapS[ix][iy], ANSI_COLOR_RESET);
+        else
+          printf("%s %c%s", ANSI_COLOR_BLUE, mapS[ix][iy], ANSI_COLOR_RESET);
+      }
+      printf("\n");
     }
-    printf("\n");
   }
 }
 
@@ -2375,6 +2413,15 @@ int main(int argc, char **argv)
           fm[ix][iy - 1] = 0;
           fm[ix + 1][iy] = 0;
           fm[ix - 1][iy] = 0;
+
+          if (fm[ix - 1][iy - 1] == 1)
+            fm[ix - 1][iy - 1] = 0;
+          if (fm[ix - 1][iy + 1] == 1)
+            fm[ix - 1][iy + 1] = 0;
+          if (fm[ix + 1][iy - 1] == 1)
+            fm[ix + 1][iy - 1] = 0;
+          if (fm[ix + 1][iy + 1] == 1)
+            fm[ix + 1][iy + 1] = 0;
         }
       }
     }
@@ -2386,7 +2433,8 @@ int main(int argc, char **argv)
       gpsy_roll = gpsy;
       xRoll = ((gpsx_roll - gps_x_start + 15) / 30.001) + xs;
       yRoll = ((gpsy_roll - gps_y_start + 15) / 30.001) + ys;
-      // printf("xRoll (just set): %3d    yRoll (just set): %3d\n", xRoll, yRoll);
+      if (printPriority == 3)
+        printf("xRoll (just set): %3d    yRoll (just set): %3d\n", xRoll, yRoll);
     }
 
     dir_update();
@@ -2495,18 +2543,6 @@ int main(int argc, char **argv)
     wall_set();
     cnt_max_maps();
 
-    if (timeh <= 2)
-    {
-      finish_interface = 1;
-    }
-
-    if (x == xs && y == ys && magh_x == xs && magh_y == ys)
-    {
-      go(0, 0);
-      // printf("finished \n");
-      finish_interface = 1;
-    }
-
     if (finish_interface == 1)
     {
       // printf("ENTERING FINISH INTERFACE *BEFORE* MAP SEND   \n");
@@ -2536,32 +2572,38 @@ int main(int argc, char **argv)
 
     // Prints
     {
-      printf("%s                                              \n", ANSI_COLOR_GREEN);
-      printf(" DL2=%3d  DL102=%3d  DL1=%3d   DL0 = %3d  DF=%3d   DR0 =%3d   DR1=%3d  DR102=%3d  DR2=%3d \n", DL2, DL102, DL1, DL0, DF, DR0, DR1, DR102, DR2);
-      printf(" DL3=%3d                                                                          DR3=%3d \n", DL3, DR3);
-      printf(" DL4=%3d                                                                          DR4=%3d \n", DL4, DR4);
-      printf(" DL5=%3d                                                                          DR5=%3d \n", DL5, DR5);
-      printf(" DL6=%3d    DL7=%3d                       DB=%3d                       DR7=%3d    DR6=%3d \n", DL6, DL7, DB, DR7, DR6);
-
-      printf("   \n");
-      printf("   \n");
-      printf("(%3d,%3d)=%3d   dir=%d     magh_x=(%3d,%2d)   \n", x, y, fm[x][y], dir, magh_x, magh_y);
-      printf(" maxx=%4d     minx=%4d     maxy=%4d      miny=%4d      \n", maxx, minx, maxy, miny);
-      printf("                                                                 %s\n", ANSI_COLOR_RESET);
-      printf("printting FM memory from (%3d,%3d) \n", x, y);
-
-      for (int iy = minyMap; iy <= maxyMap; iy++)
+      if (printPriority == 1 || printPriority == 2 || printPriority == 3)
       {
-        for (int ix = minxMap; ix <= maxxMap; ix++)
+
+        printf("%s                                              \n", ANSI_COLOR_GREEN);
+        printf(" DL2=%3d  DL102=%3d  DL1=%3d   DL0 = %3d  DF=%3d   DR0 =%3d   DR1=%3d  DR102=%3d  DR2=%3d \n", DL2, DL102, DL1, DL0, DF, DR0, DR1, DR102, DR2);
+        printf(" DL3=%3d                                                                          DR3=%3d \n", DL3, DR3);
+        printf(" DL4=%3d                                                                          DR4=%3d \n", DL4, DR4);
+        printf(" DL5=%3d                                                                          DR5=%3d \n", DL5, DR5);
+        printf(" DL6=%3d    DL7=%3d                       DB=%3d                       DR7=%3d    DR6=%3d \n", DL6, DL7, DB, DR7, DR6);
+
+        printf("   \n");
+        printf("   \n");
+        printf("(%3d,%3d)=%3d   dir=%d     magh_x=(%3d,%2d)   \n", x, y, fm[x][y], dir, magh_x, magh_y);
+        printf(" maxx=%4d     minx=%4d     maxy=%4d      miny=%4d      \n", maxx, minx, maxy, miny);
+        printf("                                                                 %s\n", ANSI_COLOR_RESET);
+        printf("printting FM memory from (%3d,%3d) \n", x, y);
+      }
+      if (printPriority == 1 || printPriority == 2 || printPriority == 3)
+      {
+        for (int iy = minyMap; iy <= maxyMap; iy++)
         {
-          if (ix == x && iy == y)
-            printf("%s %2d%s", ANSI_COLOR_GREEN, fm[ix][iy], ANSI_COLOR_RESET);
-          else if (fm[ix][iy] == 0)
-            printf("%s  .%s", ANSI_COLOR_GRAY, ANSI_COLOR_RESET);
-          else
-            printf(" %2d", fm[ix][iy]);
+          for (int ix = minxMap; ix <= maxxMap; ix++)
+          {
+            if (ix == x && iy == y)
+              printf("%s %2d%s", ANSI_COLOR_GREEN, fm[ix][iy], ANSI_COLOR_RESET);
+            else if (fm[ix][iy] == 0)
+              printf("%s  .%s", ANSI_COLOR_GRAY, ANSI_COLOR_RESET);
+            else
+              printf(" %2d", fm[ix][iy]);
+          }
+          printf("\n");
         }
-        printf("\n");
       }
 
       // // 50, 50
@@ -2592,19 +2634,22 @@ int main(int argc, char **argv)
       //   }
       // }
 
-      printf("Printing the cell numbers (A[%3d][%3d] -> routes)...\n", x, y);
-      for (int my = A_miny - 1; my <= A_maxy + 1; my++)
+      if (printPriority == 1 || printPriority == 2 || printPriority == 3)
       {
-        for (int mx = A_minx - 1; mx <= A_maxx + 1; mx++)
+        printf("Printing the cell numbers (A[%3d][%3d] -> routes)...\n", x, y);
+        for (int my = minyMap - 1; my <= maxyMap + 1; my++)
         {
-          if (mx == x && my == y)
-            printf("%s %4d%s", ANSI_COLOR_GREEN, A[mx][my], ANSI_COLOR_YELLOW);
-          else if (A[mx][my] == 200)
-            printf("%s   .%s", ANSI_COLOR_GRAY, ANSI_COLOR_YELLOW);
-          else
-            printf(" %4d", A[mx][my]);
+          for (int mx = minxMap - 1; mx <= maxxMap + 1; mx++)
+          {
+            if (mx == x && my == y)
+              printf("%s %4d%s", ANSI_COLOR_GREEN, A[mx][my], ANSI_COLOR_YELLOW);
+            else if (A[mx][my] == 200)
+              printf("%s   .%s", ANSI_COLOR_GRAY, ANSI_COLOR_YELLOW);
+            else
+              printf(" %4d", A[mx][my]);
+          }
+          printf(" \n");
         }
-        printf(" \n");
       }
 
       Map_make();
